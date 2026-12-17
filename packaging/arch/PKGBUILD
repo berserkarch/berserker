@@ -52,11 +52,6 @@ depends=(
     'xdg-user-dirs'
     'pacman-contrib'
     'jq'
-)
-makedepends=('go' 'git')
-optdepends=(
-    'i3-wm: the X11 window manager Berserker is built around'
-    'i3lock-color: themed lock screen (plain i3lock gets a solid-colour lock)'
     'snixembed: show legacy XEmbed tray icons in the tray'
     'bluez: Bluetooth panel'
     'bluez-utils: bluetoothctl, for the Bluetooth panel'
@@ -67,8 +62,8 @@ optdepends=(
     'ddcutil: brightness control for external monitors (DDC/CI)'
     'tmux: tmux sessions tab in the launcher'
     'wireplumber: wpctl, for mic and volume keybind actions'
-    "yay: AUR updates in the bar's update list (paru works too)"
 )
+makedepends=('go' 'git')
 install=berserker.install
 options=('!debug')
 source=("berserker-$pkgver.tar.gz")
