@@ -15,53 +15,53 @@ arch=('x86_64')
 url="https://berserkarch.org"
 license=('AGPL-3.0-or-later' 'MIT')
 depends=(
-    # shell runtime
-    'quickshell'            # quickshell-git (chaotic-aur) provides it too
-    'qt6-declarative'
-    'qt6-svg'
-    'qt6-multimedia'
-    'syntax-highlighting'
-    # fonts (the Phosphor icon font is bundled, MIT)
-    'ttf-roboto'
-    'ttf-iosevka-nerd'
-    'ttf-nerd-fonts-symbols-mono'
-    # X11 window manager integration
-    'xorg-xprop'
-    'xorg-xwininfo'
-    'xdotool'
-    'wmctrl'
-    'xorg-xset'
-    'xorg-xrandr'
-    # features
-    'xclip'
-    'clipnotify'
-    'maim'
-    'slop'
-    'imagemagick'
-    'feh'
-    'xprintidle'
-    'brightnessctl'
-    'networkmanager'
-    'libpulse'
-    'gammastep'
-    'i3lock'                # i3lock-color provides it and gets the themed lock
-    'playerctl'
-    'libnotify'
-    'dbus'
-    'xdg-utils'
-    'xdg-user-dirs'
-    'pacman-contrib'
-    'jq'
-    'snixembed: show legacy XEmbed tray icons in the tray'
-    'bluez: Bluetooth panel'
-    'bluez-utils: bluetoothctl, for the Bluetooth panel'
-    'blueman: "open manager" button in the Bluetooth panel'
-    'nm-connection-editor: "open settings" button in the Wi-Fi panel'
-    'pavucontrol: "open mixer" button in the audio panel'
-    'easyeffects: audio effects presets in the audio panel'
-    'ddcutil: brightness control for external monitors (DDC/CI)'
-    'tmux: tmux sessions tab in the launcher'
-    'wireplumber: wpctl, for mic and volume keybind actions'
+  # shell runtime
+  'quickshell' # quickshell-git (chaotic-aur) provides it too
+  'qt6-declarative'
+  'qt6-svg'
+  'qt6-multimedia'
+  'syntax-highlighting'
+  # fonts (the Phosphor icon font is bundled, MIT)
+  'ttf-roboto'
+  'ttf-iosevka-nerd'
+  'ttf-nerd-fonts-symbols-mono'
+  # X11 window manager integration
+  'xorg-xprop'
+  'xorg-xwininfo'
+  'xdotool'
+  'wmctrl'
+  'xorg-xset'
+  'xorg-xrandr'
+  # features
+  'xclip'
+  'clipnotify'
+  'maim'
+  'slop'
+  'imagemagick'
+  'feh'
+  'xprintidle'
+  'brightnessctl'
+  'networkmanager'
+  'libpulse'
+  'gammastep'
+  'i3lock' # i3lock-color provides it and gets the themed lock
+  'playerctl'
+  'libnotify'
+  'dbus'
+  'xdg-utils'
+  'xdg-user-dirs'
+  'pacman-contrib'
+  'jq'
+  'snixembed'            # show legacy XEmbed tray icons in the tray
+  'bluez'                # Bluetooth panel
+  'bluez-utils'          # bluetoothctl, for the Bluetooth panel
+  'blueman'              # open manager" button in the Bluetooth panel
+  'nm-connection-editor' # open settings" button in the Wi-Fi panel
+  'pavucontrol'          # "open mixer" button in the audio panel
+  'easyeffects'          # audio effects presets in the audio panel
+  'ddcutil'              # brightness control for external monitors (DDC/CI)
+  'tmux'                 # tmux sessions tab in the launcher
+  'wireplumber'          # wpctl, for mic and volume keybind actions
 )
 makedepends=('go' 'git')
 install=berserker.install
@@ -70,19 +70,19 @@ source=("berserker-$pkgver.tar.gz")
 sha256sums=('SKIP')
 
 build() {
-    cd "berserker-$pkgver"
-    export CGO_ENABLED=0
-    export GOFLAGS="-buildmode=pie"
-    make build
+  cd "berserker-$pkgver"
+  export CGO_ENABLED=0
+  export GOFLAGS="-buildmode=pie"
+  make build
 }
 
 check() {
-    cd "berserker-$pkgver/backend"
-    CGO_ENABLED=0 go test -mod=vendor ./cmd/... ./pkg/paths
+  cd "berserker-$pkgver/backend"
+  CGO_ENABLED=0 go test -mod=vendor ./cmd/... ./pkg/paths
 }
 
 package() {
-    cd "berserker-$pkgver"
-    # uses the binary from build(); install only builds one if it's missing
-    make DESTDIR="$pkgdir" PREFIX=/usr install
+  cd "berserker-$pkgver"
+  # uses the binary from build(); install only builds one if it's missing
+  make DESTDIR="$pkgdir" PREFIX=/usr install
 }
