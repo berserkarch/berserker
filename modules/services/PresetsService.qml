@@ -363,7 +363,7 @@ Singleton {
                 console.log("Preset saved successfully:", root.pendingPresetName)
                 Notifications.notifyInternal({summary: "Preset Saved", body: `Preset "${root.pendingPresetName}" saved successfully.`, appName: "Presets"})
                 // Trigger scan
-                root.scanProcess.running = true
+                scanProcess.running = true
             } else {
                 console.warn("Failed to save preset:", root.pendingPresetName)
                 Notifications.notifyInternal({summary: "Error", body: `Failed to save preset "${root.pendingPresetName}".`, appName: "Presets", urgency: "critical"})
@@ -388,7 +388,7 @@ Singleton {
                     updateActivePresetFileProcess.command = ["sh", "-c", `echo "${root.pendingRename.newName}" > "${activePresetFile}"`]
                     updateActivePresetFileProcess.running = true
                 }
-                root.scanProcess.running = true
+                scanProcess.running = true
             } else {
                 console.warn("Failed to rename preset")
                 Notifications.notifyInternal({summary: "Error", body: "Failed to rename preset.", appName: "Presets", urgency: "critical"})
@@ -406,7 +406,7 @@ Singleton {
             if (exitCode === 0) {
                 console.log("Preset updated successfully:", root.pendingUpdateName)
                 Notifications.notifyInternal({summary: "Preset Updated", body: `Preset "${root.pendingUpdateName}" updated successfully.`, appName: "Presets"})
-                root.scanProcess.running = true
+                scanProcess.running = true
             } else {
                 console.warn("Failed to update preset:", root.pendingUpdateName)
                 Notifications.notifyInternal({summary: "Error", body: `Failed to update preset "${root.pendingUpdateName}".`, appName: "Presets", urgency: "critical"})
@@ -428,7 +428,7 @@ Singleton {
                 if (root.activePreset === root.pendingDeleteName) {
                     root.activePreset = ""
                 }
-                root.scanProcess.running = true
+                scanProcess.running = true
             } else {
                 console.warn("Failed to delete preset:", root.pendingDeleteName)
                 Notifications.notifyInternal({summary: "Error", body: `Failed to delete preset "${root.pendingDeleteName}".`, appName: "Presets", urgency: "critical"})
@@ -497,7 +497,7 @@ Singleton {
             onFileChanged: {
                 console.log("Preset modified (content change):", modelData.name)
                 // Use a debouncer or simple timer to avoid spamming scans if multiple files change
-                root.scanProcess.running = true
+                scanProcess.running = true
             }
         }
     }
