@@ -62,7 +62,7 @@ dist:
 ## package: build the Arch package from the working tree into dist/
 pkg: dist
 	@cp dist/berserker-$(VERSION).tar.gz packaging/arch/
-	@cd packaging/arch && makepkg -f --cleanbuild $(MAKEPKG_FLAGS) && \
+	@cd packaging/arch && makepkg --nodeps -f --cleanbuild $(MAKEPKG_FLAGS) && \
 		mv -f berserker-$(VERSION)-*.pkg.tar.zst ../../dist/ && \
 		rm -rf src pkg berserker-$(VERSION).tar.gz
 	@ls dist/*.pkg.tar.zst
