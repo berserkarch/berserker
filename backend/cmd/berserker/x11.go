@@ -1,16 +1,22 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
+	"os/signal"
+	"path/filepath"
+	"runtime"
+	"slices"
 	"syscall"
+	"time"
 )
 
 // On X11 (i3 and other window managers) Berserker is Quickshell alone: the
 // daemon, berserkerctl and wl-paste are Wayland-only, and the shell answers its own
-// calls (LocalBackend.qml). So `berserker` starts Quickshell directly and the
-// UI commands go through Quickshell's IPC.
+// calls (LocalBackend.qml). So `berserker` starts Quickshell directly (once:
+// see launchX11) and the UI commands go through Quickshell's IPC.
 
 // isX11Session reports whether this is an X11 session without Wayland.
 func isX11Session() bool {
@@ -28,19 +34,6 @@ func qsBinary() string {
 		return bin
 	}
 	return "qs"
-}
-
-// execQs replaces this process with `qs <args...>`.
-func execQs(args ...string) {
-	bin, err := exec.LookPath(qsBinary())
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "Error: Quickshell (qs) not found:", err)
-		os.Exit(1)
-	}
-	if err := syscall.Exec(bin, append([]string{bin}, args...), os.Environ()); err != nil {
-		fmt.Fprintln(os.Stderr, "Error:", err)
-		os.Exit(1)
-	}
 }
 
 // runQs runs `qs <args...>` and returns its exit code.
@@ -61,12 +54,157 @@ func qsIpc(call ...string) int {
 	return runQs(append([]string{"ipc", "-p", shellDir(), "call"}, call...)...)
 }
 
+// launchX11 starts the shell unless it is already running. i3 configs can
+// easily start `berserker` twice (an `exec` in the user's config plus the one
+// in the included berserker.conf); two shells mean two bars and two bottom
+// docks, which i3 stacks into a doubled reservation.
+//
+// `qs -n` alone is not enough: it checks for a running instance before the
+// new one registers, so two launches in the same instant both pass. A lock
+// held from the check until the new instance shows up in `qs list` closes
+// that window. Holding it that long means Quickshell runs as a child that
+// this process waits on, rather than replacing it.
+func launchX11(dir string) {
+	lock := acquireLaunchLock(15 * time.Second)
+	if pids := runningInstances(dir); len(pids) > 0 {
+		lock.Close()
+		fmt.Fprintf(os.Stderr, "Berserker is already running (PID %d); use 'berserker reload' to restart it.\n", pids[0])
+		os.Exit(0)
+	}
+	os.Exit(superviseQs(dir, lock))
+}
+
+// launchLockPath is the per-user lock serialising X11 launches.
+func launchLockPath() string {
+	if runtime := os.Getenv("XDG_RUNTIME_DIR"); runtime != "" {
+		return filepath.Join(runtime, "berserker-launch.lock")
+	}
+	return filepath.Join(os.TempDir(), fmt.Sprintf("berserker-launch-%d.lock", os.Getuid()))
+}
+
+// acquireLaunchLock takes the launch lock, waiting up to timeout for another
+// launch to finish. It returns nil if the lock can't be had: the launch then
+// goes ahead guarded by `qs -n` alone, so a broken lock never stops the shell.
+func acquireLaunchLock(timeout time.Duration) *os.File {
+	f, err := os.OpenFile(launchLockPath(), os.O_RDWR|os.O_CREATE, 0o600)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Warning: launch lock:", err)
+		return nil
+	}
+	deadline := time.Now().Add(timeout)
+	for {
+		err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
+		if err == nil {
+			return f
+		}
+		if err != syscall.EWOULDBLOCK || time.Now().After(deadline) {
+			fmt.Fprintln(os.Stderr, "Warning: launch lock:", err)
+			f.Close()
+			return nil
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+type qsInstance struct {
+	PID int `json:"pid"`
+}
+
+// parseInstances returns the PIDs in `qs list -j` output.
+func parseInstances(data []byte) []int {
+	var list []qsInstance
+	if err := json.Unmarshal(data, &list); err != nil {
+		return nil
+	}
+	pids := make([]int, 0, len(list))
+	for _, inst := range list {
+		if inst.PID > 0 {
+			pids = append(pids, inst.PID)
+		}
+	}
+	return pids
+}
+
+// runningInstances returns the PIDs of live Quickshell instances of the
+// config in dir. Errors count as none: the launch then relies on `qs -n`.
+func runningInstances(dir string) []int {
+	out, err := exec.Command(qsBinary(), "list", "-j", "-p", dir).Output()
+	if err != nil {
+		return nil
+	}
+	return parseInstances(out)
+}
+
+// superviseQs runs `qs -n -p dir`, releases lock once the instance has
+// registered, and returns Quickshell's exit status.
+func superviseQs(dir string, lock *os.File) int {
+	bin, err := exec.LookPath(qsBinary())
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Error: Quickshell (qs) not found:", err)
+		return 1
+	}
+	cmd := exec.Command(bin, "-n", "-p", dir)
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	// Take Quickshell down with us if we are killed outright. Pdeathsig
+	// fires when the forking thread exits, so keep this goroutine on it.
+	runtime.LockOSThread()
+	cmd.SysProcAttr = &syscall.SysProcAttr{Pdeathsig: syscall.SIGTERM}
+
+	sigs := make(chan os.Signal, 1)
+	signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP)
+	if err := cmd.Start(); err != nil {
+		lock.Close()
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		return 1
+	}
+
+	exited := make(chan struct{})
+	go func() {
+		for {
+			select {
+			case s := <-sigs:
+				_ = cmd.Process.Signal(s)
+			case <-exited:
+				return
+			}
+		}
+	}()
+	go func() {
+		defer lock.Close()
+		deadline := time.Now().Add(15 * time.Second)
+		for time.Now().Before(deadline) {
+			select {
+			case <-exited:
+				return
+			case <-time.After(100 * time.Millisecond):
+			}
+			if slices.Contains(runningInstances(dir), cmd.Process.Pid) {
+				return
+			}
+		}
+	}()
+
+	err = cmd.Wait()
+	close(exited)
+	if err == nil {
+		return 0
+	}
+	if exit, ok := err.(*exec.ExitError); ok {
+		if ws, ok := exit.Sys().(syscall.WaitStatus); ok && ws.Signaled() {
+			return 128 + int(ws.Signal())
+		}
+		return exit.ExitCode()
+	}
+	fmt.Fprintln(os.Stderr, "Error:", err)
+	return 1
+}
+
 // runX11 handles a command on X11. It returns false for commands that have
 // no X11 form, so main can fall through to the usual handling.
 func runX11(args []string) bool {
 	dir := shellDir()
 	if len(args) == 0 {
-		execQs("-p", dir)
+		launchX11(dir)
 		return true
 	}
 	arg := func(i int) string {
