@@ -1,9 +1,22 @@
 post_install() {
     cat <<'EOF'
 ==> Berserker is installed in /usr/share/berserker.
-==> To use it with i3, add this line to ~/.config/i3/config, remove any
-==> other bar or notification daemon started there, and reload i3:
+==> To use it with i3, add these lines to ~/.config/i3/config, remove any
+==> other bar or notification daemon started there, and log in again:
+==>     exec --no-startup-id berserker
 ==>     include /usr/share/berserker/assets/i3/berserker.conf
 ==> Shortcuts are set in Berserker's Settings > Binds.
 EOF
+}
+
+post_upgrade() {
+    # 0.1.0-2 and older started the shell from berserker.conf itself.
+    if [ "$(vercmp "$2" 0.1.0-3)" -lt 0 ]; then
+        cat <<'EOF'
+==> berserker.conf no longer starts the shell: your i3 config decides.
+==> If ~/.config/i3/config only includes berserker.conf, add this line
+==> next to the include, or Berserker won't start at your next login:
+==>     exec --no-startup-id berserker
+EOF
+    fi
 }

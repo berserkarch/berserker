@@ -54,10 +54,10 @@ func qsIpc(call ...string) int {
 	return runQs(append([]string{"ipc", "-p", shellDir(), "call"}, call...)...)
 }
 
-// launchX11 starts the shell unless it is already running. i3 configs can
-// easily start `berserker` twice (an `exec` in the user's config plus the one
-// in the included berserker.conf); two shells mean two bars and two bottom
-// docks, which i3 stacks into a doubled reservation.
+// launchX11 starts the shell unless it is already running. The window
+// manager's config decides whether to start it, and can easily do so twice
+// (two `exec` lines, or one in an included file); two shells mean two bars
+// and two bottom docks, which i3 stacks into a doubled reservation.
 //
 // `qs -n` alone is not enough: it checks for a running instance before the
 // new one registers, so two launches in the same instant both pass. A lock

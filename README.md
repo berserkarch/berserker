@@ -29,7 +29,14 @@ Commands for keybindings go through Quickshell IPC, for example
 `berserker run launcher` (the same as
 `qs ipc -p /usr/share/berserker call berserker run launcher`).
 
-On i3, `include /usr/share/berserker/assets/i3/berserker.conf`: it starts the shell and includes
+On i3, start the shell from your i3 config and include the Berserker snippet:
+
+```
+exec --no-startup-id berserker
+include /usr/share/berserker/assets/i3/berserker.conf
+```
+
+The snippet doesn't start the shell itself; it includes
 `~/.config/berserker/i3-binds.conf`, which Berserker writes from Settings >
 Binds and reloads i3 for. Only the shell's own shortcuts go there (launcher,
 dashboard, overview, media, brightness...); window and workspace keys stay in
