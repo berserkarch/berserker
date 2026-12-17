@@ -1,0 +1,261 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.config
+import qs.modules.globals
+
+// Wallpaper manager for X11: lists the images in the configured folders for
+// the dashboard's Wallpapers tab, and sets the chosen one with feh. Berserker
+// never draws a wallpaper itself.
+//
+// The choice is saved in Berserker's state and re-applied on startup, so it
+// survives a restart or login (Berserker starts after the window manager's
+// own wallpaper command). `--no-fehbg` leaves ~/.fehbg alone.
+//
+// Provides the same API as the Wayland Wallpaper.qml manager that the tab
+// uses; colour-scheme features are inert here (colours come from
+// theme.x11ColorPreset).
+Singleton {
+    id: root
+
+    // ---- API used by WallpapersTab / FilterBar ----
+    property list<string> wallpaperPaths: []
+    property string currentWallpaper: ""
+    property int currentIndex: wallpaperPaths.indexOf(currentWallpaper)
+    property list<string> subfolderFilters: []
+    property int thumbnailsVersion: 0
+    property bool initialLoadCompleted: false
+    property var perScreenWallpapers: ({})
+    property bool tintEnabled: false
+    property list<string> colorPresets: []
+    property string activeColorPreset: ""
+    property string currentMatugenScheme: ""
+    property var screen: null
+    // FilterBar listens for this to rebuild its folder filters.
+    readonly property string wallpaperDir: root.wallpaperDirs.join(":")
+
+    // ---- settings ----
+    readonly property var wallpaperDirs: Array.from(Config.theme.x11WallpaperDirs || []).map(d => root.expandTilde(String(d)))
+    readonly property string mode: ["fill", "center", "scale", "tile"].indexOf(Config.theme.x11WallpaperMode) !== -1 ? Config.theme.x11WallpaperMode : "fill"
+    readonly property string thumbDir: Platform.cacheHome + "/berserker/wallpaper-thumbnails"
+    readonly property string stateFile: Platform.stateHome + "/berserker/wallpaper.json"
+
+    property bool scanning: false
+
+    function expandTilde(path) {
+        if (!path || !path.startsWith("~"))
+            return path;
+        const home = Quickshell.env("HOME");
+        return path === "~" ? home : home + path.substring(1);
+    }
+
+    function getFileType(path) {
+        const ext = String(path).toLowerCase().split(".").pop();
+        if (["jpg", "jpeg", "png", "webp", "tif", "tiff", "bmp"].indexOf(ext) !== -1)
+            return "image";
+        if (ext === "gif")
+            return "gif";
+        if (["mp4", "webm", "mov", "avi", "mkv"].indexOf(ext) !== -1)
+            return "video";
+        return "unknown";
+    }
+
+    // Folder filter: the name of the folder the image sits in.
+    function getSubfolderFromPath(path) {
+        const parts = String(path).split("/");
+        return parts.length > 1 ? parts[parts.length - 2] : "";
+    }
+
+    function getThumbnailPath(path) {
+        return root.thumbDir + "/" + Qt.md5(path) + ".jpg";
+    }
+
+    // Still frame of the wallpaper, used by the overview's workspace
+    // backgrounds and the players' blurred backdrop. Static images are
+    // their own frame; for GIFs (feh shows their first frame) the cached
+    // scan thumbnail stands in, since nothing extracts frames here.
+    function getLockscreenFramePath(path) {
+        if (!path)
+            return "";
+        const type = root.getFileType(path);
+        if (type === "image")
+            return path;
+        if (type === "gif")
+            return root.getThumbnailPath(path);
+        return "";
+    }
+
+    // ---- setting the wallpaper ----
+
+    function setWallpaper(path, targetScreen) {
+        if (!path)
+            return;
+        root.currentWallpaper = path;
+        root.initialLoadCompleted = true;
+        root.apply();
+        root.saveState();
+    }
+
+    function setWallpaperByIndex(index) {
+        if (index >= 0 && index < root.wallpaperPaths.length)
+            root.setWallpaper(root.wallpaperPaths[index]);
+    }
+
+    function nextWallpaper() {
+        if (root.wallpaperPaths.length === 0)
+            return;
+        const i = root.wallpaperPaths.indexOf(root.currentWallpaper);
+        root.setWallpaperByIndex((i + 1) % root.wallpaperPaths.length);
+    }
+
+    function previousWallpaper() {
+        if (root.wallpaperPaths.length === 0)
+            return;
+        const i = root.wallpaperPaths.indexOf(root.currentWallpaper);
+        root.setWallpaperByIndex(i <= 0 ? root.wallpaperPaths.length - 1 : i - 1);
+    }
+
+    function setMode(newMode) {
+        if (["fill", "center", "scale", "tile"].indexOf(newMode) === -1)
+            return;
+        Config.theme.x11WallpaperMode = newMode;
+    }
+
+    onModeChanged: {
+        if (root.stateLoaded && root.currentWallpaper)
+            root.apply();
+    }
+
+    function apply() {
+        if (!Platform.isX11 || !root.currentWallpaper)
+            return;
+        Quickshell.execDetached(["feh", "--no-fehbg", "--bg-" + root.mode, root.currentWallpaper]);
+    }
+
+    // Per-screen wallpapers and colour schemes are Wayland-only.
+    function clearPerScreenWallpaper(screenName) {}
+    function setColorPreset(name) {}
+    function setMatugenScheme(name) {}
+    function requestVideoSync() {}
+
+    // ---- scanning ----
+
+    function refresh() {
+        if (!Platform.isX11 || scanProcess.running)
+            return;
+        root.scanning = true;
+        scanProcess.running = true;
+    }
+
+    // Folder filters are worked out from the scan itself.
+    function scanSubfolders() {}
+
+    // Prints every image path, then makes any missing thumbnails and prints
+    // "#THUMBS" when done.
+    readonly property string scanScript: `
+thumbs="$1"; shift
+mkdir -p "$thumbs"
+list=$(for d in "$@"; do
+    [ -d "$d" ] && find -L "$d" -name '.*' -prune -o -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.bmp' -o -iname '*.tif' -o -iname '*.tiff' \\) -print
+done | sort -u)
+printf '%s\\n' "$list"
+echo "#LIST_DONE"
+printf '%s\\n' "$list" | while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    t="$thumbs/$(printf '%s' "$f" | md5sum | cut -d' ' -f1).jpg"
+    [ -s "$t" ] || magick "$f[0]" -auto-orient -thumbnail '512x512^' -gravity center -extent 512x512 -quality 85 "$t" 2>/dev/null
+done
+echo "#THUMBS"`
+
+    Process {
+        id: scanProcess
+        command: ["bash", "-c", root.scanScript, "_", root.thumbDir].concat(root.wallpaperDirs)
+        property var found: []
+        stdout: SplitParser {
+            onRead: line => {
+                if (line === "#LIST_DONE") {
+                    const paths = scanProcess.found.filter(p => p !== "");
+                    scanProcess.found = [];
+                    root.wallpaperPaths = paths;
+                    const folders = [];
+                    for (const p of paths) {
+                        const f = root.getSubfolderFromPath(p);
+                        if (f && folders.indexOf(f) === -1)
+                            folders.push(f);
+                    }
+                    root.subfolderFilters = folders.sort();
+                    root.initialLoadCompleted = true;
+                } else if (line === "#THUMBS") {
+                    root.thumbnailsVersion++;
+                } else {
+                    scanProcess.found.push(line);
+                }
+            }
+        }
+        onExited: {
+            root.scanning = false;
+            root.thumbnailsVersion++;
+        }
+    }
+
+    // ---- persistence ----
+
+    property bool stateLoaded: false
+
+    function saveState() {
+        stateView.setText(JSON.stringify({wallpaper: root.currentWallpaper}));
+    }
+
+    // Without a saved choice, show the wallpaper i3 set at login as current.
+    function readFehbg() {
+        fehbgReader.running = true;
+    }
+
+    Process {
+        id: fehbgReader
+        command: ["bash", "-c", "grep -o \"'[^']*'\" \"$HOME/.fehbg\" 2>/dev/null | tail -1 | tr -d \"'\""]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const p = this.text.trim();
+                if (p && !root.currentWallpaper)
+                    root.currentWallpaper = p;
+            }
+        }
+    }
+
+    FileView {
+        id: stateView
+        path: Platform.isX11 ? root.stateFile : ""
+        blockLoading: false
+        atomicWrites: true
+        onLoaded: {
+            let saved = "";
+            try {
+                saved = JSON.parse(stateView.text()).wallpaper || "";
+            } catch (e) {}
+            root.stateLoaded = true;
+            if (saved) {
+                root.currentWallpaper = saved;
+                root.apply();
+            } else {
+                root.readFehbg();
+            }
+        }
+        onLoadFailed: {
+            root.stateLoaded = true;
+            root.readFehbg();
+        }
+    }
+
+    onWallpaperDirsChanged: root.refresh()
+
+    Component.onCompleted: {
+        if (!Platform.isX11)
+            return;
+        GlobalStates.wallpaperManager = root;
+        root.refresh();
+    }
+}

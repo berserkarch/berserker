@@ -1,0 +1,16 @@
+.qmlls.ini
+.ruff_cache/
+scripts/__pycache__
+.sisyphus
+result
+/berserker
+
+# Keep Go package sources visible when a global ignore file excludes pkg/.
+!/backend/pkg/
+backend/cmd/berserker/berserker
+/dist
+/packaging/arch/src
+/packaging/arch/pkg
+/packaging/arch/*.tar.gz
+/packaging/arch/*.pkg.tar.zst
+/backend/berserker

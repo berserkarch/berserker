@@ -1,0 +1,9 @@
+post_install() {
+    cat <<'EOF'
+==> Berserker is installed in /usr/share/berserker.
+==> To use it with i3, add this line to ~/.config/i3/config, remove any
+==> other bar or notification daemon started there, and reload i3:
+==>     include /usr/share/berserker/assets/i3/berserker.conf
+==> Shortcuts are set in Berserker's Settings > Binds.
+EOF
+}

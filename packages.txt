@@ -1,0 +1,67 @@
+# Berserker packages (Arch Linux names, checked with pacman -Si on 2026-12-17)
+#
+# Every package here is in the official Arch repos (core/extra); none comes
+# from the AUR. Install everything that isn't commented out with:
+#
+#   sudo pacman -S --needed $(sed 's/#.*//' packages.txt)
+#
+# The Phosphor icon font isn't packaged outside the AUR, so it's bundled in
+# assets/fonts/phosphor (MIT) and loaded by modules/theme/Icons.qml.
+#
+# Optional packages are commented out with "#opt"; delete that prefix to
+# include one. Packages from the "base" group (coreutils, gawk, procps-ng,
+# inetutils, sh) are assumed present and not listed.
+
+# --- Shell runtime ---------------------------------------------------------
+quickshell                  # the shell itself (extra); quickshell-git (chaotic-aur) also works
+qt6-declarative             # QtQuick, Controls, Layouts, Effects, Dialogs
+qt6-svg                     # SVG icons and logos
+qt6-multimedia              # notification and timer sounds (QtMultimedia)
+syntax-highlighting         # KDE QML module used for code blocks
+
+# --- Fonts -----------------------------------------------------------------
+ttf-roboto                  # default UI font (Roboto Condensed)
+ttf-iosevka-nerd            # default monospace font (Iosevka Nerd Font Mono)
+ttf-nerd-fonts-symbols-mono # extra symbols (Symbols Nerd Font Mono)
+
+# --- X11 window manager integration ----------------------------------------
+xorg-xprop                  # read EWMH state: workspaces, windows, titles
+xorg-xwininfo               # window geometry for the overview
+xdotool                     # focus, workspace switching, window actions
+wmctrl                      # closing windows and fullscreen on non-i3 WMs
+xorg-xset                   # caffeine (screen blanking / DPMS) and screen off
+xorg-xrandr                 # used by gammastep's randr method
+
+# --- Features --------------------------------------------------------------
+xclip                       # clipboard history and copying
+clipnotify                  # clipboard change events (otherwise polls every second)
+maim                        # screenshots
+slop                        # region selection for maim
+imagemagick                 # cropping frozen screenshot frames, wallpaper thumbnails (magick)
+feh                         # sets the wallpaper picked in the Wallpapers tab
+xprintidle                  # idle detection for auto-lock and screen off
+brightnessctl               # brightness keys and OSD
+networkmanager              # network status and Wi-Fi panel (nmcli)
+libpulse                    # pactl: media playback keeps the session awake
+gammastep                   # night light
+i3lock                      # screen locker; i3lock-color (chaotic-aur, shipped by Berserk Arch) provides it and gets the themed lock
+playerctl                   # media keybind actions
+libnotify                   # notify-send
+dbus                        # dbus-send: detects another notification daemon
+xdg-utils                   # xdg-open: opening folders and links
+xdg-user-dirs               # xdg-user-dir: locating the Pictures folder
+pacman-contrib              # checkupdates: pending repo updates in the bar
+jq                          # Lens: reads the image host's upload reply
+
+# --- Optional --------------------------------------------------------------
+#opt snixembed              # show legacy XEmbed tray icons in the tray
+#opt yay                    # AUR updates in the bar's update list (paru works too)
+#opt bluez                  # Bluetooth daemon, for the Bluetooth panel
+#opt bluez-utils            # bluetoothctl, for the Bluetooth panel
+#opt blueman                # "open manager" button in the Bluetooth panel
+#opt nm-connection-editor   # "open settings" button in the Wi-Fi panel
+#opt pavucontrol            # "open mixer" button in the audio panel
+#opt easyeffects            # audio effects presets in the audio panel
+#opt ddcutil                # brightness control for external monitors (DDC/CI)
+#opt tmux                   # tmux sessions tab in the launcher
+#opt wireplumber            # wpctl: mic/volume keybind actions on PipeWire
