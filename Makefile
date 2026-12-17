@@ -19,7 +19,7 @@ SHELL_DIRS := modules config translations scripts
 # assets/ entries left out of the package
 ASSET_EXCLUDES :=
 
-.PHONY: all build vet lint run clean dev install dist package
+.PHONY: all build vet lint run clean dev install dist pkg
 
 all: build
 
@@ -60,7 +60,7 @@ dist:
 	@echo "Wrote dist/berserker-$(VERSION).tar.gz"
 
 ## package: build the Arch package from the working tree into dist/
-package: dist
+pkg: dist
 	@cp dist/berserker-$(VERSION).tar.gz packaging/arch/
 	@cd packaging/arch && makepkg -f --cleanbuild $(MAKEPKG_FLAGS) && \
 		mv -f berserker-$(VERSION)-*.pkg.tar.zst ../../dist/ && \
