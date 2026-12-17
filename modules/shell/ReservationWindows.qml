@@ -32,8 +32,9 @@ Item {
     // i3 (X11) has no side docks: reserve left/right space with i3's own
     // gaps. Gaps apply to every workspace, so only the first screen's
     // reservation drives them; changes are applied as deltas so the user's
-    // configured outer gaps are kept.
-    readonly property bool manageI3Gaps: Platform.isX11 && Quickshell.screens.length > 0 && root.screen === Quickshell.screens[0]
+    // configured outer gaps are kept. Other X11 window managers have no
+    // i3-msg, so they get no side reservation.
+    readonly property bool manageI3Gaps: Platform.isX11 && X11Wm.isI3 && Quickshell.screens.length > 0 && root.screen === Quickshell.screens[0]
     property var appliedI3Gaps: ({ left: 0, right: 0 })
 
     function applyI3Gap(side, zone) {
