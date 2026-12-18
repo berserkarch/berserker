@@ -12,6 +12,12 @@ import qs.modules.globals
 // focus. After every compositor state change this service lowers the
 // Background/Bottom windows and raises the Top/Overlay ones in layer
 // order, so the result matches Background < Bottom < Top < Overlay.
+//
+// While the screen is locked every window is lowered instead. X11 has no
+// lock layer: the locker (i3lock) is just another override-redirect window,
+// so raising the bar after some event, or mapping a popup (new windows map
+// on top), would put it over the lock screen. Lowering puts it back under
+// the locker; nothing else is visible then, and unlocking restacks.
 Singleton {
     id: root
 
@@ -63,6 +69,10 @@ Singleton {
                 return false;
             }
         });
+        if (GlobalStates.lockscreenVisible) {
+            live.forEach(e => e.window.lower());
+            return;
+        }
         // Lower the highest "below" window first so Background ends lowest.
         live.filter(e => e.layer < root.layerTop)
             .sort((a, b) => (b.layer - a.layer) || (b.serial - a.serial))
@@ -92,6 +102,15 @@ Singleton {
     Connections {
         target: Platform.isX11 ? BerserkerctlService : null
         function onRawEvent(event) {
+            root.schedule();
+        }
+    }
+
+    // Lowered under the locker when locking; back over ordinary windows
+    // once it is gone.
+    Connections {
+        target: GlobalStates
+        function onLockscreenVisibleChanged() {
             root.schedule();
         }
     }
