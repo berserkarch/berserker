@@ -1549,7 +1549,7 @@ Singleton {
                 }
                 property JsonObject screenshot: JsonObject {
                     property list<string> modifiers: ["SUPER", "SHIFT"]
-                    property string key: "S"
+                    property string key: "P"
                     property var action: ({ "id": "berserker.screenshot", "args": {} })
                 }
                 property JsonObject screenrecord: JsonObject {
@@ -1596,7 +1596,7 @@ Singleton {
                     "overview": { "modifiers": ["SUPER"], "key": "TAB", "action": { "id": "berserker.overview", "args": {} } },
                     "powermenu": { "modifiers": ["SUPER"], "key": "BACKSPACE", "action": { "id": "berserker.powermenu", "args": {} } },
                     "tools": { "modifiers": ["SUPER"], "key": "S", "action": { "id": "berserker.tools", "args": {} } },
-                    "screenshot": { "modifiers": ["SUPER", "SHIFT"], "key": "S", "action": { "id": "berserker.screenshot", "args": {} } },
+                    "screenshot": { "modifiers": ["SUPER", "SHIFT"], "key": "P", "action": { "id": "berserker.screenshot", "args": {} } },
                     "screenrecord": { "modifiers": ["SUPER", "SHIFT"], "key": "R", "action": { "id": "berserker.screenrecord", "args": {} } },
                     "lens": { "modifiers": ["SUPER", "SHIFT"], "key": "A", "action": { "id": "berserker.lens", "args": {} } },
                     "reload": { "modifiers": ["SUPER", "ALT"], "key": "B", "action": { "id": "berserker.reload", "args": {} } },
