@@ -21,6 +21,12 @@ reuse that name) and what follows for the shell.
   `X11Clipboard`, `X11Notifications`, `X11Screenshot`, `X11Wallpaper`,
   `X11WindowPreviews`, `X11Stacking`) and `LocalBackend.qml`, which stands in
   for the Go daemon on X11 (`BackendService.daemonEnabled` is false there).
+- Hyprland runs the same way: plain Quickshell, no daemon. `Platform.standalone`
+  (X11 or Hyprland) means "no daemon"; `Platform.isX11` / `Platform.isHyprland`
+  mean "wraps that platform's tools". Window and workspace state comes from
+  `HyprlandWm.qml` on `Quickshell.Hyprland`; it translates the classic
+  dispatcher strings to `hl.dsp.*` Lua when Hyprland runs a Lua config.
+  Hyprland is the only Wayland target: Niri and Mango are out of scope.
 - **No AUR dependencies.** Use Arch's `core`/`extra`, then `chaotic-aur`; bundle
   anything else in the repo (the Phosphor icon font is in `assets/fonts/phosphor`).
   Check new dependencies with `pacman -Sp --print-format %r <pkg>` and list them in `packages.txt`.

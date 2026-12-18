@@ -4,7 +4,6 @@ import qs.modules.globals
 import qs.modules.services
 import qs.modules.theme
 import Quickshell.Io
-import Quickshell.Hyprland
 
 ActionGrid {
     id: root
@@ -68,7 +67,7 @@ ActionGrid {
             return;
         }
         if (Platform.isHyprland && action.command === "berserkerctl system exit") {
-            Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.exit()" : "exit");
+            HyprlandWm.dispatch("exit");
             root.itemSelected();
             return;
         }

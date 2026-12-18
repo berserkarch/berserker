@@ -14,10 +14,11 @@ QtObject {
     readonly property var toplevel: {
         if (!Platform.isWayland)
             return null;
-        const address = String(windowData?.address ?? "").toLowerCase();
+        const bare = value => String(value ?? "").toLowerCase().replace(/^0x/, "");
+        const address = bare(windowData?.address);
         if (address.length > 0) {
             const hyprlandWindow = Hyprland.toplevels.values.find(window =>
-                String(window.address ?? "").toLowerCase() === address
+                bare(window.address) === address
             );
             if (hyprlandWindow?.wayland)
                 return hyprlandWindow.wayland;

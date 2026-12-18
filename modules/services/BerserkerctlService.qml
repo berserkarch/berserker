@@ -61,6 +61,10 @@ Singleton {
             root.dispatchX11(command);
             return;
         }
+        if (Platform.isHyprland) {
+            HyprlandWm.dispatch(command);
+            return;
+        }
 
         const spaceIdx = command.indexOf(' ');
         const action = spaceIdx !== -1 ? command.substring(0, spaceIdx).trim() : command.trim();
@@ -237,9 +241,22 @@ Singleton {
             };
         });
 
+        root.publishState(mappedClients, mappedWorkspaces, mappedMonitors);
+    }
+
+    // ---- Hyprland (via HyprlandWm, on Quickshell.Hyprland) ----
+
+    function applyHyprlandState() {
+        const state = HyprlandWm.snapshot();
+        root.publishState(state.clients, state.workspaces, state.monitors);
+    }
+
+    // Sets the state from the standalone (X11, Hyprland) mappings.
+    function publishState(mappedClients, mappedWorkspaces, mappedMonitors) {
         root.clients.values = mappedClients;
         root.workspaces.values = mappedWorkspaces;
         root.monitors.values = mappedMonitors;
+        const focusedWs = mappedWorkspaces.find(ws => ws.active) || null;
         const focusedClient = mappedClients.find(c => c.is_focused) || null;
         if (focusedClient !== root.focusedClient) root.focusedClient = focusedClient;
         if (focusedWs !== root.focusedWorkspace) root.focusedWorkspace = focusedWs;
@@ -257,6 +274,11 @@ Singleton {
     Connections {
         target: Platform.isX11 ? Quickshell : null
         function onScreensChanged() { root.applyX11State(); }
+    }
+
+    Connections {
+        target: Platform.isHyprland ? HyprlandWm : null
+        function onChanged() { root.applyHyprlandState(); }
     }
 
     function monitorFor(screen) {
@@ -448,6 +470,11 @@ Singleton {
         if (Platform.isX11) {
             root.compositorName = X11Wm.wmName.toLowerCase() || "x11";
             root.applyX11State();
+            return;
+        }
+        if (Platform.isHyprland) {
+            root.compositorName = "hyprland";
+            root.applyHyprlandState();
             return;
         }
         if (typeof BackendService.call === "function") {
