@@ -69,8 +69,6 @@ QtObject {
             case "config": toggleSettings(); break;
             case "screenshot": Screenshot.initialize(); GlobalStates.screenshotToolVisible = true; break;
             case "screenrecord":
-                // Not part of the standalone shell (X11, Hyprland) yet.
-                if (Platform.standalone) break;
                 ScreenRecorder.initialize();
                 if (ScreenRecorder.isRecording) {
                     ScreenRecorder.toggleRecording();

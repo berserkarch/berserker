@@ -886,7 +886,6 @@ FocusScope {
 
             // Scheme Selector a la derecha
             Item {
-                visible: !Platform.standalone
                 Layout.preferredWidth: 200
                 Layout.preferredHeight: 48
 

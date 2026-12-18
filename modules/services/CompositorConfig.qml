@@ -146,7 +146,10 @@ QtObject {
         // leave the live state untouched so the mode is not torn down
         // mid-session. On exit the values are restored from config.
         if (GameModeClient.toggled) {
-            CompositorTomlWriter.callWrite();
+            if (Platform.isHyprland)
+                ShellKeybinds.hyprlandLook = gameModeExpression();
+            else
+                CompositorTomlWriter.callWrite();
             return;
         }
 
@@ -264,9 +267,25 @@ QtObject {
     // renderer injects the same overrides server-side); borderangle is
     // covered by animations being disabled globally.
     function applyGameModeLive() {
-        if (Platform.standalone)
+        // X11: game mode only stops the shell's own animations.
+        if (Platform.isX11)
             return;
-        const luaExpression = "hl.config(" + luaLiteral({
+        // Standalone Hyprland: written in place of the look, applied by a
+        // Hyprland reload.
+        if (Platform.isHyprland) {
+            ShellKeybinds.hyprlandLook = gameModeExpression();
+            return;
+        }
+        BackendService.notify("compositor.eval", { expression: gameModeExpression() });
+
+        // Regenerate the TOML so the overrides persist and any watcher
+        // regen stays consistent with the live dispatch.
+        CompositorTomlWriter.callWrite();
+    }
+
+    // The game mode look: no animations, blur, shadows, gaps or rounding.
+    function gameModeExpression() {
+        return "hl.config(" + luaLiteral({
             animations: {
                 enabled: false,
             },
@@ -284,12 +303,6 @@ QtObject {
                 border_size: 1,
             },
         }) + ")";
-
-        BackendService.notify("compositor.eval", { expression: luaExpression });
-
-        // Regenerate the TOML so the overrides persist and any watcher
-        // regen stays consistent with the live dispatch.
-        CompositorTomlWriter.callWrite();
     }
 
     property Connections gameModeConnections: Connections {

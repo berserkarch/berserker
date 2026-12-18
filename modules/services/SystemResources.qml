@@ -190,6 +190,9 @@ done`
     }
 
     function updateConfigure() {
+        // Configures the daemon's sampler; standalone samples here (x11Timer)
+        if (Platform.standalone)
+            return;
         BackendService.call("systemmonitor.configure", {
             interval_ms: Math.max(100, root.updateInterval),
             disks: root.validDisks.length > 0 ? root.validDisks : ["/"]

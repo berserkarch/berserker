@@ -17,8 +17,10 @@ import qs.modules.globals
 // own wallpaper command). `--no-fehbg` leaves ~/.fehbg alone.
 //
 // Provides the same API as the Wayland Wallpaper.qml manager that the tab
-// uses; colour-scheme features are inert here (colours come from
-// theme.x11ColorPreset).
+// uses. Colours come from a bundled preset (theme.x11ColorPreset), or, with
+// no preset, from the wallpaper through matugen, which writes
+// ~/.cache/berserker/colors.json with assets/matugen/config.toml (and the
+// user's own matugen templates in a second run).
 Singleton {
     id: root
 
@@ -32,8 +34,8 @@ Singleton {
     property var perScreenWallpapers: ({})
     property bool tintEnabled: false
     property list<string> colorPresets: []
-    property string activeColorPreset: ""
-    property string currentMatugenScheme: ""
+    readonly property string activeColorPreset: Config.theme.x11ColorPreset || ""
+    property string currentMatugenScheme: "scheme-tonal-spot"
     property var screen: null
     // FilterBar listens for this to rebuild its folder filters.
     readonly property string wallpaperDir: root.wallpaperDirs.join(":")
@@ -99,6 +101,7 @@ Singleton {
         root.currentWallpaper = path;
         root.initialLoadCompleted = true;
         root.apply();
+        root.runMatugen();
         root.saveState();
     }
 
@@ -152,11 +155,58 @@ exec awww img --resize "$1" "$2"
         Quickshell.execDetached(["feh", "--no-fehbg", "--bg-" + root.mode, root.currentWallpaper]);
     }
 
-    // Per-screen wallpapers and colour schemes are Wayland-only.
+    // Per-screen and video wallpapers need the shell to draw the wallpaper.
     function clearPerScreenWallpaper(screenName) {}
-    function setColorPreset(name) {}
-    function setMatugenScheme(name) {}
     function requestVideoSync() {}
+
+    // ---- colours ----
+
+    readonly property string presetsDir: Quickshell.shellDir + "/assets/colors"
+    readonly property string matugenConfig: Quickshell.shellDir + "/assets/matugen/config.toml"
+
+    function setColorPreset(name) {
+        if (root.colorPresets.indexOf(name) !== -1)
+            Config.theme.x11ColorPreset = name;
+    }
+
+    // Colours from the wallpaper: drops the preset and runs matugen.
+    function setMatugenScheme(name) {
+        root.currentMatugenScheme = name;
+        root.saveState();
+        if (root.activeColorPreset !== "")
+            Config.theme.x11ColorPreset = "";
+        else
+            root.runMatugen();
+    }
+
+    function runMatugen() {
+        if (root.activeColorPreset !== "" || !root.currentWallpaper || root.getFileType(root.currentWallpaper) !== "image")
+            return;
+        const args = ["image", root.currentWallpaper, "--source-color-index", "0", "-t", root.currentMatugenScheme];
+        if (Config.theme.lightMode)
+            args.push("-m", "light");
+        Quickshell.execDetached(["matugen"].concat(args, ["-c", root.matugenConfig]));
+        // The user's own matugen templates, as on the daemon
+        Quickshell.execDetached(["sh", "-c", "[ -f \"$HOME/.config/matugen/config.toml\" ] && exec matugen \"$@\"", "sh"].concat(args));
+    }
+
+    onActiveColorPresetChanged: if (root.stateLoaded) root.runMatugen()
+
+    property Connections lightModeWatcher: Connections {
+        target: Config.theme
+        function onLightModeChanged() {
+            root.runMatugen();
+        }
+    }
+
+    Process {
+        id: presetLister
+        command: ["find", root.presetsDir, "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-printf", "%f\\n"]
+        running: Platform.standalone
+        stdout: StdioCollector {
+            onStreamFinished: root.colorPresets = this.text.split("\n").filter(n => n !== "").sort()
+        }
+    }
 
     // ---- scanning ----
 
@@ -223,7 +273,7 @@ echo "#THUMBS"`
     property bool stateLoaded: false
 
     function saveState() {
-        stateView.setText(JSON.stringify({wallpaper: root.currentWallpaper}));
+        stateView.setText(JSON.stringify({wallpaper: root.currentWallpaper, matugenScheme: root.currentMatugenScheme}));
     }
 
     // Without a saved choice, show the wallpaper the session set at login
@@ -277,7 +327,10 @@ echo "#THUMBS"`
         onLoaded: {
             let saved = "";
             try {
-                saved = JSON.parse(stateView.text()).wallpaper || "";
+                const data = JSON.parse(stateView.text());
+                saved = data.wallpaper || "";
+                if (data.matugenScheme)
+                    root.currentMatugenScheme = data.matugenScheme;
             } catch (e) {}
             root.stateLoaded = true;
             if (saved) {

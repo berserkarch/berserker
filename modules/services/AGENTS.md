@@ -29,8 +29,13 @@ Backend singletons bridging Wayland protocols, X11 tools (nmcli, upower, wpctl, 
 | **Standalone: notifications** | `LocalNotifications.qml` | Takes over the notification bus from dunst/mako |
 | **Standalone: screenshots** | `LocalScreenshot.qml` | X11 `maim`, Hyprland `grim`; frozen-frame crops with ImageMagick |
 | **X11: previews** | `X11WindowPreviews.qml` | Overview window grabs |
-| **Standalone: wallpaper** | `LocalWallpaper.qml` | X11 `feh`, Hyprland `awww`; `theme.x11WallpaperDirs` |
-| **X11: daemon stand-in** | `LocalBackend.qml` | Sleep inhibitor, logind `Lock`, network and other services the Go daemon runs on Wayland |
+| **Standalone: wallpaper** | `LocalWallpaper.qml` | X11 `feh`, Hyprland `awww`; `theme.x11WallpaperDirs`; wallpaper colours with `matugen` when no preset is set |
+| **Standalone: recording** | `LocalRecorder.qml` | `gpu-screen-recorder`; X11 records the focused window where Wayland uses the portal |
+| **Standalone: OCR / QR** | `LocalOcr.qml` | `tesseract` and `zbarimg` on a region grabbed by `LocalScreenshot` |
+| **Standalone: power profiles** | `LocalPowerProfile.qml` | `powerprofilesctl` (optional `power-profiles-daemon`) |
+| **Standalone: game mode** | `LocalGameMode.qml` | State in `states.json`; on Hyprland `CompositorConfig` writes the plain look |
+| **Standalone: link previews** | `LocalLinkPreview.qml` | oEmbed for YouTube and X, OpenGraph tags (`LinkPreviewParse.js`) otherwise |
+| **Standalone: daemon stand-in** | `LocalBackend.qml` | Answers BackendService calls: routes `<prefix>.*` to the `Local*` services above (`routes`), and runs weather, night light, caffeine, network, the colour picker (`xcolor` / `hyprpicker`), the sleep inhibitor and logind `Lock` itself |
 | **Lock / idle** | `LockscreenService.qml`, `IdleService.qml`, `IdleMonitor.qml` | X11: `i3lock-color`, `xprintidle`. Hyprland: `WlSessionLock`, Quickshell's `IdleMonitor` |
 
 ## CONVENTIONS

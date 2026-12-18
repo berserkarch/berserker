@@ -52,6 +52,12 @@ xdg-utils                   # xdg-open: opening folders and links
 xdg-user-dirs               # xdg-user-dir: locating the Pictures folder
 pacman-contrib              # checkupdates: pending repo updates in the bar
 jq                          # Lens: reads the image host's upload reply
+gpu-screen-recorder         # screen recording
+tesseract                   # OCR tool (text from a screen region)
+tesseract-data-eng          # OCR: English; add tesseract-data-* for the other languages in Settings
+zbar                        # QR and barcode tool (zbarimg)
+matugen                     # colour scheme from the wallpaper
+xcolor                      # colour picker (X11)
 
 # --- Hyprland integration --------------------------------------------------
 grim                        # screenshots
@@ -59,6 +65,7 @@ wl-clipboard                # clipboard history and copying (wl-paste, wl-copy)
 wtype                       # emoji typing
 awww                        # sets the wallpaper picked in the Wallpapers tab
 hyprsunset                  # night light
+hyprpicker                  # colour picker
 
 # --- Optional --------------------------------------------------------------
 #opt snixembed              # show legacy XEmbed tray icons in the tray
@@ -72,3 +79,5 @@ hyprsunset                  # night light
 #opt ddcutil                # brightness control for external monitors (DDC/CI)
 #opt tmux                   # tmux sessions tab in the launcher
 #opt wireplumber            # wpctl: mic/volume keybind actions on PipeWire
+#opt power-profiles-daemon  # power profile switcher (powerprofilesctl); conflicts with tlp
+#opt tesseract-data-spa     # OCR: Spanish (enabled by default in Settings > OCR)

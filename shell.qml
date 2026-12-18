@@ -220,7 +220,7 @@ ShellRoot {
     // Screen recording tool
     Loader {
         id: screenRecordLoader
-        active: !Platform.standalone && SuspendManager.wakeReady && GlobalStates.screenRecordToolVisible
+        active: SuspendManager.wakeReady && GlobalStates.screenRecordToolVisible
         source: "modules/tools/ScreenrecordTool.qml"
 
         onLoaded: {

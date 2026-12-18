@@ -58,6 +58,14 @@ in a checkout).
 | Binds | `~/.config/berserker/hyprland.lua` lists the binds; they work after login; Settings > Binds marks keys Hyprland already uses | `ShellKeybinds.qml` (`hyprctl binds -j` key names and modmasks) |
 | Look | Settings > Compositor changes (gaps, borders, rounding, blur) apply after Hyprland reloads; in a VM blur and shadows stay off | `CompositorConfig.qml`, `ShellKeybinds.hyprlandLook` |
 | Log out | Power menu log out exits Hyprland | `HyprlandWm.dispatch("exit")` |
+| Screen recording | Screen, region and window (portal picker) recordings, with and without audio, land in `~/Videos/Recordings`; stop from the bar or the shortcut | `LocalRecorder.qml` (`gpu-screen-recorder`; needs a real GPU, so not in a VM without one) |
+| OCR and QR | Tools menu OCR copies the text in a region; QR copies a code's content | `LocalOcr.qml` (`tesseract`, `zbarimg`, region from `LocalScreenshot.grab`) |
+| Colour picker | Tools menu picker copies the picked colour and shows it in a notification | `LocalBackend.pickColor` (`hyprpicker`) |
+| Mirror | Tools menu mirror shows the webcam | `MirrorWindow.qml` (QtMultimedia) |
+| Wallpaper colours | Picking a scheme in the Wallpapers tab recolours the shell from the wallpaper; picking a preset switches back | `LocalWallpaper.qml` (`matugen`) |
+| Power profiles | With `power-profiles-daemon` running, the profile switcher lists and sets profiles | `LocalPowerProfile.qml` (`powerprofilesctl`) |
+| Game mode | Turning it on drops animations, blur, shadows, gaps and rounding after the reload; off restores the look | `LocalGameMode.qml`, `CompositorConfig.gameModeExpression` |
+| Link previews | Copying a web link shows its preview in the clipboard history | `LocalLinkPreview.qml`, `LinkPreviewParse.js` |
 
 ## Unverified assumptions
 

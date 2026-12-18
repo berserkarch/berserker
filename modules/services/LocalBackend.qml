@@ -7,12 +7,26 @@ import Quickshell.Io
 import qs.modules.globals
 
 // QML stand-in for the berserker Go daemon, used when the shell runs
-// standalone under plain `qs` (X11). BackendService forwards calls and
-// subscriptions here; each method is implemented with standard command
-// line tools. Methods that are not implemented answer with an error, so
-// callers fall back the same way they do when the daemon is down.
+// standalone under plain `qs` (X11, Hyprland). BackendService forwards
+// calls and subscriptions here; each method is implemented with standard
+// command line tools, here or in the Local* service its prefix routes to.
+// Methods that are not implemented answer with an error, so callers fall
+// back the same way they do when the daemon is down.
 Singleton {
     id: root
+
+    // "<prefix>.<method>" calls handled by a Local* service. Each has
+    // call(method, params, reply); one with a `notify` property gets the
+    // emit function for its events.
+    readonly property var routes: ({
+            clipboard: LocalClipboard,
+            screenshot: LocalScreenshot,
+            ocr: LocalOcr,
+            recorder: LocalRecorder,
+            powerprofile: LocalPowerProfile,
+            gamemode: LocalGameMode,
+            linkpreview: LocalLinkPreview
+        })
 
     readonly property string home: Quickshell.env("HOME") || ""
     readonly property string stateDir: Platform.stateHome + "/berserker"
@@ -120,28 +134,51 @@ Singleton {
             // IdleService runs these itself on X11 (mapped to X11 tools)
             reply({ok: true}, undefined);
             return;
-        default:
-            if (method.startsWith("clipboard.")) {
-                LocalClipboard.call(method, params, reply);
+        default: {
+            const service = root.routes[method.split(".")[0]];
+            if (service) {
+                service.call(method, params, reply);
                 return;
             }
-            if (method.startsWith("screenshot.")) {
-                LocalScreenshot.call(method, params, reply);
-                return;
-            }
-            reply(null, "not available on X11: " + method);
+            reply(null, "not available in the standalone shell: " + method);
+        }
         }
     }
 
     // Clipboard history records from startup, not only while its UI is open.
     Component.onCompleted: {
-        LocalClipboard.notify = (event, data) => root.emit(event, data);
+        for (const prefix in root.routes) {
+            const service = root.routes[prefix];
+            if (service.notify !== undefined)
+                service.notify = (event, data) => root.emit(event, data);
+        }
         // Re-apply saved night light and caffeine state on startup.
         const nl = root.nightLight();
         if (nl.active)
             root.applyNightLight(nl);
         if (root.states.caffeine === true)
             root.applyCaffeine(true);
+    }
+
+    // ---- colour picker: xcolor (X11) or hyprpicker (Hyprland) prints the
+    // picked colour; it is copied and shown in a notification ----
+
+    function pickColor() {
+        const argv = Platform.isHyprland ? ["hyprpicker", "-f", "hex", "-q", "-b"] : ["xcolor", "-f", "hex"];
+        root.run(argv, (code, out) => {
+            const color = (out || "").trim().split("\n").pop().trim();
+            // Esc cancels with no output
+            if (code !== 0 || !/^#?[0-9a-fA-F]{6}$/.test(color))
+                return;
+            const hex = color.startsWith("#") ? color : "#" + color;
+            root.call("clipboard.copyText", {text: hex}, null);
+            Notifications.notifyInternal({
+                summary: "Color Picker",
+                body: hex + " copied to clipboard",
+                appName: "Berserker",
+                expireTimeout: 3000
+            });
+        });
     }
 
     // ---- weather (same flow as the Go daemon: open-meteo, with ip-api.com

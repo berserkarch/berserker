@@ -218,8 +218,8 @@ QtObject {
     // Hyprland look (through ShellKeybinds' file), so it's hidden on X11
     readonly property var hiddenSections: Platform.isX11 ? [8] : []
 
-    // Entries for things the standalone shell doesn't have yet (screen recording)
-    readonly property var hiddenLabels: Platform.standalone ? [I18n.t("settings.binds.screenrecord")] : []
+    // Entries for things the standalone shell doesn't have yet
+    readonly property var hiddenLabels: []
     property var items: staticItems.concat(dynamicItems).filter(item => hiddenSections.indexOf(item.section) === -1 && hiddenLabels.indexOf(item.label) === -1)
 
     function addDynamicItems(newItems) {

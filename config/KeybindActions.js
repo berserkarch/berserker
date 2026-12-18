@@ -172,9 +172,9 @@ function isShellBind(bind) {
     return isShellAction(bind.action || bind);
 }
 
-// Shell actions that do nothing on X11: screen recording isn't part of the
-// X11 shell, and the calculator is still a placeholder.
-var X11_UNSUPPORTED_ACTIONS = ["berserker.screenrecord", "system.calculator"];
+// Shell actions that do nothing on X11: the calculator is still a
+// placeholder.
+var X11_UNSUPPORTED_ACTIONS = ["system.calculator"];
 
 function isX11Action(action) {
     if (!isShellAction(action)) return false;
