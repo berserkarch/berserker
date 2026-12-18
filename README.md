@@ -83,7 +83,7 @@ package, so it's bundled in `assets/fonts/phosphor` (MIT license).
 
 ## Packaging
 
-Berserker ships as an Arch package (`packaging/arch/PKGBUILD`). `make package`
+Berserker ships as an Arch package (`packaging/arch/PKGBUILD`). `make pkg`
 builds it from the working tree into `dist/`. `make install` (with `DESTDIR`
 and `PREFIX`) installs `/usr/bin/berserker` and the shell in
 `/usr/share/berserker`. The `berserker` binary is built from `backend/` (Go,

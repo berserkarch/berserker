@@ -44,7 +44,7 @@ first-class target.
     it through `qs ipc`.
 - **Arch packaging:**
   - `packaging/arch/PKGBUILD` depends only on official Arch packages.
-  - `make install` (with `DESTDIR`/`PREFIX`), `make dist` and `make package`.
+  - `make install` (with `DESTDIR`/`PREFIX`), `make dist` and `make pkg`.
   - The shell installs to `/usr/share/berserker`.
 - **Bundled Phosphor icon font**, so icons need no font package.
 - An i3 snippet, `assets/i3/berserker.conf`, to include from your i3 config.
@@ -57,7 +57,9 @@ first-class target.
   `~/.local/share/berserker/berserkerctl.toml`.
 - Licensed AGPL-3.0-or-later, matching the licence notice of the original
   code; `CREDITS.md` records where the code and bundled assets come from.
-- The bar sits at the bottom by default.
+- The bar sits at the bottom by default, with a solid background.
+- Rounded screen corners are off by default.
+- The launcher button's Berserk Arch logo is bigger (24px).
 - New tray icons start in the overflow menu; pin the ones you want on the bar.
 - The Firefox media player is on by default.
 - Brightness uses `brightnessctl` when there's a backlight, on X11 as well.
@@ -71,6 +73,7 @@ first-class target.
 - The update checker and the `update`, `refresh`, `goodbye` and `chatlist`
   commands. Updates come through pacman.
 - Nix packaging and the install script.
+- All presets except Berserker Default and Liquid Glass.
 - The bundled example wallpapers. The wallpaper picker falls back to Berserk
   Arch's wallpapers.
 
@@ -82,3 +85,5 @@ first-class target.
 - The brightness keys no longer fail on X11.
 - Settings search opened the wrong section for entries from AI onwards.
 - Helper processes no longer keep running after the shell stops.
+- Fully tinted icons, such as the launcher logo, take the theme colour
+  instead of staying white.
