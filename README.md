@@ -64,6 +64,8 @@ These are the shell's own keys; i3 keeps window and workspace keys.
 | Super+BackSpace | Power menu |
 | Super+Period / Super+Comma | Emoji picker / Wallpapers |
 | Super+Shift+B | Show or hide the bar |
+| Super+Shift+A | Lens: search a screen region with Google Lens (uploads it to uguu.se) |
+| Super+Alt+B / Super+Ctrl+Alt+B | Restart / quit the shell |
 | Media, volume and brightness keys | Handled by the shell, with an OSD |
 
 Change them in Settings > Binds. A key your i3 config already binds is left

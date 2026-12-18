@@ -5,7 +5,8 @@ the author's own Arch-based distro. Decisions about defaults, dependencies,
 packaging and supported desktops should start from what the distro ships.
 
 Facts below come from an installed Berserk Arch system (checked 2026-12-17,
-i3 edition updated 2026-12-18) unless marked otherwise. Press coverage is older and partly out of date; where
+updated 2026-12-18 for the new i3 edition and the dropping of Openbox and
+Calamares) unless marked otherwise. Press coverage is older and partly out of date; where
 it disagrees with the installed system, the system wins.
 
 ## Identity
@@ -28,8 +29,9 @@ it disagrees with the installed system, the system wins.
 | Repo | Source | Contents |
 |------|--------|----------|
 | `core`, `extra`, `multilib` | Arch mirrors | Arch itself |
-| `berserkarch-core` | `/etc/pacman.d/berserk-mirrorlist` | Distro packages: `berserk`, `berserker`, configs, themes, Calamares, keyring |
+| `berserkarch-core` | `/etc/pacman.d/berserk-mirrorlist` | Distro packages: `berserk`, `berserker`, `falconia` (the installer), configs, themes, keyring |
 | `berserkarch-extra` | same mirrorlist | Optional extras: tool bundles, polybar, conky, GTK theme, lazyvim |
+| `berserkarch-aur` | same mirrorlist | Rebuilt AUR packages (currently only `caido-desktop`) |
 | `berserkarch-kernel` | `https://kernels.berserkarch.org/$arch/` | `berserk-kernel`, `berserk-kernel-headers` |
 | `blackarch` | blackarch.org | Security tools (~5000 packages) |
 | `chaotic-aur` | chaotic mirrorlist | Prebuilt AUR packages (e.g. `quickshell-git`) |
@@ -43,9 +45,10 @@ signed locally with `make pkg-sign`).
 ## Desktop editions
 
 Each desktop is a `berserk-config-*` package in `berserkarch-core`: `i3wm`,
-`openbox`, `xfce`, `kde`, `dwm`, `hyprland` (plus `gnome` in `berserkarch-extra`).
-Press coverage calls Openbox the default. Hyprland became officially supported
-in May 2026.
+`xfce`, `kde`, `dwm`, `hyprland` (plus `gnome` in `berserkarch-extra`).
+Hyprland became officially supported in May 2026. Openbox, which older press
+coverage calls the default, was dropped on 2026-12-18: its package is gone
+from the repos and falconia no longer offers it.
 
 The author's own position (blog, May 2026): Hyprland is a weak fit for security
 work, because many tools (Java GUIs, `xclip`, `xdotool`) need X11. That is why
@@ -53,7 +56,8 @@ Berserker has to work well on **X11/i3**, not only on Wayland.
 
 ### The i3 edition (`berserk-config-i3wm`)
 
-Its source lives next to this repo, in `~/Projects/berserk-config-i3wm`, with
+Its source is the `berserk-config-i3wm` folder of the `berserk-core-src`
+repo (https://gitlab.com/berserkarch/berserk-packages/berserk-core-src), with
 its own `CHANGELOG.md` and `HARD-COPIES.md`. Since 0.1.0-14 it is built
 around Berserker. Dependencies: `i3-wm sddm xclip xdotool qt5ct qt6ct
 xdg-desktop-portal-gtk xsettingsd picom polkit-kde-agent upower berserker
@@ -90,9 +94,6 @@ llvmpipe in VMs).
 xsettingsd only falls back to `/etc/xdg` when `XDG_CONFIG_DIRS` is set, so
 the autostart runs it as `env XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS:-/etc/xdg}"
 xsettingsd`. On X11, xsettingsd wins over GTK's `settings.ini`.
-
-The PKGBUILD's `url` field still points at
-`thehackersbrain/berserk-config-hyprland`, a copy-paste slip.
 
 Other stock pieces on the i3 edition: kitty terminal, rofi/dmenu (launch
 scripts in `/usr/share/berserkarch/scripts`: `rlaunch`, `slaunch`, `claunch`,
@@ -146,12 +147,17 @@ belongs to this tool. (`berserker update` was removed in part for this reason.)
   Avoid effects that are expensive under software rendering; the lock screen
   has no blur for this reason.
 
-## Open questions
+## Installer and live ISO
 
-- The **installer** is Calamares (`berserk-calamares`, `berserk-calamares-next`
-  in the repo; Notebookcheck agrees), while the official site advertises a "CLI-based installer".
-- Which desktop the **default ISO** boots into: Openbox per older coverage, while
-  the author's machines run i3.
+- The installer is **falconia** (`github.com/berserkarch/falconia`), a TUI
+  that installs one desktop edition chosen during the install, or none.
+  Calamares, which older coverage describes, was retired on 2026-12-18.
+- The live ISO has no desktop: it boots to a console (`multi-user.target`)
+  and the motd points to `falconia`. So Berserker first runs on the installed
+  system, never in the live session.
+- For the i3 edition, falconia installs `berserk-config-i3wm` (and with it
+  Berserker) and enables `bluetooth.service`, so the Bluetooth panel works
+  out of the box.
 
 ## Sources
 
