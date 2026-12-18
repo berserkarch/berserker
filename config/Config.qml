@@ -1234,6 +1234,11 @@ Singleton {
         interval: 500
         repeat: false
         onTriggered: {
+            // binds.json was just created: a FileView whose file was missing
+            // never reports loaded, so load it now (users of the binds, such
+            // as X11Keybinds, wait for that)
+            if (!keybindsLoader.loaded)
+                keybindsLoader.reload();
             repairKeybinds();
         }
     }
