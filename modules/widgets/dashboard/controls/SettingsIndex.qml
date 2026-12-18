@@ -66,7 +66,7 @@ QtObject {
         // Binds > Berserker
         { label: I18n.t("settings.binds.launcher"), keywords: "app launcher menu shortcut", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.rocket, isIcon: true },
         { label: I18n.t("settings.binds.dashboard"), keywords: "widgets dashboard shortcut", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.squaresFour, isIcon: true },
-        { label: I18n.t("settings.binds.clipboard"), keywords: "copy paste shortcut super v", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.clipboard, isIcon: true },
+        { label: I18n.t("settings.binds.clipboard"), keywords: "copy paste shortcut super shift v", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.clipboard, isIcon: true },
         { label: I18n.t("settings.binds.emoji"), keywords: "picker shortcut super period", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.keyboard, isIcon: true },
         { label: I18n.t("settings.binds.tmux"), keywords: "terminal shortcut", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.keyboard, isIcon: true },
         { label: I18n.t("settings.binds.wallpapers"), keywords: "background shortcut super comma", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.keyboard, isIcon: true },
