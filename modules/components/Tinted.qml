@@ -86,22 +86,13 @@ Item {
                 function onVisibleChanged() { if (root.visible) internalSource.scheduleUpdate(); }
             }
 
-            // Full tint fallback (solid color)
-            MultiEffect {
-                visible: root.fullTint && root.fullTintColor === undefined
-                anchors.fill: parent
-                source: internalSource
-                brightness: 1.0
-                colorization: 1.0
-                colorizationColor: Styling.srItem("overprimary")
-            }
-
-            // Full tint with an explicit color: fill the icon's shape with
-            // exactly that color (colorization keeps a white icon white).
+            // Full tint: fill the icon's shape with one color (colorization
+            // would keep a white icon white). Defaults to the item color
+            // over primary.
             Rectangle {
-                visible: root.fullTint && root.fullTintColor !== undefined
+                visible: root.fullTint
                 anchors.fill: parent
-                color: root.fullTintColor !== undefined ? root.fullTintColor : "transparent"
+                color: root.fullTintColor !== undefined ? root.fullTintColor : Styling.srItem("overprimary")
                 layer.enabled: visible
                 layer.effect: MultiEffect {
                     maskEnabled: true
