@@ -58,6 +58,7 @@ grim                        # screenshots
 wl-clipboard                # clipboard history and copying (wl-paste, wl-copy)
 wtype                       # emoji typing
 awww                        # sets the wallpaper picked in the Wallpapers tab
+hyprsunset                  # night light
 
 # --- Optional --------------------------------------------------------------
 #opt snixembed              # show legacy XEmbed tray icons in the tray

@@ -57,6 +57,7 @@ depends=(
   'wl-clipboard'         # clipboard history and copying (wl-paste, wl-copy)
   'wtype'                # emoji typing
   'awww'                 # sets the wallpaper picked in the Wallpapers tab
+  'hyprsunset'           # night light
   'snixembed'            # show legacy XEmbed tray icons in the tray
   'bluez'                # Bluetooth panel
   'bluez-utils'          # bluetoothctl, for the Bluetooth panel

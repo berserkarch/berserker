@@ -63,7 +63,7 @@ Singleton {
             reply({inhibit: root.states.caffeine === true}, undefined);
             return;
         case "clipboard.copyText":
-            Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | xclip -selection clipboard', "sh", String(params.text ?? "")]);
+            Quickshell.execDetached(["sh", "-c", Platform.isHyprland ? 'printf "%s" "$1" | wl-copy' : 'printf "%s" "$1" | xclip -selection clipboard', "sh", String(params.text ?? "")]);
             reply({ok: true}, undefined);
             return;
         case "network.status":
@@ -246,7 +246,27 @@ Singleton {
         root.emit("nightlight.state", cur);
     }
 
+    // X11: gammastep sets the gamma once (randr keeps it). Hyprland drops a
+    // client's gamma when it exits, so hyprsunset runs for as long as night
+    // light is on (hyprsunsetProc below).
+    property int hyprsunsetTemp: 0
+
+    Process {
+        id: hyprsunsetProc
+        running: Platform.isHyprland && root.hyprsunsetTemp > 0
+        command: Platform.tiedToShell(["hyprsunset", "-t", String(root.hyprsunsetTemp)])
+    }
+
     function applyNightLight(state) {
+        if (Platform.isHyprland) {
+            const temp = state.active ? state.temp : 0;
+            if (temp === root.hyprsunsetTemp)
+                return;
+            // Restart with the new temperature
+            root.hyprsunsetTemp = 0;
+            Qt.callLater(() => root.hyprsunsetTemp = temp);
+            return;
+        }
         if (state.active)
             Quickshell.execDetached(["gammastep", "-m", "randr", "-P", "-O", String(state.temp)]);
         else
@@ -263,6 +283,10 @@ Singleton {
     }
 
     function applyCaffeine(on) {
+        // Hyprland: only Berserker's idle monitor blanks the screen, and it
+        // honours states.caffeine itself.
+        if (Platform.isHyprland)
+            return;
         if (on)
             Quickshell.execDetached(["sh", "-c", "xset s off; xset -dpms"]);
         else
