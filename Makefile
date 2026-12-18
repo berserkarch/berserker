@@ -67,6 +67,13 @@ pkg: dist
 		rm -rf src pkg berserker-$(VERSION).tar.gz
 	@ls dist/*.pkg.tar.zst
 
+pkg-sign: dist
+	@cp dist/berserker-$(VERSION).tar.gz packaging/arch/
+	@cd packaging/arch && makepkg --nodeps -f --cleanbuild --sign $(MAKEPKG_FLAGS) && \
+		mv -f berserker-$(VERSION)-*.pkg.tar.zst* ../../dist/ && \
+		rm -rf src pkg berserker-$(VERSION).tar.gz
+	@ls dist/*.pkg.tar.zst*
+
 ## vet: run go vet on the backend
 vet:
 	@cd $(BACKEND_DIR) && $(GO) vet ./...
