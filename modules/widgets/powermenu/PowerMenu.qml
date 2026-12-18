@@ -4,6 +4,7 @@ import qs.modules.globals
 import qs.modules.services
 import qs.modules.theme
 import Quickshell.Io
+import Quickshell.Hyprland
 
 ActionGrid {
     id: root
@@ -60,9 +61,14 @@ ActionGrid {
 
     onActionTriggered: action => {
         console.log("Action triggered:", action.command);
-        if (Platform.isX11 && action.command === "loginctl lock-session") {
-            // Nothing handles logind's Lock signal on X11 by default.
+        if (Platform.standalone && action.command === "loginctl lock-session") {
+            // Without the daemon nothing handles logind's Lock signal by default.
             LockscreenService.lock();
+            root.itemSelected();
+            return;
+        }
+        if (Platform.isHyprland && action.command === "berserkerctl system exit") {
+            Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.exit()" : "exit");
             root.itemSelected();
             return;
         }

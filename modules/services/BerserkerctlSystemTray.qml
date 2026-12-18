@@ -44,13 +44,13 @@ Singleton {
     }
 
     Connections {
-        target: Platform.isX11 ? SystemTray.items : null
+        target: Platform.standalone ? SystemTray.items : null
         function onValuesChanged() { root.loadItemsX11(); }
     }
 
     // Icons and titles change without the item list changing.
     Instantiator {
-        model: Platform.isX11 ? SystemTray.items : null
+        model: Platform.standalone ? SystemTray.items : null
         delegate: Connections {
             required property var modelData
             target: modelData
@@ -160,7 +160,7 @@ Singleton {
     }
 
     function loadItems(callback) {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             root.loadItemsX11();
             if (callback) callback(root.items, "");
             return;
@@ -185,7 +185,7 @@ Singleton {
     }
 
     function activate(id, callback) {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             root.x11Item(id)?.activate();
             if (callback) callback({ok: true}, "");
             return;
@@ -194,7 +194,7 @@ Singleton {
     }
 
     function secondaryActivate(id, callback) {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             root.x11Item(id)?.secondaryActivate();
             if (callback) callback({ok: true}, "");
             return;
@@ -203,7 +203,7 @@ Singleton {
     }
 
     function contextMenu(id, x, y, callback) {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             // Items without a DBusMenu get the secondary action instead.
             root.x11Item(id)?.secondaryActivate();
             if (callback) callback({ok: true}, "");
@@ -213,7 +213,7 @@ Singleton {
     }
 
     function scroll(id, delta, orientation) {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             root.x11Item(id)?.scroll(delta, orientation === "horizontal");
             return;
         }
@@ -221,7 +221,7 @@ Singleton {
     }
 
     function loadMenu(id, callback) {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             root.loadMenuX11(id, callback);
             return;
         }
@@ -252,7 +252,7 @@ Singleton {
     }
 
     function menuEvent(id, menuId, event) {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             root.x11Entries[id + menuId]?.triggered();
             return;
         }

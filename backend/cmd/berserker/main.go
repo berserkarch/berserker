@@ -39,7 +39,7 @@ func main() {
 		}
 	}
 
-	if isX11Session() && runX11(args) {
+	if isStandaloneSession() && runStandalone(args) {
 		return
 	}
 

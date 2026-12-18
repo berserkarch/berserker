@@ -75,7 +75,7 @@ ActionGrid {
             tooltip: I18n.t("tools.mirror"),
             command: ""
         }
-    ].filter(action => !Platform.isX11 || (action !== recordAction && [I18n.t("tools.screenrecord_directory"), I18n.t("tools.color_picker"), I18n.t("tools.ocr"), I18n.t("tools.qr"), I18n.t("tools.mirror")].indexOf(action.tooltip) === -1))
+    ].filter(action => !Platform.standalone || (action !== recordAction && [I18n.t("tools.screenrecord_directory"), I18n.t("tools.color_picker"), I18n.t("tools.ocr"), I18n.t("tools.qr"), I18n.t("tools.mirror")].indexOf(action.tooltip) === -1))
      .filter((action, i, list) => action.type !== "separator" || (i > 0 && i < list.length - 1 && list[i - 1].type !== "separator"))
      .filter((action, i, list) => action.type !== "separator" || (i > 0 && i < list.length - 1 && list[i - 1].type !== "separator"))
 

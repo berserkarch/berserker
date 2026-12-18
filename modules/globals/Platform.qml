@@ -17,6 +17,16 @@ Singleton {
     readonly property string pluginName: Qt.platform.pluginName
     readonly property bool isWayland: pluginName === "wayland" || pluginName.startsWith("wayland-")
     readonly property bool isX11: pluginName === "xcb"
+    // Hyprland, from the variable it sets for its clients.
+    readonly property bool isHyprland: root.isWayland && (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || "") !== ""
+
+    // The shell runs as plain Quickshell, without the Go daemon: on X11 and
+    // on Hyprland. Calls the daemon would answer go to LocalBackend and
+    // Quickshell's own services (notifications, tray, apps), and features
+    // the daemon alone provides are hidden. Use isX11 / isHyprland for code
+    // that wraps one platform's tools (xprop, maim, feh / Quickshell.Hyprland,
+    // grim, awww), and standalone for "no daemon".
+    readonly property bool standalone: root.isX11 || root.isHyprland
 
     // Where the shell keeps its files: the usual per-user XDG folders
     // (~/.config/berserker, ~/.local/share/berserker, ~/.local/state/berserker,

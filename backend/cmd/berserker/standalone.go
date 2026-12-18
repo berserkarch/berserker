@@ -9,14 +9,28 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"syscall"
 	"time"
 )
 
-// On X11 (i3 and other window managers) Berserker is Quickshell alone: the
-// daemon, berserkerctl and wl-paste are Wayland-only, and the shell answers its own
-// calls (LocalBackend.qml). So `berserker` starts Quickshell directly (once:
-// see launchX11) and the UI commands go through Quickshell's IPC.
+// On X11 (i3 and other window managers) and on Hyprland, Berserker is
+// Quickshell alone: no Go daemon. The shell answers its own calls
+// (LocalBackend.qml) and wraps existing tools (Quickshell.Hyprland, grim,
+// cliphist, ... on Hyprland; xprop, maim, xclip, ... on X11). So `berserker`
+// starts Quickshell directly (once: see launchStandalone) and the UI commands
+// go through Quickshell's IPC.
+
+// isStandaloneSession reports whether the shell runs without the daemon:
+// an X11 session or a Hyprland session.
+func isStandaloneSession() bool {
+	return isX11Session() || isHyprlandSession()
+}
+
+// isHyprlandSession reports whether this is a Hyprland (Wayland) session.
+func isHyprlandSession() bool {
+	return os.Getenv("WAYLAND_DISPLAY") != "" && os.Getenv("HYPRLAND_INSTANCE_SIGNATURE") != ""
+}
 
 // isX11Session reports whether this is an X11 session without Wayland.
 func isX11Session() bool {
@@ -54,7 +68,7 @@ func qsIpc(call ...string) int {
 	return runQs(append([]string{"ipc", "-p", shellDir(), "call"}, call...)...)
 }
 
-// launchX11 starts the shell unless it is already running. The window
+// launchStandalone starts the shell unless it is already running. The window
 // manager's config decides whether to start it, and can easily do so twice
 // (two `exec` lines, or one in an included file); two shells mean two bars
 // and two bottom docks, which i3 stacks into a doubled reservation.
@@ -64,7 +78,7 @@ func qsIpc(call ...string) int {
 // held from the check until the new instance shows up in `qs list` closes
 // that window. Holding it that long means Quickshell runs as a child that
 // this process waits on, rather than replacing it.
-func launchX11(dir string) {
+func launchStandalone(dir string) {
 	lock := acquireLaunchLock(15 * time.Second)
 	if pids := runningInstances(dir); len(pids) > 0 {
 		lock.Close()
@@ -74,7 +88,7 @@ func launchX11(dir string) {
 	os.Exit(superviseQs(dir, lock))
 }
 
-// launchLockPath is the per-user lock serialising X11 launches.
+// launchLockPath is the per-user lock serialising standalone launches.
 func launchLockPath() string {
 	if runtime := os.Getenv("XDG_RUNTIME_DIR"); runtime != "" {
 		return filepath.Join(runtime, "berserker-launch.lock")
@@ -199,12 +213,13 @@ func superviseQs(dir string, lock *os.File) int {
 	return 1
 }
 
-// runX11 handles a command on X11. It returns false for commands that have
-// no X11 form, so main can fall through to the usual handling.
-func runX11(args []string) bool {
+// runStandalone handles a command on X11 or Hyprland. It returns false for
+// commands that have no standalone form, so main can fall through to the
+// usual handling.
+func runStandalone(args []string) bool {
 	dir := shellDir()
 	if len(args) == 0 {
-		launchX11(dir)
+		launchStandalone(dir)
 		return true
 	}
 	arg := func(i int) string {
@@ -232,6 +247,13 @@ func runX11(args []string) bool {
 		if arg(1) == "off" {
 			state = "off"
 		}
+		if isHyprlandSession() {
+			if err := hyprlandDispatch("dpms "+state, fmt.Sprintf("hl.dsp.dpms({ action = %q })", state)); err != nil {
+				fmt.Fprintln(os.Stderr, "Error:", err)
+				os.Exit(1)
+			}
+			os.Exit(0)
+		}
 		cmd := exec.Command("xset", "dpms", "force", state)
 		if err := cmd.Run(); err != nil {
 			fmt.Fprintln(os.Stderr, "Error: xset:", err)
@@ -240,4 +262,22 @@ func runX11(args []string) bool {
 		os.Exit(0)
 	}
 	return false
+}
+
+// hyprlandDispatch runs a Hyprland dispatcher through hyprctl. Hyprland
+// with the Lua config takes `hl.dsp.*` calls, older ones the classic
+// dispatcher syntax: try the Lua form first, then the classic one.
+func hyprlandDispatch(legacy, lua string) error {
+	var last string
+	for _, form := range []string{lua, legacy} {
+		out, err := exec.Command("hyprctl", "dispatch", form).CombinedOutput()
+		last = strings.TrimSpace(string(out))
+		if err == nil && last == "ok" {
+			return nil
+		}
+		if err != nil && last == "" {
+			last = err.Error()
+		}
+	}
+	return fmt.Errorf("hyprctl dispatch %s: %s", legacy, last)
 }

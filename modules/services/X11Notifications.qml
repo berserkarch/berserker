@@ -7,7 +7,7 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 import qs.modules.globals
 
-// Notification store for X11 sessions, answering the same Notification.*
+// Notification store for standalone sessions (X11, Hyprland), answering the same Notification.*
 // calls berserkerctl serves on Wayland, so Notifications.qml works unchanged.
 //
 // System notifications come from Quickshell's NotificationServer. On start
@@ -225,7 +225,7 @@ Singleton {
 
     FileView {
         id: historyFile
-        path: Platform.isX11 ? Platform.stateHome + "/berserker/notifications.json" : ""
+        path: Platform.standalone ? Platform.stateHome + "/berserker/notifications.json" : ""
         blockLoading: false
         atomicWrites: true
         onLoaded: root.loadHistory(historyFile.text())
@@ -282,7 +282,7 @@ echo "took $comm"`
     }
 
     Component.onCompleted: {
-        if (Platform.isX11)
+        if (Platform.standalone)
             takeover.running = true;
     }
 

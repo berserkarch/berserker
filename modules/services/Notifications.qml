@@ -133,7 +133,7 @@ Singleton {
     }
 
     Connections {
-        target: Platform.isX11 ? X11Notifications : null
+        target: Platform.standalone ? X11Notifications : null
 
         function onEvent(service, data) {
             if (service === "notifications.cleared") return;
@@ -146,7 +146,7 @@ Singleton {
     }
 
     function call(method, params, callback) {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             X11Notifications.call(method, params || {}, callback);
             return;
         }

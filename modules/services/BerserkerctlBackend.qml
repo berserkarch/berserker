@@ -19,7 +19,7 @@ Singleton {
     signal eventReceived(string service, var data)
 
     function call(method, params, callback) {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             root.callX11(method, params || {}, callback);
             return;
         }
@@ -43,7 +43,7 @@ Singleton {
     }
 
     function loadApplications(callback) {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             root.loadApplicationsX11(callback);
             return;
         }
@@ -73,7 +73,7 @@ Singleton {
     }
 
     function searchApplications(query, callback) {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             if (callback) callback(root.searchApplicationsX11(query), "");
             return;
         }
@@ -120,7 +120,7 @@ Singleton {
             if (callback) callback(root.iconPaths[name] || "");
             return;
         }
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             const path = root.iconPathX11(name);
             root.iconPaths[name] = path;
             root.iconPaths = Object.assign({}, root.iconPaths);
@@ -140,7 +140,7 @@ Singleton {
     }
 
     function launchApplication(id, actionId, uris, callback) {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             const error = root.launchApplicationX11(id, actionId);
             if (callback) callback(error ? null : {ok: true}, error);
             return;
@@ -281,7 +281,7 @@ Singleton {
     }
 
     Connections {
-        target: Platform.isX11 ? DesktopEntries.applications : null
+        target: Platform.standalone ? DesktopEntries.applications : null
         function onValuesChanged() { reloadX11.restart(); }
     }
 
@@ -292,7 +292,7 @@ Singleton {
     }
 
     Component.onCompleted: {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             LocalBackend.call("config.statesGet", {}, states => {
                 root.usage = (states && states.appUsage) || {};
                 root.loadApplicationsX11();

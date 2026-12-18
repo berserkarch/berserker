@@ -141,8 +141,9 @@ Singleton {
     }
 
     function fetchLayoutList() {
-        // X11 window managers have no compositor layout list.
-        if (Platform.isX11) {
+        // X11 window managers have no compositor layout list, and on Hyprland
+        // it came from the daemon.
+        if (Platform.standalone) {
             root.compositorLayoutReady = true;
             layoutFetchRetry.running = false;
             return;

@@ -84,7 +84,7 @@ Singleton {
     }
 
     function activateMonitor() {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             x11Timer.restart();
             x11Sample();
             return;
@@ -95,7 +95,7 @@ Singleton {
     }
 
     function deactivateMonitor() {
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             x11Timer.stop();
             return;
         }
@@ -181,7 +181,7 @@ done`
 
     FileView {
         id: x11CpuInfo
-        path: Platform.isX11 ? "/proc/cpuinfo" : ""
+        path: Platform.standalone ? "/proc/cpuinfo" : ""
         blockLoading: true
         onLoaded: {
             const m = x11CpuInfo.text().match(/^model name\s*:\s*(.+)$/m);

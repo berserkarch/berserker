@@ -31,9 +31,9 @@ Singleton {
     function handleSleepEvent(service, data) {
         if (service !== "sleep" || !data) return;
         const event = data.event;
-        // The Go daemon runs the configured commands itself; on X11 there is
-        // no daemon, so they run here (mapped to X11 tools by x11Command)
-        const runHere = Platform.isX11;
+        // The Go daemon runs the configured commands itself; standalone (X11,
+        // Hyprland) there is no daemon, so they run here (mapped to tools by x11Command)
+        const runHere = Platform.standalone;
         if (event === "SUSPEND") {
             root.lockBeforeSleep();
             SuspendManager.onPrepareForSleep();
@@ -94,13 +94,13 @@ Singleton {
             LockscreenService.lock();
             return "";
         }
-        if (c === "berserker screen off") return "xset dpms force off";
-        if (c === "berserker screen on") return "xset dpms force on";
+        if (Platform.isX11 && c === "berserker screen off") return "xset dpms force off";
+        if (Platform.isX11 && c === "berserker screen on") return "xset dpms force on";
         if (c === "berserker suspend") return "systemctl suspend";
         const dim = c.match(/^berserker brightness (\d+)( -s)?$/);
         if (dim) return "brightnessctl -q -s set " + dim[1] + "%";
         if (c === "berserker brightness -r") return "brightnessctl -q -r";
-        // Older configs (from before the X11 port) use berserkerctl, which X11 lacks
+        // Older configs (from before the X11 port) use berserkerctl, which the standalone shell lacks
         const axDim = c.match(/^berserkerctl brightness save\s*&&\s*berserkerctl brightness set ([0-9.]+)$/);
         if (axDim) {
             const v = parseFloat(axDim[1]);
@@ -112,7 +112,7 @@ Singleton {
 
     function executeCommand(cmd) {
         if (!cmd) return;
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             cmd = root.x11Command(cmd);
             if (!cmd) return;
         }

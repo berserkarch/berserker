@@ -470,7 +470,7 @@ Singleton {
 
     Process {
         id: sessionPathReader
-        running: Platform.isX11
+        running: Platform.standalone
         command: ["sh", "-c", 'busctl --system call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager GetSession s "${XDG_SESSION_ID:-auto}" 2>/dev/null || busctl --system call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager GetSessionByPID u $$']
         stdout: StdioCollector {
             onStreamFinished: {
@@ -505,7 +505,7 @@ Singleton {
     Process {
         id: logindMonitor
         command: Platform.tiedToShell(["gdbus", "monitor", "--system", "--dest", "org.freedesktop.login1"])
-        running: Platform.isX11 && root.hasSubscriber("sleep")
+        running: Platform.standalone && root.hasSubscriber("sleep")
         stdout: SplitParser {
             onRead: line => root.handleLogindSignal(line)
         }
@@ -514,7 +514,7 @@ Singleton {
     Process {
         id: sleepInhibitor
         command: Platform.tiedToShell(["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=Berserker", "--why=Lock the screen before sleep", "sleep", "infinity"])
-        running: Platform.isX11 && root.hasSubscriber("sleep") && !root.sleepPending
+        running: Platform.standalone && root.hasSubscriber("sleep") && !root.sleepPending
     }
 
     // Time for the locker to grab the screen before suspend goes ahead

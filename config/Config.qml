@@ -1156,7 +1156,7 @@ Singleton {
 
     FileView {
         id: pinnedAppsLoader
-        path: Platform.isX11 ? Platform.dataHome + "/berserker/pinnedapps.json" : Quickshell.dataPath("pinnedapps.json")
+        path: Platform.standalone ? Platform.dataHome + "/berserker/pinnedapps.json" : Quickshell.dataPath("pinnedapps.json")
         atomicWrites: true
         watchChanges: true
         onLoaded: {

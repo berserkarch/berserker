@@ -19,7 +19,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    property string stateFile: Platform.isX11 ? Platform.stateHome + "/berserker/states.json" : Quickshell.statePath("states.json")
+    property string stateFile: Platform.standalone ? Platform.stateHome + "/berserker/states.json" : Quickshell.statePath("states.json")
     property var state: ({})
     property bool initialized: false
 

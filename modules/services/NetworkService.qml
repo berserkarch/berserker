@@ -94,7 +94,7 @@ Singleton {
 
         lastScanTime = now;
         wifiScanning = true;
-        if (Platform.isX11) {
+        if (Platform.standalone) {
             // nmcli rescans in the background; list again once it's done.
             BackendService.call("network.rescan", {}, () => {
                 root.requestNetworks();

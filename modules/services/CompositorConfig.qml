@@ -118,8 +118,9 @@ QtObject {
     }
 
     function applyCompositorConfig() {
-        // X11 window managers are configured through their own files.
-        if (Platform.isX11)
+        // X11 window managers are configured through their own files; Hyprland's
+        // standalone config writer is still to come (no daemon to send it to).
+        if (Platform.standalone)
             return;
         readAnimationsProcess.running = true;
         applyTimer.restart();
@@ -254,7 +255,7 @@ QtObject {
     // renderer injects the same overrides server-side); borderangle is
     // covered by animations being disabled globally.
     function applyGameModeLive() {
-        if (Platform.isX11)
+        if (Platform.standalone)
             return;
         const luaExpression = "hl.config(" + luaLiteral({
             animations: {

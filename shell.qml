@@ -42,8 +42,9 @@ ShellRoot {
 
         Loader {
             id: wallpaperLoader
-            // On X11 the user's own wallpaper setter stays in charge.
-            active: !Platform.isX11
+            // Standalone (X11, Hyprland) a wallpaper tool draws the wallpaper
+            // (feh, awww), not the shell.
+            active: !Platform.standalone
             required property ShellScreen modelData
             sourceComponent: Wallpaper {
                 screen: wallpaperLoader.modelData
@@ -56,7 +57,7 @@ ShellRoot {
 
         Loader {
             id: desktopLoader
-            active: !Platform.isX11 && Config.desktop.enabled && SuspendManager.wakeReady
+            active: !Platform.standalone && Config.desktop.enabled && SuspendManager.wakeReady
             required property ShellScreen modelData
             sourceComponent: Desktop {
                 screen: desktopLoader.modelData
@@ -219,7 +220,7 @@ ShellRoot {
     // Screen recording tool
     Loader {
         id: screenRecordLoader
-        active: !Platform.isX11 && SuspendManager.wakeReady && GlobalStates.screenRecordToolVisible
+        active: !Platform.standalone && SuspendManager.wakeReady && GlobalStates.screenRecordToolVisible
         source: "modules/tools/ScreenrecordTool.qml"
 
         onLoaded: {

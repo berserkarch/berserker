@@ -24,9 +24,9 @@ pragma Singleton
 Singleton {
     id: root
 
-    // On X11 the shell runs standalone under plain `qs`: there is no Go
-    // daemon, and calls are answered in QML by LocalBackend.
-    readonly property bool daemonEnabled: !Platform.isX11
+    // On X11 and Hyprland the shell runs standalone under plain `qs`: there
+    // is no Go daemon, and calls are answered in QML by LocalBackend.
+    readonly property bool daemonEnabled: !Platform.standalone
 
     readonly property string socketPath: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/berserker.sock"
 

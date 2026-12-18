@@ -215,11 +215,11 @@ QtObject {
     ]
 
     // Sections that do nothing on this platform: Compositor drives
-    // Wayland compositors through berserkerctl, so it's hidden on X11
-    readonly property var hiddenSections: Platform.isX11 ? [8] : []
+    // Wayland compositors through the daemon, so it's hidden when the shell runs standalone (X11, Hyprland)
+    readonly property var hiddenSections: Platform.standalone ? [8] : []
 
-    // Entries for things the X11 shell doesn't have (screen recording)
-    readonly property var hiddenLabels: Platform.isX11 ? [I18n.t("settings.binds.screenrecord")] : []
+    // Entries for things the standalone shell doesn't have yet (screen recording)
+    readonly property var hiddenLabels: Platform.standalone ? [I18n.t("settings.binds.screenrecord")] : []
     property var items: staticItems.concat(dynamicItems).filter(item => hiddenSections.indexOf(item.section) === -1 && hiddenLabels.indexOf(item.label) === -1)
 
     function addDynamicItems(newItems) {

@@ -8,7 +8,7 @@ import qs.modules.globals
 FileView {
     id: colors
     // QUICKSHELL-GIT: path: Quickshell.cachePath("colors.json")
-    path: Platform.isX11 && (Config.theme.x11ColorPreset || "") !== ""
+    path: Platform.standalone && (Config.theme.x11ColorPreset || "") !== ""
         ? Quickshell.shellDir + "/assets/colors/" + Config.theme.x11ColorPreset + "/" + (Config.theme.lightMode ? "light" : "dark") + ".json"
         : Platform.cacheHome + "/berserker/colors.json"
     preload: true
