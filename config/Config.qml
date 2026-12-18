@@ -1539,7 +1539,7 @@ Singleton {
                 }
                 property JsonObject powermenu: JsonObject {
                     property list<string> modifiers: ["SUPER"]
-                    property string key: "ESCAPE"
+                    property string key: "BACKSPACE"
                     property var action: ({ "id": "berserker.powermenu", "args": {} })
                 }
                 property JsonObject tools: JsonObject {
@@ -1594,7 +1594,7 @@ Singleton {
                     "config": { "modifiers": ["SUPER", "SHIFT"], "key": "C", "action": { "id": "berserker.config", "args": {} } },
                     "lockscreen": { "modifiers": ["SUPER"], "key": "L", "action": { "id": "system.lock", "args": {} } },
                     "overview": { "modifiers": ["SUPER"], "key": "TAB", "action": { "id": "berserker.overview", "args": {} } },
-                    "powermenu": { "modifiers": ["SUPER"], "key": "ESCAPE", "action": { "id": "berserker.powermenu", "args": {} } },
+                    "powermenu": { "modifiers": ["SUPER"], "key": "BACKSPACE", "action": { "id": "berserker.powermenu", "args": {} } },
                     "tools": { "modifiers": ["SUPER"], "key": "S", "action": { "id": "berserker.tools", "args": {} } },
                     "screenshot": { "modifiers": ["SUPER", "SHIFT"], "key": "S", "action": { "id": "berserker.screenshot", "args": {} } },
                     "screenrecord": { "modifiers": ["SUPER", "SHIFT"], "key": "R", "action": { "id": "berserker.screenrecord", "args": {} } },
