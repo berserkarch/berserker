@@ -15,7 +15,12 @@ reuse that name) and what follows for the shell.
 
 - Wayland-only features need an X11 path or must be hidden on X11 (`Platform.isX11`).
 - Prefer tools the distro already ships: `i3lock-color`, `brightnessctl`, `maim`,
-  `xdotool`, `nmcli`, `playerctl`, `feh`, `dunst`.
+  `xdotool`, `nmcli`, `playerctl`, `feh`, `xclip`, `xprintidle`. Berserker is the
+  notification server (no dunst) and the locker (no xss-lock).
+- X11 code lives in `modules/services/X11*.qml` (`X11Wm`, `X11Keybinds`,
+  `X11Clipboard`, `X11Notifications`, `X11Screenshot`, `X11Wallpaper`,
+  `X11WindowPreviews`, `X11Stacking`) and `LocalBackend.qml`, which stands in
+  for the Go daemon on X11 (`BackendService.daemonEnabled` is false there).
 - **No AUR dependencies.** Use Arch's `core`/`extra`, then `chaotic-aur`; bundle
   anything else in the repo (the Phosphor icon font is in `assets/fonts/phosphor`).
   Check new dependencies with `pacman -Sp --print-format %r <pkg>` and list them in `packages.txt`.
@@ -37,7 +42,7 @@ Berserker is a highly customizable desktop shell built with Quickshell, for X11 
 │   ├── dock/             # App dock (standalone or integrated into bar)
 │   ├── frame/            # Screen border/glow effect
 │   ├── globals/          # GlobalStates.qml — transient runtime state
-│   ├── lockscreen/       # WlSessionLock + PAM authentication
+│   ├── lockscreen/       # Wayland: WlSessionLock + PAM. X11: i3lock-color via LockscreenService
 │   ├── notch/            # Dynamic island UI (launcher, dashboard, notifications)
 │   ├── notifications/    # Notification popup system + history
 │   ├── services/         # Backend singletons (30+): Battery, Network, etc.
@@ -53,11 +58,11 @@ Berserker is a highly customizable desktop shell built with Quickshell, for X11 
 │       ├── powermenu/    # Lock, logout, shutdown actions
 │       ├── presets/      # Theme/layout preset switcher
 │       └── tools/        # Quick utility access (OCR, recording, etc.)
-├── assets/               # Wallpapers, color presets, sounds
+├── assets/               # Presets (Berserker Default, Liquid Glass), i3 snippet, fonts, sounds
 ├── scripts/              # Residual Python/Bash helpers (most logic in backend/)
-├── backend/              # Go backend — single `berserker` process supervises Quickshell, berserkerctl and wl-paste (replaces cli.sh)
-├── shell.qml             # Entry point: ShellRoot, Variants, service init
-└── cli.sh                # REMOVED — replaced by Go binary `berserker`
+├── backend/              # Go `berserker` binary: Wayland daemon (supervises Quickshell, berserkerctl, wl-paste); on X11 only a launcher + IPC client
+├── packaging/arch/       # PKGBUILD + install script (built by `make pkg`)
+└── shell.qml             # Entry point: ShellRoot, Variants, service init
 ```
 
 ## WHERE TO LOOK
@@ -75,7 +80,10 @@ Berserker is a highly customizable desktop shell built with Quickshell, for X11 
 | **Bar Layout** | `modules/bar/BarContent.qml` | Auto-hide, horizontal/vertical, widget groups |
 | **Notch** | `modules/notch/Notch.qml` | Dynamic island with StackView navigation |
 | **Overview** | `modules/widgets/overview/` | Mission Control workspace view |
-| **Lockscreen** | `modules/lockscreen/LockScreen.qml` | PAM auth + `WlSessionLockSurface` |
+| **Lockscreen** | `modules/lockscreen/LockScreen.qml` (Wayland), `modules/services/LockscreenService.qml` (X11) | Wayland: PAM + `WlSessionLockSurface`. X11: `x11LockCommand()` builds the `i3lock-color` command from theme colours |
+| **Idle / sleep** | `modules/services/IdleService.qml`, `LocalBackend.qml` | X11: `xprintidle` steps, logind sleep inhibitor and `Lock` signal |
+| **i3 binds** | `modules/services/X11Keybinds.qml`, `config/KeybindActions.js` | Writes `~/.config/berserker/i3-binds.conf`, skips keys i3 already binds |
+| **First-run config** | `config/Config.qml` (`presetDir`) | Copies `assets/presets/Berserker Default/` into the user's config |
 | **Notifications** | `modules/notifications/` | Popup system + delegate + history |
 | **Adding Config** | `config/defaults/*.js` + `Config.qml` | Always update both when adding keys |
 
@@ -123,19 +131,23 @@ Berserker is a highly customizable desktop shell built with Quickshell, for X11 
 ```bash
 # Build the Go backend binary (outputs ./berserker at repo root, gitignored)
 make build
-# Build + run the shell via the Go binary (the binary itself is the
-# daemon: it supervises Quickshell, berserkerctl and wl-paste children)
+# Build + run the shell via the Go binary (on Wayland it's the daemon and
+# supervises Quickshell, berserkerctl and wl-paste; on X11 it starts qs)
 make run
 
-# Run shell directly (requires Quickshell + Hyprland)
-qs -p shell.qml
-# Or via the Go CLI binary (starts IPC, supervises children, execs qs):
-./berserker
+# Run the checkout directly with Quickshell
+qs -p .
+# Or the installed binary against the checkout:
+BERSERKER_SHELL=$PWD berserker
 
-# Berserker ships as an Arch package in BerserkArch; there is no install script.
+# Arch package into dist/ (make pkg-sign also signs it). Bump pkgrel in
+# packaging/arch/PKGBUILD for every release. There is no install script.
+make pkg
 ```
 
 ## NOTES
+- **Defaults live in the preset.** On first start `Config.qml` copies `assets/presets/Berserker Default/*.json` into `~/.config/berserker/config/`; `config/defaults/*.js` only fills in missing keys. To change a default, change the preset (and keep `defaults/*.js` in step). Package upgrades never touch existing user configs.
+- A running shell writes its in-memory config back to disk: edit a user's config files only while no old shell is running, or the edit can be overwritten.
 - `Config.qml` is >3100 lines. Modify with care; use `pauseAutoSave` for bulk edits.
 - Large files (>1000 lines): `ClipboardTab`, `NotesTab`, `TmuxTab`, `BindsPanel`, `ShellPanel`, `PresetsTab`, `ThemePanel`, `LauncherView`.
 - The `qs.` import prefix is a Quickshell VFS construct, not a physical directory.

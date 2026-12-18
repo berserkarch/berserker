@@ -1,7 +1,9 @@
 # AGENTS.md: modules/lockscreen/
 
 ## OVERVIEW
-Lock screen UI with PAM authentication via WlSessionLockSurface.
+Wayland lock screen UI with PAM authentication via WlSessionLockSurface.
+
+On X11 this module isn't used. `modules/services/LockscreenService.qml` runs `i3lock-color` instead (`x11LockCommand()`: solid background, no blur, ring and text in the theme colours, falling back to a solid-colour lock with plain `i3lock`); `lockscreen.x11Command` overrides it. Locking on idle, before suspend and on `loginctl lock-session` comes from `IdleService` and `LocalBackend`.
 
 ## STRUCTURE
 ```

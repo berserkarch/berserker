@@ -1,7 +1,7 @@
 # SERVICES KNOWLEDGE BASE
 
 ## OVERVIEW
-Backend singletons bridging Wayland protocols, and CLI tools (nmcli, upower, wpctl, etc.) to the QML UI layer. 30+ services following a "Reactive Singleton" pattern — internal state derived from async system calls, exposed as QML properties.
+Backend singletons bridging Wayland protocols, X11 tools (nmcli, upower, wpctl, etc.) to the QML UI layer. 30+ services following a "Reactive Singleton" pattern — internal state derived from async system calls, exposed as QML properties.
 
 ## WHERE TO LOOK
 | Task | Location | Notes |
@@ -23,6 +23,14 @@ Backend singletons bridging Wayland protocols, and CLI tools (nmcli, upower, wpc
 | **App Search** | `AppSearch.qml` | Application indexing for launcher |
 | **Weather** | `WeatherService.qml` | Forecast, sunrise/sunset, day/night detection |
 | **Keybinds** | `GlobalShortcuts.qml` | Compositor-level keybind management |
+| **X11: windows** | `X11Wm.qml`, `X11Stacking.qml` | EWMH state and actions for i3 and other X11 WMs |
+| **X11: i3 binds** | `X11Keybinds.qml` | Writes `~/.config/berserker/i3-binds.conf`, reloads i3 after the save |
+| **X11: clipboard** | `X11Clipboard.qml` | `xclip` + `clipnotify` history |
+| **X11: notifications** | `X11Notifications.qml` | Takes over the notification bus from dunst/mako |
+| **X11: screenshots, previews** | `X11Screenshot.qml`, `X11WindowPreviews.qml` | `maim`; overview window grabs |
+| **X11: wallpaper** | `X11Wallpaper.qml` | `feh`, `theme.x11WallpaperDirs` |
+| **X11: daemon stand-in** | `LocalBackend.qml` | Sleep inhibitor, logind `Lock`, network and other services the Go daemon runs on Wayland |
+| **Lock / idle** | `LockscreenService.qml`, `IdleService.qml`, `IdleMonitor.qml` | X11: `i3lock-color`, `xprintidle` |
 
 ## CONVENTIONS
 - **Singleton pattern**: `pragma Singleton` + `Singleton { id: root }` root component.

@@ -4,8 +4,8 @@ Berserker is being built as the desktop shell of **Berserk Arch** (`berserkarch`
 the author's own Arch-based distro. Decisions about defaults, dependencies,
 packaging and supported desktops should start from what the distro ships.
 
-Facts below come from an installed Berserk Arch system (checked 2026-12-17)
-unless marked otherwise. Press coverage is older and partly out of date; where
+Facts below come from an installed Berserk Arch system (checked 2026-12-17,
+i3 edition updated 2026-12-18) unless marked otherwise. Press coverage is older and partly out of date; where
 it disagrees with the installed system, the system wins.
 
 ## Identity
@@ -28,7 +28,7 @@ it disagrees with the installed system, the system wins.
 | Repo | Source | Contents |
 |------|--------|----------|
 | `core`, `extra`, `multilib` | Arch mirrors | Arch itself |
-| `berserkarch-core` | `/etc/pacman.d/berserk-mirrorlist` | Distro packages: `berserk`, configs, themes, Calamares, keyring |
+| `berserkarch-core` | `/etc/pacman.d/berserk-mirrorlist` | Distro packages: `berserk`, `berserker`, configs, themes, Calamares, keyring |
 | `berserkarch-extra` | same mirrorlist | Optional extras: tool bundles, polybar, conky, GTK theme, lazyvim |
 | `berserkarch-kernel` | `https://kernels.berserkarch.org/$arch/` | `berserk-kernel`, `berserk-kernel-headers` |
 | `blackarch` | blackarch.org | Security tools (~5000 packages) |
@@ -37,7 +37,8 @@ it disagrees with the installed system, the system wins.
 The Berserk mirrorlist serves raw files from git:
 `https://gitlab.com/berserkarch/berserk-packages/$repo/-/raw/main/$arch` and
 `https://raw.github.com/berserkarch/$repo/main/$arch`. Packages are signed with
-`berserk-keyring`. A Berserker package would go in `berserkarch-core`.
+`berserk-keyring`. Berserker is published in `berserkarch-core` (built and
+signed locally with `make pkg-sign`).
 
 ## Desktop editions
 
@@ -50,34 +51,62 @@ The author's own position (blog, May 2026): Hyprland is a weak fit for security
 work, because many tools (Java GUIs, `xclip`, `xdotool`) need X11. That is why
 Berserker has to work well on **X11/i3**, not only on Wayland.
 
-### The i3 edition (`berserk-config-i3wm` 0.1.0)
+### The i3 edition (`berserk-config-i3wm`)
 
-This is what Berserker replaces on i3. Dependencies: `i3-wm sddm xclip xdotool
-qt5ct qt6ct xdg-desktop-portal-gtk dunst xsettingsd picom polkit-kde-agent
-upower quickshell i3lock-color`.
+Its source lives next to this repo, in `~/Projects/berserk-config-i3wm`, with
+its own `CHANGELOG.md` and `HARD-COPIES.md`. Since 0.1.0-14 it is built
+around Berserker. Dependencies: `i3-wm sddm xclip xdotool qt5ct qt6ct
+xdg-desktop-portal-gtk xsettingsd picom polkit-kde-agent upower berserker
+i3lock-color libinput-gestures`.
 
-It installs into `/etc/skel/.config`:
-- `i3/config` and `i3/lock.sh`. The lock is a themed `i3lock-color` run by
-  `xss-lock`. It uses a solid background with **no blur**, on purpose: blur is
-  slow under llvmpipe (software rendering in VMs).
-- `quickshell/`: a small standalone bar (Tokyo Night palette) with no Berserker
-  code. The i3 config starts it with a bare `qs`.
-- `polybar/` (Catppuccin flavours), `dunst/dunstrc`, `picom.conf`,
-  GTK/Qt/nwg-look settings, and a dconf profile.
+Configs are shipped **globally**, so package upgrades reach every user, with a
+small user file that overrides them:
 
-The package's `URL` field points at `thehackersbrain/berserk-config-hyprland`.
-That looks like a copy-paste slip in the PKGBUILD.
+| Config | Shared defaults | User file |
+|--------|-----------------|-----------|
+| i3 | `/usr/share/berserkarch/configs/i3/config` → `conf.d/*.conf` | `~/.config/i3/config` includes it; lines below the include win |
+| picom | `/usr/share/berserkarch/configs/picom/picom.conf` | `~/.config/picom.conf` `@include`s it |
+| GTK 3/4 | `/etc/xdg/gtk-{3,4}.0/settings.ini` | optional, overrides key by key |
+| xsettingsd | `/etc/xdg/xsettingsd/xsettingsd.conf` | optional, replaces it completely |
+| dconf | system db `local` (`/etc/dconf/db/local.d/`) | the user db |
+
+qt5ct/qt6ct, `~/.gtkrc-2.0` and nwg-look can't layer and stay plain copies
+in `/etc/skel` (reasons in `HARD-COPIES.md`). `/etc/skel` only reaches new
+accounts; existing users keep their files until a tool (planned: `btweak`)
+updates them.
+
+The i3 parts in `conf.d/`: `00-base`, `10-autostart` (feh, `dex` for
+picom and nm-applet, xsettingsd, polkit agent, libinput-gestures),
+`20-berserker` (starts `berserker`, includes its snippet, `$mod+Shift+x`
+locks with `loginctl lock-session`), `30-keybinds`, `40-workspaces`,
+`50-theme` (Tokyo Night), `60-rules`.
+
+Berserker replaces the old pieces: the standalone Quickshell bar, polybar,
+dunst (Berserker is the notification server), and `xss-lock` with `lock.sh`
+(Berserker locks on idle, before suspend and on `loginctl lock-session`,
+with the same solid, unblurred `i3lock-color` look, since blur is slow under
+llvmpipe in VMs).
+
+xsettingsd only falls back to `/etc/xdg` when `XDG_CONFIG_DIRS` is set, so
+the autostart runs it as `env XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS:-/etc/xdg}"
+xsettingsd`. On X11, xsettingsd wins over GTK's `settings.ini`.
+
+The PKGBUILD's `url` field still points at
+`thehackersbrain/berserk-config-hyprland`, a copy-paste slip.
 
 Other stock pieces on the i3 edition: kitty terminal, rofi/dmenu (launch
 scripts in `/usr/share/berserkarch/scripts`: `rlaunch`, `slaunch`, `claunch`,
 `plaunch`), feh wallpaper `/usr/share/backgrounds/berserkarch/berserkarch.png`,
 NetworkManager with `nm-applet`, PipeWire with WirePlumber, `brightnessctl`,
-`playerctl`, `maim`, `imagemagick`, `dex`, `libinput-gestures`, SDDM with
+`playerctl`, `maim`, `imagemagick`, `dex`, SDDM with
 `berserk-sddm-theme`, Plymouth and GRUB themes.
 
-The stock i3 config already binds most `$mod` keys: hjkl and arrows,
-1–0, Tab, a, f, v, q, d, space, Shift+c/r/e/x, plus the volume keys. The
-shell's i3 binds file leaves those keys out (see `modules/services/X11Keybinds.qml`).
+The shared i3 config binds these `$mod` keys: Return, q, space, hjkl and
+arrows (with Shift to move), Ctrl+h, v, f, w, e, a, r, Tab, 1–0 (with Shift),
+Shift+space/f/p/c/r/e/x, plus mic mute. The shell's i3 binds file leaves any
+key i3 already uses out (`modules/services/X11Keybinds.qml` reads every
+loaded i3 file through `i3-msg -t get_config`), which on this config means
+the overview (Super+Tab), lock (Super+L) and settings (Super+Shift+C) keys.
 
 ## The `berserk` tool manager
 
@@ -99,22 +128,23 @@ belongs to this tool. (`berserker update` was removed in part for this reason.)
   `ToplevelManager`, layer-shell, berserkerctl compositor config) needs an X11 path or
   must be hidden on X11.
 - **Use what the distro already ships:** `i3lock-color`, `brightnessctl`, `maim`,
-  `imagemagick`, `xdotool`, `nmcli`, `playerctl`, `feh`, `dunst`. A Berserker
-  package should depend on these rather than pull in new ones.
+  `imagemagick`, `xdotool`, `nmcli`, `playerctl`, `feh`, `xprintidle`. The
+  package depends on these rather than pulling in new ones.
 - **No AUR dependencies.** The maintainer won't build or maintain AUR
   packages. Dependencies come from Arch's `core`/`extra` (or, failing that,
   `chaotic-aur`, which is enabled); anything packaged nowhere else is
   bundled in the repo, like the Phosphor icon font in `assets/fonts/phosphor`.
   `packages.txt` lists the dependencies.
-- **Packaging:** ship as a `berserkarch-core` package. It should take over the
-  `quickshell/` and `polybar/` parts of `berserk-config-i3wm`, and start with
-  `qs -p <install dir>` (or the `berserker` binary) instead of a bare `qs`.
+- **Packaging:** shipped as `berserker` in `berserkarch-core`; users get
+  updates through `pacman -Syu` when `pkgrel`/`pkgver` goes up. Package
+  upgrades never touch `~/.config/berserker`, so changed defaults (in the
+  Berserker Default preset) only reach new users.
 - **Branding and links:** About → https://berserkarch.org, Donate →
   https://thehackersbrain.dev. There is no update channel for the shell beyond
   pacman.
 - **VMs are common** (QEMU/KVM, VMware, VirtualBox are explicitly targeted).
-  Avoid effects that are expensive under software rendering. For example, the
-  lockscreen blur should be off or cheap.
+  Avoid effects that are expensive under software rendering; the lock screen
+  has no blur for this reason.
 
 ## Open questions
 
@@ -126,7 +156,8 @@ belongs to this tool. (`berserker update` was removed in part for this reason.)
 ## Sources
 
 - The installed system: `/etc/os-release`, `/etc/pacman.conf`, `pacman -Sl`,
-  `pacman -Qi/-Ql berserk-config-i3wm`, `~/.config/i3/`.
+  `pacman -Qi/-Ql berserk-config-i3wm`, `~/.config/i3/`, and the
+  `berserk-config-i3wm` source.
 - https://official-web-self-mu.vercel.app/ (official site deployment) and its blog post
   https://official-web-self-mu.vercel.app/blog/berserkarch-hyprland-and-berserk-support
 - https://www.linuxlinks.com/beserk-arch-bleeding-edge-security-centric-arch-based-linux-distribution/

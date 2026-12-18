@@ -46,7 +46,7 @@ first-class target.
     it through `qs ipc`.
 - **Arch packaging:**
   - `packaging/arch/PKGBUILD` depends only on official Arch packages.
-  - `make install` (with `DESTDIR`/`PREFIX`), `make dist` and `make pkg`.
+  - `make install` (with `DESTDIR`/`PREFIX`), `make dist`, `make pkg`, and `make pkg-sign`, which also signs the package.
   - The shell installs to `/usr/share/berserker`.
 - **Bundled Phosphor icon font**, so icons need no font package.
 - An i3 snippet, `assets/i3/berserker.conf`, to include from your i3 config.

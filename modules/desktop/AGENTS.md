@@ -3,6 +3,8 @@
 ## OVERVIEW
 Desktop background layer with icon grid, supporting drag-and-drop reordering, thumbnails, and file operations via DesktopService.
 
+Wayland only: `shell.qml` doesn't load it on X11 (`!Platform.isX11`).
+
 ## STRUCTURE
 - `Desktop.qml` — PanelWindow with icon grid. Uses WlrLayershell Bottom layer. Grid computed from `iconSize` + `spacingVertical`.
 - `DesktopIcon.qml` — Individual icon delegate. Handles click/double-click, context menu, thumbnail loading.

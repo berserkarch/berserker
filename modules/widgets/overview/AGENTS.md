@@ -26,9 +26,16 @@ Mission Control-style workspace overview. Two layout modes: grid (default) and s
 | Search logic | `Overview.qml:60-134` | Fuzzy matching algorithm, score calculation |
 | Workspace groups | `Overview.qml:31` | `workspaceGroup = floor((activeWorkspaceId - 1) / workspacesShown)` |
 
+## X11
+
+- Window and workspace data come from `X11Wm` (EWMH via `xprop`/`xwininfo`), surfaced through `BerserkerctlService`; actions go through `xdotool`/`i3-msg`.
+- `ScreencopyView`, `ToplevelManager` and Hyprland handles are Wayland-only and must stay behind `!Platform.isX11`.
+- Previews are static: `X11WindowPreviews` grabs the screen with `maim` before the overview opens and after workspace switches, and each tile crops its window from the last grab (`~/.cache/berserker/x11-window-previews/`). Windows not seen since startup show their app icon. The window-preview performance setting turns it off.
+- Workspace backgrounds use `X11Wallpaper`'s current wallpaper.
+
 ## CONVENTIONS
 
-- Uses `BerserkerctlService.dispatch()` for Hyprland commands (workspace switch, window move/focus)
+- Uses `BerserkerctlService.dispatch()` for compositor commands (workspace switch, window move/focus)
 - Uses `CompositorData.windowList` and `CompositorData.monitors` for window data
 - Uses `ToplevelManager.toplevels` + `ScreencopyView` for live window previews
 - Uses `Styling.srItem("overprimary")` for overview accent color
