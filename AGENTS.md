@@ -17,8 +17,9 @@ reuse that name) and what follows for the shell.
 - Prefer tools the distro already ships: `i3lock-color`, `brightnessctl`, `maim`,
   `xdotool`, `nmcli`, `playerctl`, `feh`, `xclip`, `xprintidle`. Berserker is the
   notification server (no dunst) and the locker (no xss-lock).
-- X11 code lives in `modules/services/X11*.qml` (`X11Wm`, `X11Keybinds`,
-  `X11WindowPreviews`, `X11Stacking`), the shared `Local*.qml` services and
+- X11 code lives in `modules/services/X11*.qml` (`X11Wm`,
+  `X11WindowPreviews`, `X11Stacking`), the shared `Local*.qml` and
+  `ShellKeybinds.qml` services and
   `LocalBackend.qml`, which stands in for the Go daemon
   (`BackendService.daemonEnabled` is false on X11 and Hyprland).
 - Hyprland runs the same way: plain Quickshell, no daemon. `Platform.standalone`
@@ -90,7 +91,7 @@ Berserker is a highly customizable desktop shell built with Quickshell, for X11 
 | **Overview** | `modules/widgets/overview/` | Mission Control workspace view |
 | **Lockscreen** | `modules/lockscreen/LockScreen.qml` (Wayland), `modules/services/LockscreenService.qml` (X11) | Wayland: PAM + `WlSessionLockSurface`. X11: `x11LockCommand()` builds the `i3lock-color` command from theme colours |
 | **Idle / sleep** | `modules/services/IdleService.qml`, `LocalBackend.qml` | X11: `xprintidle` steps, logind sleep inhibitor and `Lock` signal |
-| **i3 binds** | `modules/services/X11Keybinds.qml`, `config/KeybindActions.js` | Writes `~/.config/berserker/i3-binds.conf`, skips keys i3 already binds |
+| **i3 / Hyprland binds** | `modules/services/ShellKeybinds.qml`, `config/KeybindActions.js` | Writes `~/.config/berserker/i3-binds.conf` or `hyprland.lua` (`hl.bind`), skips keys the WM already binds |
 | **First-run config** | `config/Config.qml` (`presetDir`) | Copies `assets/presets/Berserker Default/` into the user's config |
 | **Notifications** | `modules/notifications/` | Popup system + delegate + history |
 | **Adding Config** | `config/defaults/*.js` + `Config.qml` | Always update both when adding keys |

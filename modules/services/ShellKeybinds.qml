@@ -8,23 +8,34 @@ import qs.config
 import qs.modules.globals
 import "../../config/KeybindActions.js" as KeybindActions
 
-// Shell keybinds on i3.
+// Shell keybinds on i3 and Hyprland.
 //
-// i3 can't take bindings at runtime, so the shell's own binds from
-// binds.json (Berserker UI, media, audio, brightness, lock, user
-// commands) are written as an i3 config file that the user's i3 config
-// includes, then i3 is reloaded. Window and workspace binds stay in the
-// i3 config itself.
+// The shell's own binds from binds.json (Berserker UI, media, audio,
+// brightness, lock, user commands) are written as a config file that the
+// window manager's config includes, then the window manager is reloaded:
+// an i3 config file on i3, a Lua file (hl.bind calls) on Hyprland. Window
+// and workspace binds stay in the window manager's own config.
 //
-// i3 treats a key bound twice as a config error, so any key the i3
-// config already binds is left out (the i3 bind wins) and listed in
-// `skipped` for the Binds panel.
+// A key the window manager's config already binds is left out (its bind
+// wins) and listed in `skipped` for the Binds panel: i3 treats a key bound
+// twice as a config error, and Hyprland would run both binds. i3's binds
+// come from its config (i3-msg get_config), Hyprland's from `hyprctl binds`.
 Singleton {
     id: root
 
-    readonly property bool enabled: Platform.isX11 && X11Wm.isI3
-    readonly property string bindsFile: Platform.configHome + "/berserker/i3-binds.conf"
-    readonly property string includeLine: "include " + root.bindsFile
+    readonly property bool hyprland: Platform.isHyprland
+    readonly property bool enabled: (Platform.isX11 && X11Wm.isI3) || root.hyprland
+    readonly property string wmName: root.hyprland ? "Hyprland" : "i3"
+    readonly property string bindsFile: Platform.configHome + "/berserker/" + (root.hyprland ? "hyprland.lua" : "i3-binds.conf")
+    // pcall: a missing or broken file never stops Hyprland's config loading
+    readonly property string includeLine: root.hyprland ? "pcall(dofile, \"" + root.bindsFile + "\")" : "include " + root.bindsFile
+    // Hyprland: binds we wrote carry this description prefix
+    readonly property string descPrefix: "[Berserker] "
+    // Hyprland: the look from Settings > Compositor, an hl.config(...) call
+    // built by CompositorConfig. Written after the binds; the edition's VM
+    // fixes (blur and shadows off in a VM) are kept on top of it.
+    property string hyprlandLook: ""
+    onHyprlandLookChanged: root.refresh()
 
     // Whether the i3 config includes bindsFile (else binds can't apply)
     property bool included: false
@@ -145,14 +156,30 @@ Singleton {
         if (a.indexOf("brightness-down") !== -1 || /^berserker brightness -\d/.test(a))
             return {cmd: root.ipc("berserker run brightness-down")};
         if (a === "berserkerctl monitor set-dpms 0 0")
-            return {cmd: "sleep 0.5; xset dpms force off"};
+            return root.hyprland ? {lua: 'hl.dsp.dpms({ action = "off" })'} : {cmd: "sleep 0.5; xset dpms force off"};
         if (a === "berserkerctl monitor set-dpms 0 1")
-            return {cmd: "xset dpms force on"};
+            return root.hyprland ? {lua: 'hl.dsp.dpms({ action = "on" })'} : {cmd: "xset dpms force on"};
         if (a.startsWith("berserkerctl ") || a.startsWith("berserker "))
-            return {error: "no X11 equivalent for \"" + a + "\""};
+            return {error: "no " + root.wmName + " equivalent for \"" + a + "\""};
         if (a === "")
             return {error: "empty command"};
         return {cmd: a};
+    }
+
+    // Lua string literal: quotes, backslashes and control characters escaped
+    function luaString(value) {
+        return "\"" + String(value).replace(/[\\"]/g, c => "\\" + c).replace(/[\x00-\x1f\x7f]/g, c => "\\" + String(c.charCodeAt(0)).padStart(3, "0")) + "\"";
+    }
+
+    // Hyprland: keys with " + " between modifiers and key, as hl.bind takes
+    // them; the id is modmask|key, as `hyprctl binds` reports binds.
+    readonly property var hyprModMap: ({"Mod4": "SUPER", "Ctrl": "CTRL", "Mod1": "ALT", "Shift": "SHIFT"})
+    readonly property var hyprModMask: ({"SUPER": 64, "CTRL": 4, "ALT": 8, "SHIFT": 1})
+
+    function hyprKey(k) {
+        const mods = k.mods.map(m => root.hyprModMap[m]);
+        const mask = mods.reduce((sum, m) => sum + root.hyprModMask[m], 0);
+        return {combo: mods.concat([k.key]).join(" + "), id: mask + "|" + String(k.key).toLowerCase(), release: k.release};
     }
 
     // i3 quoted string: only \ and " are escaped
@@ -166,15 +193,16 @@ Singleton {
         if (rawKey === "")
             return {error: "no key set"};
         if (/^(mouse|switch:)/i.test(rawKey))
-            return {error: "mouse and switch binds aren't supported on i3"};
+            return {error: "mouse and switch binds aren't supported on " + root.wmName};
         const modKey = root.modifierKeys[rawKey.toUpperCase()];
         if (modKey) {
             // Tap of the modifier itself; other modifiers held can't apply
             for (const mod of (keyObj.modifiers ?? [])) {
                 if (root.modMap[String(mod).toUpperCase()] !== modKey[1])
-                    return {error: "a modifier key with other modifiers isn't supported on i3"};
+                    return {error: "a modifier key with other modifiers isn't supported on " + root.wmName};
             }
-            return {combo: modKey[0], id: root.comboId([], modKey[0]), release: true};
+            const tap = {combo: modKey[0], id: root.comboId([], modKey[0]), release: true, mods: [modKey[1]], key: modKey[0]};
+            return root.hyprland ? root.hyprKey(tap) : tap;
         }
 
         const mods = [];
@@ -197,7 +225,8 @@ Singleton {
                 key = rawKey;
         }
         const combo = mods.concat([key]).join("+");
-        return {combo: combo, id: root.comboId(mods, key)};
+        const result = {combo: combo, id: root.comboId(mods, key), mods: mods, key: key};
+        return root.hyprland ? root.hyprKey(result) : result;
     }
 
     // Comparable identity of a key combination, as i3 sees duplicates
@@ -238,6 +267,18 @@ Singleton {
         return bound;
     }
 
+    // Hyprland's binds from `hyprctl binds -j`, minus ours: id -> where
+    function parseHyprBinds(list) {
+        const bound = {};
+        for (const b of (Array.isArray(list) ? list : [])) {
+            const desc = String(b.description || "");
+            if (desc.startsWith(root.descPrefix) || b.mouse || String(b.submap || "") !== "")
+                continue;
+            bound[Number(b.modmask || 0) + "|" + String(b.key || "").toLowerCase()] = desc ? "the Hyprland config (" + desc + ")" : "the Hyprland config";
+        }
+        return bound;
+    }
+
     // ---- generation ----
 
     function collectBinds() {
@@ -267,8 +308,9 @@ Singleton {
         return list;
     }
 
-    function generate(i3Bound) {
-        const lines = ["# Generated by Berserker from binds.json. Don't edit: change", "# shortcuts in Berserker's Settings > Binds instead.", ""];
+    function generate(wmBound) {
+        const comment = root.hyprland ? "-- " : "# ";
+        const lines = [comment + "Generated by Berserker from binds.json. Don't edit: change", comment + "shortcuts in Berserker's Settings > Binds instead.", ""];
         const skipped = [];
         const used = {};
         const keyLabel = k => ((k.modifiers ?? []).concat([k.key ?? ""])).join(" + ");
@@ -287,11 +329,11 @@ Singleton {
                     continue;
                 const resolved = KeybindActions.resolveAction(action);
                 if (!resolved || resolved.dispatcher !== "exec") {
-                    error = "no X11 equivalent";
+                    error = "no " + root.wmName + " equivalent";
                     continue;
                 }
                 if (resolved.flags.indexOf("m") !== -1) {
-                    error = "mouse binds aren't supported on i3";
+                    error = "mouse binds aren't supported on " + root.wmName;
                     continue;
                 }
                 const t = root.translateCommand(resolved.argument);
@@ -301,13 +343,16 @@ Singleton {
                 }
                 if (resolved.flags.indexOf("r") !== -1)
                     release = true;
-                commands.push(root.i3Exec(t.cmd));
+                if (root.hyprland)
+                    commands.push(t.lua || "hl.dsp.exec_cmd(" + root.luaString(t.cmd) + ")");
+                else
+                    commands.push(root.i3Exec(t.cmd));
             }
 
             for (const keyObj of bind.keys) {
                 const label = keyLabel(keyObj);
                 if (commands.length === 0) {
-                    skipped.push({name: bind.name, path: bind.path, keys: label, reason: error || "no X11 equivalent"});
+                    skipped.push({name: bind.name, path: bind.path, keys: label, reason: error || "no " + root.wmName + " equivalent"});
                     continue;
                 }
                 const k = root.translateKey(keyObj);
@@ -315,8 +360,8 @@ Singleton {
                     skipped.push({name: bind.name, path: bind.path, keys: label, reason: k.error});
                     continue;
                 }
-                if (i3Bound[k.id]) {
-                    skipped.push({name: bind.name, path: bind.path, keys: label, reason: "already bound in " + i3Bound[k.id]});
+                if (wmBound[k.id]) {
+                    skipped.push({name: bind.name, path: bind.path, keys: label, reason: "already bound in " + wmBound[k.id]});
                     continue;
                 }
                 if (used[k.id]) {
@@ -324,15 +369,31 @@ Singleton {
                     continue;
                 }
                 used[k.id] = bind.name || label;
-                lines.push("bindsym " + (release || k.release ? "--release " : "") + k.combo + " " + commands.join("; "));
+                if (root.hyprland) {
+                    const action = commands.length === 1 ? commands[0] : "function() " + commands.map(c => "hl.dispatch(" + c + ")").join(" ") + " end";
+                    const opts = ["desc = " + root.luaString(root.descPrefix + (bind.name || label))];
+                    if (release || k.release)
+                        opts.push("release = true");
+                    lines.push("hl.bind(" + root.luaString(k.combo) + ", " + action + ", { " + opts.join(", ") + " })");
+                } else {
+                    lines.push("bindsym " + (release || k.release ? "--release " : "") + k.combo + " " + commands.join("; "));
+                }
             }
+        }
+
+        if (root.hyprland && root.hyprlandLook !== "") {
+            lines.push("");
+            lines.push(comment + "Look, from Settings > Compositor");
+            lines.push(root.hyprlandLook);
+            lines.push(comment + "Keep the edition's VM fixes: blur and shadows make the pointer lag there");
+            lines.push('do local ok, vm = pcall(require, "berserk.vm"); if ok and type(vm) == "table" and vm.lightweight then hl.config({ decoration = { blur = { enabled = false }, shadow = { enabled = false } } }) end end');
         }
 
         if (skipped.length > 0) {
             lines.push("");
-            lines.push("# Left out:");
+            lines.push(comment + "Left out:");
             for (const s of skipped)
-                lines.push("#   " + (s.name ? s.name + " " : "") + "(" + s.keys + "): " + s.reason);
+                lines.push(comment + "  " + (s.name ? s.name + " " : "") + "(" + s.keys + "): " + s.reason);
         }
         return {text: lines.join("\n") + "\n", skipped: skipped};
     }
@@ -345,7 +406,10 @@ Singleton {
         onTriggered: {
             if (!root.enabled || !Config.keybindsLoader.loaded)
                 return;
-            configReader.running = true;
+            if (root.hyprland)
+                hyprReader.running = true;
+            else
+                configReader.running = true;
         }
     }
 
@@ -359,7 +423,7 @@ Singleton {
                 try {
                     data = JSON.parse(this.text);
                 } catch (e) {
-                    console.warn("X11Keybinds: can't read the i3 config:", e);
+                    console.warn("ShellKeybinds: can't read the i3 config:", e);
                     return;
                 }
                 const ours = path => String(path).endsWith("/berserker/i3-binds.conf");
@@ -375,22 +439,50 @@ Singleton {
                 const includeRe = /^\s*include\s+.*berserker\/i3-binds\.conf\s*$/m;
                 root.included = files.some(f => ours(f.path)) || others.some(f => includeRe.test(f.text));
 
-                const result = root.generate(root.parseI3Binds(others));
-                root.skipped = result.skipped;
-                // i3 already has the current file loaded
-                if (result.text === (bindsView.text() ?? ""))
-                    return;
-                // i3 is reloaded once the file is on disk (bindsView.onSaved)
-                root.reloadPending = root.included;
-                bindsView.setText(result.text);
-                root.written++;
+                root.applyResult(root.generate(root.parseI3Binds(others)));
             }
         }
     }
 
+    // Hyprland: its binds, then the user's hyprland.lua to look for the
+    // include line (on a first login our file doesn't exist yet, so none
+    // of our binds show up even when it is included)
+    Process {
+        id: hyprReader
+        command: ["sh", "-c", 'hyprctl binds -j; echo; echo "--BERSERKER-SPLIT--"; cat "\${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua" 2>/dev/null']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const split = this.text.indexOf("--BERSERKER-SPLIT--");
+                const bindsText = split < 0 ? this.text : this.text.slice(0, split);
+                const userConfig = split < 0 ? "" : this.text.slice(split);
+                let list = null;
+                try {
+                    list = JSON.parse(bindsText);
+                } catch (e) {
+                    console.warn("ShellKeybinds: can't read Hyprland's binds:", e);
+                    return;
+                }
+                const ours = list.some(b => String(b.description || "").startsWith(root.descPrefix));
+                root.included = ours || /berserker\/hyprland\.lua/.test(userConfig);
+                root.applyResult(root.generate(root.parseHyprBinds(list)));
+            }
+        }
+    }
+
+    // Writes the file if it changed; the window manager is reloaded once
+    // it is on disk (bindsView.onSaved)
+    function applyResult(result) {
+        root.skipped = result.skipped;
+        if (result.text === (bindsView.text() ?? ""))
+            return;
+        root.reloadPending = root.included;
+        bindsView.setText(result.text);
+        root.written++;
+    }
+
     FileView {
         id: bindsView
-        path: Platform.isX11 ? root.bindsFile : ""
+        path: root.enabled ? root.bindsFile : ""
         blockLoading: true
         atomicWrites: true
         printErrors: false
@@ -398,11 +490,11 @@ Singleton {
             if (!root.reloadPending)
                 return;
             root.reloadPending = false;
-            Quickshell.execDetached(["i3-msg", "-q", "reload"]);
+            Quickshell.execDetached(root.hyprland ? ["hyprctl", "reload"] : ["i3-msg", "-q", "reload"]);
         }
         onSaveFailed: err => {
             root.reloadPending = false;
-            console.warn("X11Keybinds: can't write", root.bindsFile + ":", err);
+            console.warn("ShellKeybinds: can't write", root.bindsFile + ":", err);
         }
     }
 

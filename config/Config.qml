@@ -1236,7 +1236,7 @@ Singleton {
         onTriggered: {
             // binds.json was just created: a FileView whose file was missing
             // never reports loaded, so load it now (users of the binds, such
-            // as X11Keybinds, wait for that)
+            // as ShellKeybinds, wait for that)
             if (!keybindsLoader.loaded)
                 keybindsLoader.reload();
             repairKeybinds();

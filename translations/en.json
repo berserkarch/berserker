@@ -380,7 +380,7 @@
   "settings.bluetooth": "Bluetooth",
   "settings.calendar": "Calendar",
   "settings.compositor": "Compositor",
-  "settings.compositor.berserkerctl": "BerserkerctlService",
+  "settings.compositor.berserkerctl": "Hyprland",
   "settings.compositor.blur_brightness": "Blur Brightness",
   "settings.compositor.blur_contrast": "Blur Contrast",
   "settings.compositor.blur_enabled": "Blur Enabled",

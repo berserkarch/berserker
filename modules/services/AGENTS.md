@@ -24,7 +24,7 @@ Backend singletons bridging Wayland protocols, X11 tools (nmcli, upower, wpctl, 
 | **Weather** | `WeatherService.qml` | Forecast, sunrise/sunset, day/night detection |
 | **Keybinds** | `GlobalShortcuts.qml` | Compositor-level keybind management |
 | **X11: windows** | `X11Wm.qml`, `X11Stacking.qml` | EWMH state and actions for i3 and other X11 WMs |
-| **X11: i3 binds** | `X11Keybinds.qml` | Writes `~/.config/berserker/i3-binds.conf`, reloads i3 after the save |
+| **Shell binds** | `ShellKeybinds.qml` | Writes `~/.config/berserker/i3-binds.conf` (i3) or `hyprland.lua` (Hyprland), reloads the WM after the save |
 | **Standalone: clipboard** | `LocalClipboard.qml` | History; X11 `xclip` + `clipnotify`, Hyprland `wl-paste --watch` + `wl-copy` |
 | **Standalone: notifications** | `LocalNotifications.qml` | Takes over the notification bus from dunst/mako |
 | **Standalone: screenshots** | `LocalScreenshot.qml` | X11 `maim`, Hyprland `grim`; frozen-frame crops with ImageMagick |

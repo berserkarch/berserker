@@ -22,10 +22,10 @@ Item {
     // Current category being viewed
     property string currentCategory: "berserker"
 
-    // Re-check the i3 config (e.g. the include line was just added)
+    // Re-check the i3 / Hyprland config (e.g. the include line was just added)
     Component.onCompleted: {
-        if (Platform.isX11)
-            X11Keybinds.refresh();
+        if (Platform.standalone)
+            ShellKeybinds.refresh();
     }
 
     // Process for unbinding keybinds
@@ -36,7 +36,7 @@ Item {
     // Function to unbind a specific keybind (supports both old and new format)
     function unbindKeybind(bind) {
         // On X11 the i3 binds file is rewritten from binds.json instead
-        if (!bind || Platform.isX11)
+        if (!bind || Platform.standalone)
             return;
 
         // Check if new format with keys[]
@@ -85,7 +85,7 @@ Item {
     property var editLayouts: editActions.length > currentActionPage ? (editActions[currentActionPage].layouts || []) : []
     readonly property var actionOptions: {
         // i3 keeps window and workspace handling: offer shell actions only
-        const options = Platform.isX11 ? KeybindActions.getShellActionOptions() : KeybindActions.getActionOptions();
+        const options = Platform.standalone ? KeybindActions.getShellActionOptions() : KeybindActions.getActionOptions();
         if (editActionId === "legacy.dispatcher") {
             return options.concat([{ id: "legacy.dispatcher", label: I18n.t("binds.legacy_dispatcher"), category: "Advanced" }]);
         }
@@ -480,16 +480,16 @@ Item {
         }
 
         // Screen recording isn't part of the X11 shell
-        if (Platform.isX11)
+        if (Platform.standalone)
             return binds.filter(b => KeybindActions.isX11Bind({action: b.bind.action || b.bind, key: b.bind.key}));
         return binds;
     }
 
-    // Why a bind isn't active on i3, "" when it is; path as in X11Keybinds
+    // Why a bind isn't active on i3 / Hyprland, "" when it is; path as in ShellKeybinds
     function x11Issue(path) {
-        if (!Platform.isX11 || !X11Keybinds.enabled)
+        if (!Platform.standalone || !ShellKeybinds.enabled)
             return "";
-        const reason = X11Keybinds.skippedByPath[path] ?? "";
+        const reason = ShellKeybinds.skippedByPath[path] ?? "";
         if (reason === "")
             return "";
         const home = Quickshell.env("HOME") ?? "";
@@ -738,13 +738,13 @@ Item {
             StyledRect {
                 id: i3Notice
                 variant: "internalbg"
-                visible: Platform.isX11
+                visible: Platform.standalone
                 Layout.fillWidth: true
                 Layout.bottomMargin: 4
                 implicitHeight: i3NoticeColumn.implicitHeight + 24
                 radius: Styling.radius(0)
 
-                readonly property var skipped: X11Keybinds.skipped ?? []
+                readonly property var skipped: ShellKeybinds.skipped ?? []
 
                 ColumnLayout {
                     id: i3NoticeColumn
@@ -755,8 +755,9 @@ Item {
                     Text {
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
-                        text: !X11Keybinds.enabled ? "Shortcuts are applied through i3; another X11 window manager has to bind them itself."
-                            : X11Keybinds.included ? "Shortcuts are applied through i3. Window and workspace keys stay in your i3 config."
+                        text: !ShellKeybinds.enabled ? "Shortcuts are applied through i3; another X11 window manager has to bind them itself."
+                            : ShellKeybinds.included ? "Shortcuts are applied through " + ShellKeybinds.wmName + ". Window and workspace keys stay in your " + ShellKeybinds.wmName + " config."
+                            : ShellKeybinds.hyprland ? "Shortcuts aren't active yet. Add this line at the end of ~/.config/hypr/hyprland.lua, then reload Hyprland (hyprctl reload):"
                             : "Shortcuts aren't active yet. Add this line to your i3 config, then reload i3:"
                         font.family: Config.theme.font
                         font.pixelSize: Styling.fontSize(0)
@@ -765,11 +766,11 @@ Item {
 
                     TextEdit {
                         Layout.fillWidth: true
-                        visible: X11Keybinds.enabled && !X11Keybinds.included
+                        visible: ShellKeybinds.enabled && !ShellKeybinds.included
                         readOnly: true
                         selectByMouse: true
                         wrapMode: TextEdit.WrapAnywhere
-                        text: X11Keybinds.includeLine
+                        text: ShellKeybinds.includeLine
                         font.family: Config.theme.monoFont
                         font.pixelSize: Styling.fontSize(0)
                         color: Styling.srItem("overprimary")
@@ -777,7 +778,7 @@ Item {
 
                     Text {
                         Layout.fillWidth: true
-                        visible: X11Keybinds.enabled && i3Notice.skipped.length > 0
+                        visible: ShellKeybinds.enabled && i3Notice.skipped.length > 0
                         wrapMode: Text.Wrap
                         text: i3Notice.skipped.length === 1 ? "1 shortcut isn't active; it's marked below."
                             : i3Notice.skipped.length + " shortcuts aren't active; they're marked below."
@@ -846,7 +847,7 @@ Item {
                     Layout.fillWidth: true
                     // Window management, lid switches and recording have no
                     // place in the X11 shell; the i3 config handles those
-                    visible: !Platform.isX11 || KeybindActions.isX11Bind(modelData)
+                    visible: !Platform.standalone || KeybindActions.isX11Bind(modelData)
                     issue: root.x11Issue("custom." + index)
                     customName: modelData.name || ""
                     bindName: firstDispatcher
@@ -856,7 +857,7 @@ Item {
                     isEnabled: modelData.enabled !== false
                     isBerserker: false
                     // Compositor layouts don't exist on i3
-                    layouts: Platform.isX11 ? [] : getUniqueLayouts()
+                    layouts: Platform.standalone ? [] : getUniqueLayouts()
 
                     onToggleEnabled: {
                         const customBinds = Config.keybindsLoader.adapter.custom;
@@ -1777,7 +1778,7 @@ Item {
                             // LAYOUT SELECTOR (for BerserkerctlService; none on i3)
                             // =====================
                             Text {
-                                visible: !Platform.isX11
+                                visible: !Platform.standalone
                                 text: I18n.t("binds.layouts_berserkerctl")
                                 font.family: Config.theme.font
                                 font.pixelSize: Styling.fontSize(-1)
@@ -1787,7 +1788,7 @@ Item {
                             }
 
                             Text {
-                                visible: !Platform.isX11
+                                visible: !Platform.standalone
                                 text: I18n.t("binds.layouts_hint")
                                 font.family: Config.theme.font
                                 font.pixelSize: Styling.fontSize(-2)
@@ -1796,7 +1797,7 @@ Item {
                             }
 
                             Flow {
-                                visible: !Platform.isX11
+                                visible: !Platform.standalone
                                 Layout.fillWidth: true
                                 spacing: 8
 
@@ -2070,7 +2071,7 @@ Item {
 
                     // Layout indicator (compositor layouts don't exist on X11)
                     Row {
-                        visible: !bindItem.isBerserker && !Platform.isX11
+                        visible: !bindItem.isBerserker && !Platform.standalone
                         spacing: 4
                         Layout.alignment: Qt.AlignVCenter
 

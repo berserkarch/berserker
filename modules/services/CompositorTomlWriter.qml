@@ -296,7 +296,9 @@ Singleton {
     }
 
     function callWrite() {
-        if (Qt.platform.pluginName === "xcb")
+        // The TOML is for the daemon's berserkerctl; the standalone shell
+        // (X11, Hyprland) has neither.
+        if (Platform.standalone)
             return;
         if (!GlobalStates.mangoLayoutStateReady) return;
         const payload = JSON.stringify(gatherInput());

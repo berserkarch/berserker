@@ -214,9 +214,9 @@ QtObject {
         { label: I18n.t("settings.shell.system_entry"), keywords: "config settings berserker", section: 9, subSection: "system", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.system"), icon: Icons.circuitry, isIcon: true }
     ]
 
-    // Sections that do nothing on this platform: Compositor drives
-    // Wayland compositors through the daemon, so it's hidden when the shell runs standalone (X11, Hyprland)
-    readonly property var hiddenSections: Platform.standalone ? [8] : []
+    // Sections that do nothing on this platform: Compositor sets the
+    // Hyprland look (through ShellKeybinds' file), so it's hidden on X11
+    readonly property var hiddenSections: Platform.isX11 ? [8] : []
 
     // Entries for things the standalone shell doesn't have yet (screen recording)
     readonly property var hiddenLabels: Platform.standalone ? [I18n.t("settings.binds.screenrecord")] : []

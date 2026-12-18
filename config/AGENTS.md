@@ -11,7 +11,7 @@ Reactive, file-backed configuration system built on `Quickshell.Io`. Source of t
 - **KeybindActions.js**: action catalogue for Settings > Binds, plus the X11 filters (`isX11Bind`, `isShellBind`) that decide what goes into the i3 binds file.
 
 ## WHERE DEFAULTS COME FROM
-On a user's first start, `Config.qml` copies the **Berserker Default** preset (`assets/presets/Berserker Default/*.json`, see `presetDir`) into `~/.config/berserker/config/`. The preset wins over `defaults/*.js`, which only supply keys missing from a file. Change a default in the preset and in `defaults/*.js` together. Existing users keep their copied files across package upgrades. `binds.json` is created on first start too; once its FileView reports the file, `repairKeybinds()` fills in missing binds and `X11Keybinds` writes `i3-binds.conf`.
+On a user's first start, `Config.qml` copies the **Berserker Default** preset (`assets/presets/Berserker Default/*.json`, see `presetDir`) into `~/.config/berserker/config/`. The preset wins over `defaults/*.js`, which only supply keys missing from a file. Change a default in the preset and in `defaults/*.js` together. Existing users keep their copied files across package upgrades. `binds.json` is created on first start too; once its FileView reports the file, `repairKeybinds()` fills in missing binds and `ShellKeybinds` writes `i3-binds.conf` (or `hyprland.lua` on Hyprland).
 
 ## WHERE TO LOOK
 | Task | Location | Notes |

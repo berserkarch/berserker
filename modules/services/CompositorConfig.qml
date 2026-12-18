@@ -103,26 +103,28 @@ QtObject {
         return "nil";
     }
 
-    // Builds the border color value in Hyprland Lua syntax. Single colors
-    // become a quoted string; multi-color gradients become a table with
-    // colors/angle fields, matching the example in hyprland's repo:
+    // The border color value for hl.config, as a plain value that
+    // luaLiteral turns into Lua: single colors a string, multi-color
+    // gradients a table with colors/angle fields, matching the example in
+    // hyprland's repo:
     //   active_border = { colors = { "...", "..." }, angle = 45 }
     function formatBorderColorForLua(colorNames, angle, fallbackName) {
         if (colorNames && colorNames.length > 1) {
             const colors = colorNames.map(n => formatColorForCompositor(getColorValue(n)));
-            return luaLiteral({ colors: colors, angle: angle });
+            return { colors: colors, angle: angle };
         }
         const singleName = (colorNames && colorNames.length === 1) ? colorNames[0] : fallbackName;
         const color = getColorValue(singleName);
-        return JSON.stringify(formatColorForCompositor(color));
+        return formatColorForCompositor(color);
     }
 
     function applyCompositorConfig() {
-        // X11 window managers are configured through their own files; Hyprland's
-        // standalone config writer is still to come (no daemon to send it to).
-        if (Platform.standalone)
+        // X11 window managers are configured through their own files. On
+        // Hyprland the look goes into ShellKeybinds' generated hyprland.lua.
+        if (Platform.isX11)
             return;
-        readAnimationsProcess.running = true;
+        if (!Platform.standalone)
+            readAnimationsProcess.running = true;
         applyTimer.restart();
     }
 
@@ -233,6 +235,13 @@ QtObject {
         // below, since hl.layer_rule / hl.animation are handle-returning
         // builder calls that don't fit the table-replace model.
         const luaExpression = "hl.config(" + luaLiteral(hlConfig) + ")";
+
+        // Standalone Hyprland: written with the binds and applied by a
+        // Hyprland reload; no daemon to evaluate it live.
+        if (Platform.isHyprland) {
+            ShellKeybinds.hyprlandLook = luaExpression;
+            return;
+        }
 
         // Live dispatch through the berserker backend so the change reaches
         // Hyprland immediately, independent of the fsnotify watcher in

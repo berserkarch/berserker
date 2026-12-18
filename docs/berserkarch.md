@@ -105,7 +105,7 @@ NetworkManager with `nm-applet`, PipeWire with WirePlumber, `brightnessctl`,
 The shared i3 config binds these `$mod` keys: Return, q, space, hjkl and
 arrows (with Shift to move), Ctrl+h, v, f, w, e, a, r, Tab, 1–0 (with Shift),
 Shift+space/f/p/c/r/e/x, plus mic mute. The shell's i3 binds file leaves any
-key i3 already uses out (`modules/services/X11Keybinds.qml` reads every
+key i3 already uses out (`modules/services/ShellKeybinds.qml` reads every
 loaded i3 file through `i3-msg -t get_config`), which on this config means
 the overview (Super+Tab), lock (Super+L) and settings (Super+Shift+C) keys.
 
