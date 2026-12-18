@@ -36,7 +36,10 @@ exec --no-startup-id berserker
 include /usr/share/berserker/assets/i3/berserker.conf
 ```
 
-The snippet doesn't start the shell itself; it includes
+The package ships this snippet, a small part of an i3 config, in
+`/usr/share/berserker/assets/i3/`. Only an i3 config that includes it reads
+it, so it does nothing on other window managers. It doesn't start the shell
+itself; it includes
 `~/.config/berserker/i3-binds.conf`, which Berserker writes from Settings >
 Binds and reloads i3 for. Only the shell's own shortcuts go there (launcher,
 dashboard, overview, media, brightness...); window and workspace keys stay in
