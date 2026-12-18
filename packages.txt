@@ -53,6 +53,12 @@ xdg-user-dirs               # xdg-user-dir: locating the Pictures folder
 pacman-contrib              # checkupdates: pending repo updates in the bar
 jq                          # Lens: reads the image host's upload reply
 
+# --- Hyprland integration --------------------------------------------------
+grim                        # screenshots
+wl-clipboard                # clipboard history and copying (wl-paste, wl-copy)
+wtype                       # emoji typing
+awww                        # sets the wallpaper picked in the Wallpapers tab
+
 # --- Optional --------------------------------------------------------------
 #opt snixembed              # show legacy XEmbed tray icons in the tray
 #opt yay                    # AUR updates in the bar's update list (paru works too)

@@ -109,6 +109,72 @@ key i3 already uses out (`modules/services/ShellKeybinds.qml` reads every
 loaded i3 file through `i3-msg -t get_config`), which on this config means
 the overview (Super+Tab), lock (Super+L) and settings (Super+Shift+C) keys.
 
+### The Hyprland edition (`berserk-config-hyprland`)
+
+Source: https://github.com/thehackersbrain/berserk-config-hyprland
+(0.2.0-2 read on 2026-12-19). Hyprland 0.57 or newer, configured in Lua.
+Dependencies: `hyprland>=0.57 sddm waybar rofi awww xclip wl-clipboard
+xdotool qt5ct qt6ct qt5-wayland qt6-wayland kvantum xdg-desktop-portal-gtk
+xdg-desktop-portal-hyprland plasma-integration hyprland-qt-support
+hyprqt6engine hyprpolkitagent cliphist dunst xsettingsd kitty thunar jq
+pacman-contrib python libnotify berserk-rofi pavucontrol wireplumber
+brightnessctl playerctl`. It conflicts with the other `berserk-config-*`
+packages, which ship the same shared desktop files.
+
+The Hyprland config layers like the i3 one: `~/.config/hypr/hyprland.lua`
+(from `/etc/skel`, the user's) does `require("berserk")`, which loads
+`/usr/share/berserkarch/configs/hyprland/berserk/init.lua` (the package's).
+`init.lua` loads `berserk.vm` (VM detection: software cursor, blur and
+shadows off, guest agents, software GL for kitty under vmwgfx) and, at the
+end, `berserk.extra`. Settings below the `require` line in the user file
+win.
+
+What it starts at login: `awww-daemon` plus `awww img` with the default
+wallpaper, and `waybar` (`init.lua`); `clipsync` if present,
+`hyprpolkitagent`, two `wl-paste --watch cliphist store` watchers (text and
+image) and `dunst` (`extra.lua`). It also ships `hyprlock.conf`, waybar and
+dunst configs, and a keybind cheat sheet on `SUPER+/` (rofi).
+
+Look: gaps 3, border 2 in grey (`#595959`, inactive `#3b3b3b`), rounding 1,
+shadow and blur on, slide animations, dwindle layout.
+
+**How Berserker fits (as of 2026-12-19).** Berserker runs standalone on
+Hyprland, as on i3: plain Quickshell, no Go daemon, window and workspace
+state from `Quickshell.Hyprland`, and the work done by existing tools
+(`wl-paste --watch`/`wl-copy`, `grim`, `awww`, `wtype`, `brightnessctl`,
+`nmcli`). Its lock is its own `WlSessionLock` screen with PAM, not
+`hyprlock`, and it handles idle itself (Quickshell's `IdleMonitor`), so no
+`hypridle` is needed. Berserker replaces waybar and dunst. Changes the
+edition would need, for the maintainer to decide:
+
+- Start `berserker` instead of `waybar` (`init.lua`), and drop `dunst` and
+  both `cliphist` watchers (`extra.lua`). Berserker is the notification
+  server, and its clipboard history (pins, aliases) runs its own
+  `wl-paste --watch`; with `cliphist` too, every copy is stored twice.
+  `SUPER+V` (the `cliphist` rofi picker) would then open Berserker's
+  clipboard instead.
+- Keep `awww-daemon`: Berserker sets the wallpaper picked in its
+  Wallpapers tab through `awww` (and starts the daemon if it isn't
+  running).
+- Include Berserker's generated file, best at the end of `init.lua` so
+  existing users get it too:
+  `pcall(dofile, (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/berserker/hyprland.lua")`.
+  It holds the shell's binds (`hl.bind`, described `[Berserker] ...`) and
+  the look from Settings > Compositor (`hl.config`). Berserker looks for
+  this line in both `init.lua` and the user's `hyprland.lua`. With
+  `pcall`, a missing or broken file never stops Hyprland's config loading.
+- Once included, Berserker's look replaces the edition's: the Berserker
+  Default preset has gaps 2/4, rounding 16 and theme-coloured borders. The
+  edition's VM fixes are kept on top (blur and shadows stay off in a VM).
+- Dependencies: `berserker`; `waybar`, `dunst` and `cliphist` are no longer
+  needed. `rofi` stays for the launch scripts and the cheat sheet.
+- Key conflicts. Berserker leaves out any key Hyprland already binds (read
+  from `hyprctl binds -j`), which on this config means lock (`SUPER+L`,
+  focus right), overview (`SUPER+Tab`, previous workspace), tools
+  (`SUPER+S`, scratchpad), screenshot (`SUPER+Shift+S`, move to scratchpad)
+  and the media, volume and brightness keys (bound to `wpctl`,
+  `brightnessctl` and `playerctl` directly).
+
 ## The `berserk` tool manager
 
 `berserk` (in `berserkarch-core`, source `github.com/thehackersbrain/berserk`)
@@ -128,6 +194,10 @@ belongs to this tool. (`berserker update` was removed in part for this reason.)
 - **X11/i3 is a first-class target.** Anything Wayland-only (`ScreencopyView`,
   `ToplevelManager`, layer-shell, berserkerctl compositor config) needs an X11 path or
   must be hidden on X11.
+- **Hyprland is the only Wayland target**, run standalone like i3
+  (`Platform.standalone`). Niri and Mango are out of scope. Hyprland-only
+  tools (`grim`, `wl-clipboard`, `wtype`, `awww`) are in `extra` and in the
+  package's dependencies.
 - **Use what the distro already ships:** `i3lock-color`, `brightnessctl`, `maim`,
   `imagemagick`, `xdotool`, `nmcli`, `playerctl`, `feh`, `xprintidle`. The
   package depends on these rather than pulling in new ones.
@@ -164,6 +234,8 @@ belongs to this tool. (`berserker update` was removed in part for this reason.)
 - The installed system: `/etc/os-release`, `/etc/pacman.conf`, `pacman -Sl`,
   `pacman -Qi/-Ql berserk-config-i3wm`, `~/.config/i3/`, and the
   `berserk-config-i3wm` source.
+- The `berserk-config-hyprland` source
+  (https://github.com/thehackersbrain/berserk-config-hyprland, 0.2.0-2).
 - https://official-web-self-mu.vercel.app/ (official site deployment) and its blog post
   https://official-web-self-mu.vercel.app/blog/berserkarch-hyprland-and-berserk-support
 - https://www.linuxlinks.com/beserk-arch-bleeding-edge-security-centric-arch-based-linux-distribution/

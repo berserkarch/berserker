@@ -444,12 +444,13 @@ Singleton {
         }
     }
 
-    // Hyprland: its binds, then the user's hyprland.lua to look for the
-    // include line (on a first login our file doesn't exist yet, so none
-    // of our binds show up even when it is included)
+    // Hyprland: its binds, then the user's hyprland.lua and the edition's
+    // defaults to look for the include line (on a first login our file
+    // doesn't exist yet, so none of our binds show up even when it is
+    // included)
     Process {
         id: hyprReader
-        command: ["sh", "-c", 'hyprctl binds -j; echo; echo "--BERSERKER-SPLIT--"; cat "\${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua" 2>/dev/null']
+        command: ["sh", "-c", 'hyprctl binds -j; echo; echo "--BERSERKER-SPLIT--"; cat "\${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.lua" /usr/share/berserkarch/configs/hyprland/berserk/init.lua 2>/dev/null']
         stdout: StdioCollector {
             onStreamFinished: {
                 const split = this.text.indexOf("--BERSERKER-SPLIT--");

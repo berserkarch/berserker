@@ -148,13 +148,18 @@ schemes, desktop icons, game mode, power profiles, OCR and QR, the colour
 picker, screen recording, the webcam mirror, the calculator action and the
 Compositor settings section.
 
-## Wayland
+## Wayland (Hyprland)
 
-The code still has the Wayland side it inherited from Ambxst, the shell it
-was forked from (a daemon in the
-`berserker` binary and the `berserkerctl` compositor tool), but
-`berserkerctl` isn't packaged and Berserk Arch doesn't ship Berserker on
-Wayland. Treat Wayland as unsupported for now.
+Hyprland is the only Wayland target, and support is in progress: it hasn't
+been tested on a real Hyprland session yet. Berserker runs there the way it
+does on i3: plain Quickshell with no daemon, window and workspace state
+from Quickshell's Hyprland module, and existing tools doing the work
+(`wl-clipboard`, `grim`, `awww`, `wtype`). It writes its binds and the look
+from Settings > Compositor to `~/.config/berserker/hyprland.lua`, which
+your Hyprland config includes with
+`pcall(dofile, os.getenv("HOME") .. "/.config/berserker/hyprland.lua")`.
+Other Wayland compositors aren't supported. Until Hyprland is tested, use
+the i3 edition.
 
 ## Dependencies
 
