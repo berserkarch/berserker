@@ -29,6 +29,8 @@ first-class target.
   - Keys your i3 config already uses are marked in the panel.
   - Binds with no X11 equivalent are hidden.
   - The launcher opens on a tap of Super.
+  - Default shell keys include Super+Shift+V (clipboard), Super+Shift+S
+    (screenshot) and Super+BackSpace (power menu).
 - **Lock screen.** Uses `i3lock-color`, laid out like Berserk Arch's i3 lock
   and coloured from the current theme. Plain `i3lock` gets a solid-colour lock.
 - **Idle and sleep handling on X11.** The shell takes care of:
@@ -87,3 +89,5 @@ first-class target.
 - Helper processes no longer keep running after the shell stops.
 - Fully tinted icons, such as the launcher logo, take the theme colour
   instead of staying white.
+- On a new user's first start, the shell's i3 shortcuts are written and
+  loaded right away instead of only after a later reload.
