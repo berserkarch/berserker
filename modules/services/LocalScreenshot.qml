@@ -6,12 +6,15 @@ import Quickshell
 import Quickshell.Io
 import qs.modules.globals
 
-// Screenshots for X11 sessions, answering the screenshot.* calls
-// the Go daemon serves on Wayland. Frames are grabbed with maim; region
-// captures crop the frozen frame (what the selection overlay showed) with
-// ImageMagick, so the overlay itself never ends up in the picture.
+// Screenshots for the standalone shell (X11, Hyprland), answering the
+// screenshot.* calls the Go daemon served. Frames are grabbed with maim on
+// X11 and grim on Hyprland; region captures crop the frozen frame (what the
+// selection overlay showed) with ImageMagick, so the overlay itself never
+// ends up in the picture.
 Singleton {
     id: root
+
+    readonly property bool wayland: Platform.isHyprland
 
     readonly property string home: Quickshell.env("HOME") || ""
     readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
@@ -102,13 +105,23 @@ Singleton {
         return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "-" + p(d.getHours()) + "-" + p(d.getMinutes()) + "-" + p(d.getSeconds());
     }
 
-    // Writes the rect (global coordinates) to `out`: cropped from the frozen
-    // frame of the screen containing it, or grabbed live.
+    // Writes the rect (global logical coordinates) to `out`: cropped from
+    // the frozen frame of the screen containing it, or grabbed live. On
+    // Hyprland grim captures a scaled screen at its full resolution, so the
+    // crop is scaled by frame width / screen width (sw, the logical width).
     readonly property string grabScript: `
-out="$1"; frozen="$2"; gx="$3"; gy="$4"; w="$5"; h="$6"; ox="$7"; oy="$8"
+out="$1"; frozen="$2"; gx="$3"; gy="$4"; w="$5"; h="$6"; ox="$7"; oy="$8"; sw="$9"; wl="\${10}"
 mkdir -p "$(dirname "$out")"
 if [ -n "$frozen" ] && [ -f "$frozen" ]; then
-    magick "$frozen" -crop "\${w}x\${h}+$((gx-ox))+$((gy-oy))" +repage "$out" || exit 1
+    if [ -n "$sw" ]; then
+        fw=$(magick identify -format %w "$frozen") || exit 1
+        geo=$(awk -v fw="$fw" -v sw="$sw" -v x="$((gx-ox))" -v y="$((gy-oy))" -v w="$w" -v h="$h" 'BEGIN { s = (fw > 0 && sw > 0) ? fw / sw : 1; printf "%dx%d+%d+%d", w*s+0.5, h*s+0.5, x*s+0.5, y*s+0.5 }')
+    else
+        geo="\${w}x\${h}+$((gx-ox))+$((gy-oy))"
+    fi
+    magick "$frozen" -crop "$geo" +repage "$out" || exit 1
+elif [ -n "$wl" ]; then
+    grim -g "\${gx},\${gy} \${w}x\${h}" "$out" || exit 1
 else
     maim -u -g "\${w}x\${h}+\${gx}+\${gy}" "$out" || exit 1
 fi
@@ -121,7 +134,8 @@ echo "$out"
         const ox = s ? s.x : 0;
         const oy = s ? s.y : 0;
         root.pendingGrabs++;
-        root.run(["sh", "-c", root.grabScript, "sh", out, frozenPath, String(x), String(y), String(w), String(h), String(ox), String(oy)], (code, text, errText) => {
+        const sw = root.wayland && s ? String(s.width) : "";
+        root.run(["sh", "-c", root.grabScript, "sh", out, frozenPath, String(x), String(y), String(w), String(h), String(ox), String(oy), sw, root.wayland ? "1" : ""], (code, text, errText) => {
             root.pendingGrabs--;
             if (root.pendingGrabs === 0 && root.releaseRequested)
                 root.releaseFrozen();
@@ -141,9 +155,10 @@ echo "$out"
             if (!s)
                 return reply(null, "output not found: " + params.output);
             const path = root.runtimeDir + "/berserker-freeze-" + s.name + ".png";
-            root.run(["maim", "-u", "-g", root.geometry(s), path], (code, text, errText) => {
+            const argv = root.wayland ? ["grim", "-o", s.name, path] : ["maim", "-u", "-g", root.geometry(s), path];
+            root.run(argv, (code, text, errText) => {
                 if (code !== 0)
-                    return reply(null, "maim: " + errText.trim());
+                    return reply(null, argv[0] + ": " + errText.trim());
                 const next = Object.assign({}, root.frozen);
                 next[s.name] = path;
                 root.frozen = next;
@@ -182,13 +197,15 @@ echo "$out"
                 if (!path)
                     return reply(null, "capture failed: " + errText.trim());
                 if (params.clipboard)
-                    root.run(["xclip", "-selection", "clipboard", "-t", "image/png", "-i", path], null);
+                    root.run(root.wayland
+                        ? ["sh", "-c", 'wl-copy -t image/png < "$1"', "sh", path]
+                        : ["xclip", "-selection", "clipboard", "-t", "image/png", "-i", path], null);
                 reply({path: path, width: w, height: h}, undefined);
             });
             return;
         }
         default:
-            reply(null, "not available on X11: " + method);
+            reply(null, "not available in the standalone shell: " + method);
         }
     }
 }

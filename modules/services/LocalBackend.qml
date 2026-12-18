@@ -122,11 +122,11 @@ Singleton {
             return;
         default:
             if (method.startsWith("clipboard.")) {
-                X11Clipboard.call(method, params, reply);
+                LocalClipboard.call(method, params, reply);
                 return;
             }
             if (method.startsWith("screenshot.")) {
-                X11Screenshot.call(method, params, reply);
+                LocalScreenshot.call(method, params, reply);
                 return;
             }
             reply(null, "not available on X11: " + method);
@@ -135,7 +135,7 @@ Singleton {
 
     // Clipboard history records from startup, not only while its UI is open.
     Component.onCompleted: {
-        X11Clipboard.notify = (event, data) => root.emit(event, data);
+        LocalClipboard.notify = (event, data) => root.emit(event, data);
         // Re-apply saved night light and caffeine state on startup.
         const nl = root.nightLight();
         if (nl.active)

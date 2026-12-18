@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Io
+import Quickshell.Wayland as QsWayland
 import qs.modules.globals
 import qs.modules.services
 
@@ -85,8 +86,24 @@ Item {
     }
 
     // berserkerctl's idle monitors use Wayland's ext-idle-notify. On X11 poll the
-    // X server's input idle time instead (screensaver extension).
+    // X server's input idle time instead (screensaver extension); on Hyprland
+    // use Quickshell's own ext-idle-notify monitor.
     readonly property bool _useX11: Platform.isX11
+    readonly property bool _useWayland: Platform.isHyprland
+
+    Loader {
+        active: root._useWayland && root.enabled && root.timeout > 0
+        sourceComponent: QsWayland.IdleMonitor {
+            timeout: root.timeout
+            respectInhibitors: root.respectInhibitors
+            // Caffeine keeps the session awake, as on X11.
+            onIsIdleChanged: root.isIdle = isIdle && !(root.respectInhibitors && LocalBackend.states.caffeine === true)
+        }
+        onActiveChanged: {
+            if (!active)
+                root.isIdle = false;
+        }
+    }
 
     property var _x11Process: Process {
         id: _x11Process
@@ -109,7 +126,7 @@ Item {
     }
 
     function _initMonitor() {
-        if (_initialized || !enabled || timeout <= 0) return;
+        if (_useWayland || _initialized || !enabled || timeout <= 0) return;
 
         if (_useX11) {
             _initialized = true;
@@ -143,6 +160,7 @@ Item {
     }
 
     function _checkIdle() {
+        if (_useWayland) return;
         if (_useX11) {
             if (_initialized && !_x11Process.running)
                 _x11Process.running = true;
@@ -159,7 +177,7 @@ Item {
         if (!root.respectInhibitors) return;
 
         var cmd = "berserkerctl system media-inhibit-check";
-        if (_useX11) {
+        if (Platform.standalone) {
             // Uncorked playback streams, ignoring speech/audio-system clients.
             cmd = "pactl list sink-inputs 2>/dev/null | awk '"
                 + "/^Sink Input #/{if(c&&!b)n++;c=0;b=0} /Corked: no/{c=1} "
@@ -198,6 +216,7 @@ Item {
     }
 
     function _updateMonitor() {
+        if (_useWayland) return;
         if (_useX11) {
             // The threshold is read on every poll.
             if (!enabled || timeout <= 0)

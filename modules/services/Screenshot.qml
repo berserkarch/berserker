@@ -216,21 +216,22 @@ QtObject {
     }
 
     function fetchWindows() {
-        if (Platform.isX11) {
-            root.fetchWindowsX11();
+        if (Platform.standalone) {
+            root.fetchWindowsStandalone();
             return;
         }
         monitorsProcess.running = true
     }
 
-    // X11: monitors and windows come from the EWMH state, no berserkerctl.
-    function fetchWindowsX11() {
+    // Standalone (X11, Hyprland): monitors and windows come from
+    // BerserkerctlService (X11Wm / HyprlandWm), in logical coordinates.
+    function fetchWindowsStandalone() {
         const monitors = (BerserkerctlService.monitors.values || []).map(m => ({
             id: m.id,
             name: m.name,
-            width: m.width,
-            height: m.height,
-            scale: 1,
+            width: m.logicalWidth || m.width,
+            height: m.logicalHeight || m.height,
+            scale: m.scale || 1,
             refresh_rate: m.refreshRate,
             focused: m.focused,
             x: m.x,

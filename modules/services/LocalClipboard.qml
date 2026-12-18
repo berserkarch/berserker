@@ -6,14 +6,17 @@ import Quickshell
 import Quickshell.Io
 import qs.modules.globals
 
-// Clipboard history for X11 sessions, answering the clipboard.* calls the
-// Go daemon serves on Wayland. Changes are detected with clipnotify (or a
-// 1s poll when it is missing) and read with xclip. Content is stored as
-// files named by hash; the item list is a JSON index.
+// Clipboard history for the standalone shell (X11, Hyprland), answering the
+// clipboard.* calls the Go daemon served. The clipboard itself goes through
+// the platform's tools: on X11 changes come from clipnotify (or a 1s poll
+// when it is missing) and xclip reads and writes; on Hyprland wl-paste
+// --watch, wl-paste and wl-copy. Content is stored as files named by hash;
+// the item list is a JSON index.
 Singleton {
     id: root
 
-    readonly property bool enabled: Platform.isX11
+    readonly property bool enabled: Platform.standalone
+    readonly property bool wayland: Platform.isHyprland
     readonly property string home: Quickshell.env("HOME") || ""
     readonly property string dir: Platform.dataHome + "/berserker/x11-clipboard"
     readonly property int maxUnpinned: 50
@@ -47,7 +50,7 @@ Singleton {
                 root.items = Array.isArray(data.items) ? data.items : [];
                 root.nextId = Number(data.nextId) || (root.items.length + 1);
             } catch (e) {
-                console.warn("X11Clipboard: index.json is not valid JSON:", e);
+                console.warn("LocalClipboard: index.json is not valid JSON:", e);
             }
             root.loaded = true;
         }
@@ -95,7 +98,9 @@ Singleton {
     Process {
         id: watcher
         running: root.enabled
-        command: Platform.tiedToShell(["sh", "-c", "if command -v clipnotify >/dev/null; then while clipnotify; do echo change; done; else while sleep 1; do echo change; done; fi"])
+        command: Platform.tiedToShell(root.wayland
+            ? ["wl-paste", "--watch", "sh", "-c", "cat >/dev/null; echo change"]
+            : ["sh", "-c", "if command -v clipnotify >/dev/null; then while clipnotify; do echo change; done; else while sleep 1; do echo change; done; fi"])
         stdout: SplitParser {
             onRead: _ => captureDebounce.restart()
         }
@@ -110,15 +115,31 @@ Singleton {
     property bool capturing: false
     property bool captureAgain: false
 
+    // The clipboard tools behind captureScript: types offers the formats,
+    // readas reads one, stamp is the owner's timestamp (X11 only) and peek
+    // the start of the default format, to tell contents apart without it.
+    readonly property string x11ClipTools: `
+types() { timeout 2 xclip -selection clipboard -o -t TARGETS 2>/dev/null; }
+readas() { timeout 4 xclip -selection clipboard -o -t "$1" 2>/dev/null; }
+stamp() { timeout 2 xclip -selection clipboard -o -t TIMESTAMP 2>/dev/null | od -An -tx1 | tr -d " \\n"; }
+peek() { timeout 2 xclip -selection clipboard -o 2>/dev/null | head -c 262144; }
+`
+    readonly property string waylandClipTools: `
+types() { timeout 2 wl-paste -l 2>/dev/null; }
+readas() { timeout 4 wl-paste -n -t "$1" 2>/dev/null; }
+stamp() { :; }
+peek() { timeout 2 wl-paste -n 2>/dev/null | head -c 262144; }
+`
+
     // Reads the clipboard if it changed since lastToken and stores it.
     // Output lines: SAME | NONE | SKIP | EMPTY, or TOKEN/MIME/HASH/SIZE/
     // FILE/MIMES lines followed by "PREVIEW" and the text preview.
-    readonly property string captureScript: `
+    readonly property string captureScript: (root.wayland ? root.waylandClipTools : root.x11ClipTools) + `
 d="$1"; last="$2"
-sel() { timeout 2 xclip -selection clipboard -o "$@" 2>/dev/null; }
-targets=$(sel -t TARGETS) || { echo NONE; exit 0; }
-tok=$(sel -t TIMESTAMP | od -An -tx1 | tr -d " \\n")
-[ -z "$tok" ] && tok=$( { printf "%s" "$targets"; sel | head -c 262144; } | md5sum | cut -c1-32)
+targets=$(types) || { echo NONE; exit 0; }
+[ -n "$targets" ] || { echo NONE; exit 0; }
+tok=$(stamp)
+[ -z "$tok" ] && tok=$( { printf "%s" "$targets"; peek; } | md5sum | cut -c1-32)
 [ "$tok" = "$last" ] && { echo SAME; exit 0; }
 echo "TOKEN $tok"
 has() { printf "%s\\n" "$targets" | grep -qx "$1"; }
@@ -130,7 +151,7 @@ elif has "text/plain;charset=utf-8"; then mime="text/plain;charset=utf-8"; targe
 elif has STRING; then mime=text/plain; target=STRING
 else echo NONE; exit 0; fi
 mkdir -p "$d/data"; tmp="$d/data/.tmp.$$"
-timeout 4 xclip -selection clipboard -o -t "$target" > "$tmp" 2>/dev/null
+readas "$target" > "$tmp"
 size=$(stat -c %s "$tmp" 2>/dev/null || echo 0)
 [ "$size" -gt 0 ] || { rm -f "$tmp"; echo EMPTY; exit 0; }
 hash=$(md5sum "$tmp" | cut -c1-32)
@@ -271,7 +292,10 @@ case "$mime" in image/*) ;; *) head -c 4000 "$d/data/$hash$ext" | tr -d "\\r";; 
     }
 
     function setClipboardFile(path, mime) {
-        root.run(["xclip", "-selection", "clipboard", "-t", root.x11Target(mime), "-i", path], null);
+        if (root.wayland)
+            root.run(["sh", "-c", 'wl-copy -t "$1" < "$2"', "sh", mime, path], null);
+        else
+            root.run(["xclip", "-selection", "clipboard", "-t", root.x11Target(mime), "-i", path], null);
     }
 
     // ---- calls ----
@@ -369,20 +393,24 @@ case "$mime" in image/*) ;; *) head -c 4000 "$d/data/$hash$ext" | tr -d "\\r";; 
         case "clipboard.emojiType":
             // Copy, then type into the window that regains focus once the
             // launcher closes.
-            Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | xclip -selection clipboard; sleep 0.25; xdotool type --clearmodifiers -- "$1"', "sh", String(params.emoji || "")]);
+            Quickshell.execDetached(["sh", "-c", root.wayland
+                ? 'printf "%s" "$1" | wl-copy; sleep 0.25; wtype -- "$1"'
+                : 'printf "%s" "$1" | xclip -selection clipboard; sleep 0.25; xdotool type --clearmodifiers -- "$1"', "sh", String(params.emoji || "")]);
             reply({ok: true}, undefined);
             return;
         case "clipboard.setTmpMode":
             reply({ok: true}, undefined);
             return;
         case "clipboard.liveMimes":
-            root.run(["sh", "-c", "timeout 2 xclip -selection clipboard -o -t TARGETS 2>/dev/null | grep /"], (code, text) => reply({mimes: text.split("\n").filter(m => m)}, undefined));
+            root.run(["sh", "-c", (root.wayland ? "timeout 2 wl-paste -l" : "timeout 2 xclip -selection clipboard -o -t TARGETS") + " 2>/dev/null | grep /"], (code, text) => reply({mimes: text.split("\n").filter(m => m)}, undefined));
             return;
         case "clipboard.liveContent":
-            root.run(["timeout", "2", "xclip", "-selection", "clipboard", "-o", "-t", root.x11Target(params.mime || "text/plain")], (code, text) => reply(code === 0 ? {content: text} : null, code === 0 ? undefined : "no clipboard selection"));
+            root.run(root.wayland
+                ? ["timeout", "2", "wl-paste", "-n", "-t", params.mime || "text/plain"]
+                : ["timeout", "2", "xclip", "-selection", "clipboard", "-o", "-t", root.x11Target(params.mime || "text/plain")], (code, text) => reply(code === 0 ? {content: text} : null, code === 0 ? undefined : "no clipboard selection"));
             return;
         default:
-            reply(null, "not available on X11: " + method);
+            reply(null, "not available in the standalone shell: " + method);
         }
     }
 }

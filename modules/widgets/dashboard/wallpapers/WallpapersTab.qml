@@ -88,7 +88,7 @@ FocusScope {
             }
         }
         ];
-        return Platform.isX11 ? all.filter(e => e.id === "filters") : all;
+        return Platform.standalone ? all.filter(e => e.id === "filters") : all;
     }
 
     property int currentFocusIndex: -1
@@ -347,7 +347,7 @@ FocusScope {
 
             // X11 (feh): how the wallpaper is drawn, and rescanning the folders
             StyledRect {
-                visible: Platform.isX11
+                visible: Platform.standalone
                 variant: "pane"
                 radius: Styling.radius(4)
                 Layout.preferredHeight: 48
@@ -364,12 +364,12 @@ FocusScope {
                             { id: "center", label: "Center" },
                             { id: "scale", label: "Scale" },
                             { id: "tile", label: "Tile" }
-                        ]
+                        ].filter(m => LocalWallpaper.modes.indexOf(m.id) !== -1)
 
                         StyledRect {
                             id: modeButton
                             required property var modelData
-                            readonly property bool selected: X11Wallpaper.mode === modelData.id
+                            readonly property bool selected: LocalWallpaper.mode === modelData.id
                             property bool hovered: false
                             width: modeLabel.implicitWidth + 20
                             height: 40
@@ -393,7 +393,7 @@ FocusScope {
                                 cursorShape: Qt.PointingHandCursor
                                 onEntered: modeButton.hovered = true
                                 onExited: modeButton.hovered = false
-                                onClicked: X11Wallpaper.setMode(modeButton.modelData.id)
+                                onClicked: LocalWallpaper.setMode(modeButton.modelData.id)
                             }
 
                             StyledToolTip {
@@ -410,7 +410,7 @@ FocusScope {
 
             StyledRect {
                 id: refreshWallpapersButton
-                visible: Platform.isX11
+                visible: Platform.standalone
                 property bool hovered: false
                 variant: hovered ? "focus" : "pane"
                 radius: Styling.radius(4)
@@ -426,7 +426,7 @@ FocusScope {
                     color: refreshWallpapersButton.item
 
                     RotationAnimation on rotation {
-                        running: X11Wallpaper.scanning
+                        running: LocalWallpaper.scanning
                         loops: Animation.Infinite
                         from: 0
                         to: 360
@@ -441,7 +441,7 @@ FocusScope {
                     cursorShape: Qt.PointingHandCursor
                     onEntered: refreshWallpapersButton.hovered = true
                     onExited: refreshWallpapersButton.hovered = false
-                    onClicked: X11Wallpaper.refresh()
+                    onClicked: LocalWallpaper.refresh()
                 }
 
                 StyledToolTip {
@@ -453,7 +453,7 @@ FocusScope {
             // Per-Screen Monitor toggle
             Item {
                 id: perScreenCheckboxContainer
-                visible: !Platform.isX11
+                visible: !Platform.standalone
                 Layout.preferredWidth: 120 // un poco mas ancho para que quepa el nombre monitor si es largo
                 Layout.preferredHeight: 48
 
@@ -597,7 +597,7 @@ FocusScope {
             // OLED Mode
             Item {
                 id: oledCheckboxContainer
-                visible: !Platform.isX11
+                visible: !Platform.standalone
                 Layout.preferredWidth: 100
                 Layout.preferredHeight: 48
 
@@ -753,7 +753,7 @@ FocusScope {
             // Tint Toggle a la derecha del search
             Item {
                 id: tintCheckboxContainer
-                visible: !Platform.isX11
+                visible: !Platform.standalone
                 Layout.preferredWidth: 100
                 Layout.preferredHeight: 48
 
@@ -886,7 +886,7 @@ FocusScope {
 
             // Scheme Selector a la derecha
             Item {
-                visible: !Platform.isX11
+                visible: !Platform.standalone
                 Layout.preferredWidth: 200
                 Layout.preferredHeight: 48
 

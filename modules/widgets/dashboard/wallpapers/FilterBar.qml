@@ -177,8 +177,9 @@ FocusScope {
         function updateFilters() {
             console.log("Updating filters in FilterBar");
             // Limpiar filtros de subcarpetas existentes
-            // X11 (feh) shows images only: no GIF or video filters.
-            if (Platform.isX11) {
+            // The standalone shell (feh, awww) shows images only: no GIF or
+            // video filters.
+            if (Platform.standalone) {
                 for (var k = filterModel.count - 1; k >= 0; k--) {
                     var t = filterModel.get(k).type;
                     if (t === "gif" || t === "video")

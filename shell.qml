@@ -308,10 +308,10 @@ ShellRoot {
                 _ = BerserkerctlBackend.applicationsReady;
                 _ = BerserkerctlSystemTray.items.length;
                 _ = Notifications.initialized;
-                if (Platform.isX11) {
-                    _ = X11Wallpaper.currentWallpaper; // Force init (re-applies the saved wallpaper)
+                if (Platform.standalone)
+                    _ = LocalWallpaper.currentWallpaper; // Force init (re-applies the saved wallpaper)
+                if (Platform.isX11)
                     _ = X11Keybinds.enabled; // Force init (writes the i3 binds file)
-                }
                 // PresetsService.initialize() is normally triggered lazily
                 // when the user opens the Presets tab; the CLI preset
                 // command needs the list available at boot, so kick it off

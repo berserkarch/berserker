@@ -133,7 +133,7 @@ Singleton {
     }
 
     Connections {
-        target: Platform.standalone ? X11Notifications : null
+        target: Platform.standalone ? LocalNotifications : null
 
         function onEvent(service, data) {
             if (service === "notifications.cleared") return;
@@ -147,7 +147,7 @@ Singleton {
 
     function call(method, params, callback) {
         if (Platform.standalone) {
-            X11Notifications.call(method, params || {}, callback);
+            LocalNotifications.call(method, params || {}, callback);
             return;
         }
         BerserkerctlBackend.call(method, params || {}, callback);

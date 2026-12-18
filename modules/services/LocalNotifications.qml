@@ -271,11 +271,11 @@ echo "took $comm"`
             onStreamFinished: {
                 const result = this.text.trim();
                 if (result.startsWith("kept")) {
-                    console.warn("X11Notifications: another Quickshell (" + result.substring(5) + ") owns notifications; showing only Berserker's own notifications");
+                    console.warn("LocalNotifications: another Quickshell (" + result.substring(5) + ") owns notifications; showing only Berserker's own notifications");
                     return;
                 }
                 if (result.startsWith("took"))
-                    console.info("X11Notifications: stopped " + (result.substring(5) || "the previous daemon") + " to take over notifications");
+                    console.info("LocalNotifications: stopped " + (result.substring(5) || "the previous daemon") + " to take over notifications");
                 root.serverActive = true;
             }
         }

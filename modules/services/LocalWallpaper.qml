@@ -7,9 +7,10 @@ import Quickshell.Io
 import qs.config
 import qs.modules.globals
 
-// Wallpaper manager for X11: lists the images in the configured folders for
-// the dashboard's Wallpapers tab, and sets the chosen one with feh. Berserker
-// never draws a wallpaper itself.
+// Wallpaper manager for the standalone shell (X11, Hyprland): lists the
+// images in the configured folders for the dashboard's Wallpapers tab, and
+// sets the chosen one with feh on X11 or awww on Hyprland. Berserker never
+// draws a wallpaper itself.
 //
 // The choice is saved in Berserker's state and re-applied on startup, so it
 // survives a restart or login (Berserker starts after the window manager's
@@ -39,7 +40,9 @@ Singleton {
 
     // ---- settings ----
     readonly property var wallpaperDirs: Array.from(Config.theme.x11WallpaperDirs || []).map(d => root.expandTilde(String(d)))
-    readonly property string mode: ["fill", "center", "scale", "tile"].indexOf(Config.theme.x11WallpaperMode) !== -1 ? Config.theme.x11WallpaperMode : "fill"
+    // awww can't tile: on Hyprland the tab offers the other three.
+    readonly property var modes: Platform.isHyprland ? ["fill", "center", "scale"] : ["fill", "center", "scale", "tile"]
+    readonly property string mode: root.modes.indexOf(Config.theme.x11WallpaperMode) !== -1 ? Config.theme.x11WallpaperMode : "fill"
     readonly property string thumbDir: Platform.cacheHome + "/berserker/wallpaper-thumbnails"
     readonly property string stateFile: Platform.stateHome + "/berserker/wallpaper.json"
 
@@ -119,7 +122,7 @@ Singleton {
     }
 
     function setMode(newMode) {
-        if (["fill", "center", "scale", "tile"].indexOf(newMode) === -1)
+        if (root.modes.indexOf(newMode) === -1)
             return;
         Config.theme.x11WallpaperMode = newMode;
     }
@@ -129,9 +132,23 @@ Singleton {
             root.apply();
     }
 
+    // awww needs its daemon; start it if the session didn't.
+    readonly property string awwwScript: `
+awww query >/dev/null 2>&1 || {
+    setsid -f awww-daemon >/dev/null 2>&1
+    for i in $(seq 50); do sleep 0.1; awww query >/dev/null 2>&1 && break; done
+}
+exec awww img --resize "$1" "$2"
+`
+
     function apply() {
-        if (!Platform.isX11 || !root.currentWallpaper)
+        if (!Platform.standalone || !root.currentWallpaper)
             return;
+        if (Platform.isHyprland) {
+            const resize = ({fill: "crop", scale: "fit", center: "no"})[root.mode] || "crop";
+            Quickshell.execDetached(["sh", "-c", root.awwwScript, "sh", resize, root.currentWallpaper]);
+            return;
+        }
         Quickshell.execDetached(["feh", "--no-fehbg", "--bg-" + root.mode, root.currentWallpaper]);
     }
 
@@ -144,7 +161,7 @@ Singleton {
     // ---- scanning ----
 
     function refresh() {
-        if (!Platform.isX11 || scanProcess.running)
+        if (!Platform.standalone || scanProcess.running)
             return;
         root.scanning = true;
         scanProcess.running = true;
@@ -209,9 +226,35 @@ echo "#THUMBS"`
         stateView.setText(JSON.stringify({wallpaper: root.currentWallpaper}));
     }
 
-    // Without a saved choice, show the wallpaper i3 set at login as current.
+    // Without a saved choice, show the wallpaper the session set at login
+    // as current: from ~/.fehbg on X11, from awww on Hyprland.
     function readFehbg() {
-        fehbgReader.running = true;
+        if (Platform.isHyprland)
+            awwwReader.running = true;
+        else
+            fehbgReader.running = true;
+    }
+
+    Process {
+        id: awwwReader
+        command: ["awww", "query", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let p = "";
+                try {
+                    const data = JSON.parse(this.text);
+                    for (const ns of Object.keys(data)) {
+                        const out = (data[ns] || []).find(o => o.displaying && o.displaying.image);
+                        if (out) {
+                            p = out.displaying.image;
+                            break;
+                        }
+                    }
+                } catch (e) {}
+                if (p && !root.currentWallpaper)
+                    root.currentWallpaper = p;
+            }
+        }
     }
 
     Process {
@@ -228,7 +271,7 @@ echo "#THUMBS"`
 
     FileView {
         id: stateView
-        path: Platform.isX11 ? root.stateFile : ""
+        path: Platform.standalone ? root.stateFile : ""
         blockLoading: false
         atomicWrites: true
         onLoaded: {
@@ -253,7 +296,7 @@ echo "#THUMBS"`
     onWallpaperDirsChanged: root.refresh()
 
     Component.onCompleted: {
-        if (!Platform.isX11)
+        if (!Platform.standalone)
             return;
         GlobalStates.wallpaperManager = root;
         root.refresh();

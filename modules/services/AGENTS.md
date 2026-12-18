@@ -25,12 +25,13 @@ Backend singletons bridging Wayland protocols, X11 tools (nmcli, upower, wpctl, 
 | **Keybinds** | `GlobalShortcuts.qml` | Compositor-level keybind management |
 | **X11: windows** | `X11Wm.qml`, `X11Stacking.qml` | EWMH state and actions for i3 and other X11 WMs |
 | **X11: i3 binds** | `X11Keybinds.qml` | Writes `~/.config/berserker/i3-binds.conf`, reloads i3 after the save |
-| **X11: clipboard** | `X11Clipboard.qml` | `xclip` + `clipnotify` history |
-| **X11: notifications** | `X11Notifications.qml` | Takes over the notification bus from dunst/mako |
-| **X11: screenshots, previews** | `X11Screenshot.qml`, `X11WindowPreviews.qml` | `maim`; overview window grabs |
-| **X11: wallpaper** | `X11Wallpaper.qml` | `feh`, `theme.x11WallpaperDirs` |
+| **Standalone: clipboard** | `LocalClipboard.qml` | History; X11 `xclip` + `clipnotify`, Hyprland `wl-paste --watch` + `wl-copy` |
+| **Standalone: notifications** | `LocalNotifications.qml` | Takes over the notification bus from dunst/mako |
+| **Standalone: screenshots** | `LocalScreenshot.qml` | X11 `maim`, Hyprland `grim`; frozen-frame crops with ImageMagick |
+| **X11: previews** | `X11WindowPreviews.qml` | Overview window grabs |
+| **Standalone: wallpaper** | `LocalWallpaper.qml` | X11 `feh`, Hyprland `awww`; `theme.x11WallpaperDirs` |
 | **X11: daemon stand-in** | `LocalBackend.qml` | Sleep inhibitor, logind `Lock`, network and other services the Go daemon runs on Wayland |
-| **Lock / idle** | `LockscreenService.qml`, `IdleService.qml`, `IdleMonitor.qml` | X11: `i3lock-color`, `xprintidle` |
+| **Lock / idle** | `LockscreenService.qml`, `IdleService.qml`, `IdleMonitor.qml` | X11: `i3lock-color`, `xprintidle`. Hyprland: `WlSessionLock`, Quickshell's `IdleMonitor` |
 
 ## CONVENTIONS
 - **Singleton pattern**: `pragma Singleton` + `Singleton { id: root }` root component.
