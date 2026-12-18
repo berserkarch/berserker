@@ -28,6 +28,8 @@ Singleton {
 
     // Whether the i3 config includes bindsFile (else binds can't apply)
     property bool included: false
+    // Reload i3 after the pending write of bindsFile
+    property bool reloadPending: false
     // Binds left out: [{ name, path, keys, reason }]; path as in
     // binds.json: "berserker.<name>", "berserker.system.<name>", "custom.<i>"
     property var skipped: []
@@ -378,10 +380,10 @@ Singleton {
                 // i3 already has the current file loaded
                 if (result.text === (bindsView.text() ?? ""))
                     return;
+                // i3 is reloaded once the file is on disk (bindsView.onSaved)
+                root.reloadPending = root.included;
                 bindsView.setText(result.text);
                 root.written++;
-                if (root.included)
-                    Quickshell.execDetached(["i3-msg", "-q", "reload"]);
             }
         }
     }
@@ -392,6 +394,16 @@ Singleton {
         blockLoading: true
         atomicWrites: true
         printErrors: false
+        onSaved: {
+            if (!root.reloadPending)
+                return;
+            root.reloadPending = false;
+            Quickshell.execDetached(["i3-msg", "-q", "reload"]);
+        }
+        onSaveFailed: err => {
+            root.reloadPending = false;
+            console.warn("X11Keybinds: can't write", root.bindsFile + ":", err);
+        }
     }
 
     Connections {
