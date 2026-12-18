@@ -6,141 +6,205 @@
 The desktop shell of [Berserk Arch](https://berserkarch.org).
 </div>
 
-Berserker is a Quickshell desktop shell, developed on i3 (X11) first. On
-X11 it runs as a plain Quickshell config: the `berserker` binary only starts
-Quickshell and passes commands to it, and features call standard
-command-line tools.
+Berserker is the bar, dock, launcher, dashboard, notifications, OSD and lock
+screen of Berserk Arch's **i3 edition**. It's a Quickshell shell built for
+X11 first: on X11 the `berserker` binary just starts Quickshell and passes
+commands to it, and features call standard command-line tools.
 
-## Running
+## On Berserk Arch
 
-Installed from the package, start it with `berserker`. On X11 that runs
-Quickshell with the shell in `/usr/share/berserker`. From a checkout:
+There's nothing to set up. Choose **i3** in the installer (falconia), or on
+an installed system run:
 
 ```sh
-qs -p ~/Projects/berserker
-# or, with the berserker binary: BERSERKER_SHELL=~/Projects/berserker berserker
+sudo pacman -S berserk-config-i3wm
 ```
 
-Settings, data, state and cache are per user: `~/.config/berserker`,
-`~/.local/share/berserker`, `~/.local/state/berserker` and
-`~/.cache/berserker` (the XDG folders, so `XDG_*_HOME` overrides work).
-Screenshots go to `~/Pictures/screenshot`.
+The i3 edition depends on Berserker, and its shared i3 config
+(`/usr/share/berserkarch/configs/i3/`) starts the shell and loads its
+shortcuts. A new user's `~/.config/i3/config` is a single `include` of those
+defaults with room for their own settings below it, so package upgrades keep
+reaching them. Keep that include line.
 
-Commands for keybindings go through Quickshell IPC, for example
-`berserker run launcher` (the same as
-`qs ipc -p /usr/share/berserker call berserker run launcher`).
+Berserker is updated with `pacman -Syu` like any other package. Upgrades
+change the shell's code and presets, never your settings.
 
-On i3, start the shell from your i3 config and include the Berserker snippet:
+Only the i3 edition ships Berserker. The other desktops (Hyprland, XFCE,
+KDE, GNOME, dwm) keep their own panels.
+
+## With your own i3 config
+
+If your `~/.config/i3/config` doesn't include the Berserk Arch defaults (or
+you're on another Arch-based system with the `berserker` package), add these
+two lines to it:
 
 ```
 exec --no-startup-id berserker
 include /usr/share/berserker/assets/i3/berserker.conf
 ```
 
-The package ships this snippet, a small part of an i3 config, in
-`/usr/share/berserker/assets/i3/`. Only an i3 config that includes it reads
-it, so it does nothing on other window managers. It doesn't start the shell
-itself; it includes
-`~/.config/berserker/i3-binds.conf`, which Berserker writes from Settings >
-Binds and reloads i3 for. Only the shell's own shortcuts go there (launcher,
-dashboard, overview, media, brightness...); window and workspace keys stay in
-your i3 config, and keys it already binds are left out of the generated file.
+The first starts the shell (starting it twice is harmless: the second one
+exits). The second loads `~/.config/berserker/i3-binds.conf`, which Berserker
+writes from **Settings > Binds** and reloads i3 for. Don't also start
+another bar, dunst or `xss-lock`: Berserker is the notification server, and
+it locks on idle, before suspend and on `loginctl lock-session`.
 
-On Berserk Arch you don't need any of this: the i3 edition
-(`berserk-config-i3wm`) depends on Berserker and its shared i3 config already
-starts it and includes the snippet.
+On other X11 window managers, start `berserker` from their autostart and
+bind `berserker run <command>` (see [Commands](#commands)) with their own key
+syntax or `sxhkd`.
 
-### Default shortcuts
+## Shortcuts
 
-These are the shell's own keys; i3 keeps window and workspace keys.
+These are the shell's own keys. Window and workspace keys stay in the i3
+config.
 
 | Key | Action |
 |-----|--------|
 | Super (tap) | Launcher |
 | Super+D | Dashboard |
-| Super+S | Tools |
+| Super+S | Tools (screenshots, Lens) |
 | Super+Shift+S | Region screenshot |
-| Super+Shift+V | Clipboard history |
-| Super+BackSpace | Power menu |
-| Super+Period / Super+Comma | Emoji picker / Wallpapers |
-| Super+Shift+B | Show or hide the bar |
 | Super+Shift+A | Lens: search a screen region with Google Lens (uploads it to uguu.se) |
+| Super+Shift+V | Clipboard history |
+| Super+Period / Super+Comma | Emoji picker / Wallpapers |
+| Super+T / Super+N | tmux sessions / Notes (launcher tabs) |
+| Super+Tab | Workspace overview |
+| Super+L | Lock screen |
+| Super+BackSpace | Power menu |
+| Super+Shift+C | Settings |
+| Super+Shift+B | Show or hide the bar |
 | Super+Alt+B / Super+Ctrl+Alt+B | Restart / quit the shell |
 | Media, volume and brightness keys | Handled by the shell, with an OSD |
 
-Change them in Settings > Binds. A key your i3 config already binds is left
-out of the generated file and marked in that panel (on the stock Berserk Arch
-config: Super+Tab for the overview, Super+L for the lock screen and
-Super+Shift+C for settings).
+Change them in **Settings > Binds**. A key your i3 config already binds wins
+and is left out of Berserker's file; the Binds panel marks it. On the stock
+Berserk Arch config that's Super+Tab, Super+L and Super+Shift+C, so the
+overview, lock screen and settings are reached from the bar and dashboard
+until you give them other keys.
 
-## Defaults and presets
+## Commands
 
-Two presets ship with the shell: **Berserker Default** (solid bar at the
-bottom, square screen corners, Tokyo Night) and **Liquid Glass**. On a user's
-first start, Berserker Default is copied into `~/.config/berserker/config/`;
-after that the files are the user's own. Package upgrades update the shell's
-code and the presets, but never a user's settings, so a changed default only
-reaches new users (or users who apply the preset again).
+On X11, `berserker` takes these commands:
+
+| Command | Does |
+|---------|------|
+| `berserker` | Start the shell (once per session) |
+| `berserker run <command>` | Open a part of the shell: `launcher`, `dashboard`, `tools`, `screenshot`, `lens`, `clipboard`, `emoji`, `wallpapers`, `tmux`, `notes`, `overview`, `powermenu`, `config`, `brightness-up`, `brightness-down`, ... |
+| `berserker toggle bar` | Show or hide the bar |
+| `berserker lock` | Lock the screen |
+| `berserker reload` / `berserker quit` | Restart / stop the shell |
+| `berserker screen on\|off` | Turn the screens on or off |
+
+The other commands in `berserker --help` (`brightness`, `wallpaper`,
+`colorpicker`, `install`, ...) need the Wayland daemon and don't work on X11
+yet.
+
+## Settings and files
+
+Everything is per user, in the XDG folders (`XDG_*_HOME` overrides work):
+settings in `~/.config/berserker`, data such as clipboard history in
+`~/.local/share/berserker` (notes in `~/.local/share/berserker-notes`),
+plus `~/.local/state/berserker` and `~/.cache/berserker`. Screenshots go to `~/Pictures/screenshot`.
+
+Two presets ship with the shell: **Berserker Default** (solid bar and dock at
+the bottom, 24-hour clock, square screen corners, Tokyo Night) and **Liquid
+Glass**. On a user's first start, Berserker Default is copied into
+`~/.config/berserker/config/`, and from then on the files are the user's own.
+A changed default therefore only reaches new users, or users who apply the
+preset again in Settings.
 
 ## What works on X11
 
-- Bar (bottom by default): workspaces, open windows in the middle, tray
-  (icons start in the overflow arrow; drag them onto the bar to pin them),
-  CPU/RAM/storage gauges, battery, clock with date (12-hour by default)
+- Bar: workspaces, open windows, tray (icons start in the overflow arrow;
+  drag them onto the bar to pin them), CPU/RAM/storage gauges, battery,
+  clock with date
 - Dock with pinned and open apps
+- Launcher with tabs for apps, clipboard history, emoji, tmux sessions and
+  notes
+- Notifications (Berserker takes over from dunst, mako or any other daemon
+  when it starts), media controls, volume and brightness OSD
 - Lock screen with `i3lock-color`, styled from the theme colours (solid
   background, no blur, so it's instant in VMs). Plain `i3lock` falls back to
   a solid-colour lock.
-- Idle and sleep without `xss-lock`: dim, lock, screen off and suspend on
-  idle (`xprintidle`; caffeine pauses them), lock before suspend and lid
-  close, and lock on `loginctl lock-session`
-- App launcher, power menu, notifications (Berserker takes over from dunst,
-  mako or any other daemon when it starts), media controls, volume/brightness OSD
-- Clipboard history (`xclip`, `clipnotify`), region screenshots (`maim`)
+- Idle and sleep: dim, lock, screen off and suspend on idle (`xprintidle`;
+  caffeine pauses them), lock before suspend and on lid close
+- Region screenshots (`maim`, `slop`) and Lens
 - Wi-Fi panel (`nmcli`), Bluetooth panel (`bluetoothctl`)
 - System monitor, night light (`gammastep`), caffeine (`xset`)
 - Workspace overview, with a screenshot of each window taken when it was
-  last on screen (`maim`); windows not seen yet show their app icon
+  last on screen; windows not seen yet show their app icon
 - Weather in the bar clock and its popup (Open-Meteo; set `weather.location`
   to a city or "lat,lon", or leave it empty to locate by IP via ip-api.com)
 - Package updates in the bar (repos via `checkupdates`, AUR via `yay`/`paru`),
   with the list in a popup and an "Update in terminal" button
 - Network indicator with every interface address (ethernet, Wi-Fi, VPN,
   Docker), click to copy
-- Tokyo Night colors by default (`theme.x11ColorPreset`)
-- Wallpaper picker in the dashboard's Wallpapers tab: images from
-  `theme.x11WallpaperDirs`, set with feh in fill/center/scale/tile mode. The
-  choice is saved and re-applied when Berserker starts; Berserker never draws
-  the wallpaper itself.
+- Wallpaper picker in the dashboard: images from `theme.x11WallpaperDirs`,
+  set with `feh` in fill/center/scale/tile mode, and re-applied when the
+  shell starts. Berserker never draws the wallpaper itself.
 
-The animated/video wallpaper engine, wallpaper-based color schemes, desktop
-icons, notes, game mode, power profiles, OCR/QR, the color picker, screen
-recording, the webcam mirror and the Compositor settings section are left
-out on X11.
+Left out on X11: animated and video wallpapers, wallpaper-based colour
+schemes, desktop icons, game mode, power profiles, OCR and QR, the colour
+picker, screen recording, the webcam mirror, the calculator action and the
+Compositor settings section.
+
+## Wayland
+
+The code still has the Wayland side it inherited from Ambxst, the shell it
+was forked from (a daemon in the
+`berserker` binary and the `berserkerctl` compositor tool), but
+`berserkerctl` isn't packaged and Berserk Arch doesn't ship Berserker on
+Wayland. Treat Wayland as unsupported for now.
 
 ## Dependencies
 
-Quickshell, plus: `xdotool`, `xorg-xprop`, `xorg-xwininfo`, `wmctrl`,
-`xclip`, `clipnotify`, `maim`, `imagemagick`, `xprintidle`, `brightnessctl`,
-`networkmanager`, `libpulse` (`pactl`), `gammastep`, `i3lock`, and the
-fonts `ttf-roboto` and `ttf-nerd-fonts-symbols-mono`. `snixembed` lets
-legacy XEmbed tray icons show up. The full list is in `packages.txt`; every
-package is in the official Arch repos. The Phosphor icon font has no repo
-package, so it's bundled in `assets/fonts/phosphor` (MIT license).
+Required, all from the official Arch repos: Quickshell with
+`qt6-declarative`, `qt6-svg` and `qt6-multimedia`; X11 tools (`xorg-xprop`,
+`xorg-xwininfo`, `xdotool`, `wmctrl`, `xorg-xset`, `xorg-xrandr`, `xclip`,
+`clipnotify`, `xprintidle`); `maim`, `slop`, `imagemagick`, `feh`,
+`brightnessctl`, `networkmanager`, `libpulse`, `gammastep`, `i3lock`,
+`playerctl`, `libnotify`, `pacman-contrib`, `jq`; and the fonts
+`ttf-roboto`, `ttf-iosevka-nerd` and `ttf-nerd-fonts-symbols-mono`. The full
+list, with what each is for, is in `packages.txt`.
+
+`i3lock-color` (shipped by Berserk Arch, also in chaotic-aur) provides
+`i3lock` and gives the themed lock screen. Optional: `snixembed` (legacy
+XEmbed tray icons), `bluez`/`bluez-utils`/`blueman` (Bluetooth),
+`nm-connection-editor`, `pavucontrol`, `easyeffects`, `ddcutil` (external
+monitor brightness), `tmux` and `wireplumber`.
+
+The Phosphor icon font has no repo package, so it's bundled in
+`assets/fonts/phosphor` (MIT license).
+
+## Development
+
+Read `AGENTS.md` first: it has the project's rules and a map of the code.
+
+```sh
+make run          # build the berserker binary and run the shell from this checkout
+make vet          # go vet (also `make lint`)
+cd backend && go test ./...
+```
+
+`qs -p <checkout>` or `BERSERKER_SHELL=<checkout> berserker` also run a
+checkout. `berserker` looks for the shell in this order: `BERSERKER_SHELL`,
+next to the binary, the current directory, `~/.local/src/berserker`, then
+`/usr/share/berserker`. So running `berserker` inside a checkout, or with a
+clone in `~/.local/src/berserker`, starts that code rather than the
+installed shell.
+
+The `berserker` binary is built from `backend/` (Go, vendored modules, so it
+builds offline).
 
 ## Packaging
 
-Berserker ships as an Arch package in `berserkarch-core`
+Berserker is published as the `berserker` package in `berserkarch-core`
 (`packaging/arch/PKGBUILD`). `make pkg` builds it from the working tree into
-`dist/`; `make pkg-sign` does the same and signs it with your GPG key. The
-PKGBUILD builds from that local tarball, never from a download. Raise
-`pkgrel` (or `pkgver`) for every release, or `pacman -Syu` won't offer it. `make install` (with `DESTDIR`
-and `PREFIX`) installs `/usr/bin/berserker` and the shell in
-`/usr/share/berserker`. The `berserker` binary is built from `backend/` (Go,
-vendored modules, so it builds offline). On Wayland it's the shell's daemon;
-on X11 it only starts Quickshell and passes commands to it. Wayland sessions
-also need `berserkerctl`, Berserker's compositor tool, which lives in its own
-repository.
+`dist/`; `make pkg-sign` does the same and signs it with the GPG key set in
+`makepkg.conf`. The PKGBUILD builds from that local tarball, never from a
+download. Raise `pkgrel` (or `pkgver`) for every release, or `pacman -Syu`
+won't offer it. `make install` (with `DESTDIR` and `PREFIX`) installs
+`/usr/bin/berserker` and the shell in `/usr/share/berserker`.
 
 ## Logo
 

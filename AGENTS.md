@@ -27,7 +27,7 @@ reuse that name) and what follows for the shell.
 - Branding: About → https://berserkarch.org, Donate → https://thehackersbrain.dev.
 
 ## OVERVIEW
-Berserker is a highly customizable desktop shell built with Quickshell, for X11 (i3) first and Wayland. It provides a unified panel (bar, dock, notch), dashboard, lockscreen, desktop widgets, and notification system, driven by a reactive JSON configuration system. Multi-monitor support via `Variants` on `Quickshell.screens`.
+Berserker is a highly customizable desktop shell built with Quickshell, for X11 (i3) first. The Wayland code inherited from Ambxst is still there, but Berserk Arch ships Berserker only with its i3 edition and `berserkerctl` isn't packaged, so changes are built and tested on X11/i3. It provides a unified panel (bar, dock, notch), dashboard, lockscreen, desktop widgets, and notification system, driven by a reactive JSON configuration system. Multi-monitor support via `Variants` on `Quickshell.screens`.
 
 ## STRUCTURE
 ```
