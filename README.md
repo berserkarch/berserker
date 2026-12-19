@@ -3,40 +3,112 @@
 
 # Berserker
 
-The desktop shell of [Berserk Arch](https://berserkarch.org).
+The default desktop shell of [Berserk Arch](https://berserkarch.org).
 </div>
 
-Berserker is the bar, dock, launcher, dashboard, notifications, OSD and lock
-screen of Berserk Arch's **i3 edition** and **Hyprland edition**. It's a Quickshell shell: the `berserker` binary just starts Quickshell
-and passes commands to it, and the features wrap standard command-line
-tools (`feh` or `awww`, `maim` or `grim`, `xclip` or `wl-clipboard`, ...)
-instead of reimplementing them.
+Berserker is the bar, dock, launcher, dashboard, notifications, clipboard
+history, OSD, lock screen and idle handling of Berserk Arch. It ships by
+default with both of Berserk Arch's tiling editions:
+
+- **i3** (X11), through `berserk-config-i3wm`
+- **Hyprland** (Wayland), through `berserk-config-hyprland` 0.3.0 or newer
+
+Pick either one in the installer (falconia) and Berserker is your desktop
+from the first login, with nothing to set up. The two look and behave the
+same: same presets, same shortcuts, same settings.
+
+Under the hood it's a [Quickshell](https://quickshell.org) shell. The
+`berserker` binary only starts Quickshell and passes commands to it, and
+every feature wraps a standard command-line tool (`feh` or `awww`, `maim` or
+`grim`, `xclip` or `wl-clipboard`, ...) instead of reimplementing it. There's
+no background daemon, and every dependency comes from the official Arch
+repos.
+
+## Contents
+
+- [Features](#features)
+- [On Berserk Arch](#on-berserk-arch)
+- [With your own config](#with-your-own-config)
+- [Shortcuts](#shortcuts)
+- [Commands](#commands)
+- [Settings, presets and files](#settings-presets-and-files)
+- [Platform notes](#platform-notes)
+- [Dependencies](#dependencies)
+- [Development](#development)
+- [Packaging](#packaging)
+
+## Features
+
+On both i3 and Hyprland:
+
+- **Bar**: workspaces, open windows, tray (icons start in the overflow
+  arrow; drag them onto the bar to pin them), CPU/RAM/storage gauges,
+  battery, network addresses (ethernet, Wi-Fi, VPN, Docker; click to copy),
+  package updates and a clock with weather
+- **Dock** with pinned and open apps
+- **Launcher** with tabs for apps, clipboard history (with pins and
+  aliases), emoji, tmux sessions and notes
+- **Dashboard**: quick controls, Wi-Fi and Bluetooth panels, audio (with
+  EasyEffects presets), system monitor, wallpapers, notes and settings
+- **Notifications** with history. Berserker is the notification server, and
+  takes over from dunst, mako or any other daemon when it starts.
+- **OSD** for volume and brightness, media controls
+- **Lock screen**, plus idle handling: dim, lock, screen off and suspend on
+  idle, lock before suspend and on lid close; caffeine pauses all of it
+- **Workspace overview** with window previews
+- **Tools menu**: region screenshots, Google Lens search, screen recording,
+  OCR, QR codes, colour picker and a webcam mirror
+- **Wallpapers** per monitor, with the colour scheme taken from the
+  wallpaper (`matugen`) or from a colour preset. Berserker sets wallpapers
+  with `feh` or `awww` and never draws them itself.
+- **Night light**, power profiles and game mode
+- **Weather** in the bar clock and its popup (Open-Meteo)
+- **Package updates** in the bar (repos via `checkupdates`, AUR via
+  `yay`/`paru`), with the list in a popup and an "Update in terminal" button
+
+The tools each platform uses are listed under
+[Platform notes](#platform-notes).
 
 ## On Berserk Arch
 
-There's nothing to set up. Choose **i3** or **Hyprland** in the installer
-(falconia), or on an installed system run one of:
+### New installs
+
+Choose **i3** or **Hyprland** on falconia's desktop step. Both editions pull
+in Berserker and start it at login.
+
+### Existing installs
+
+Install the edition you want (it depends on Berserker):
 
 ```sh
-sudo pacman -S berserk-config-i3wm
-sudo pacman -S berserk-config-hyprland
+sudo pacman -S berserk-config-i3wm       # i3
+sudo pacman -S berserk-config-hyprland   # Hyprland
 ```
 
-Both editions depend on Berserker. On Hyprland (`berserk-config-hyprland`
-0.3.0 or newer) the edition starts it and loads its binds; see
-[Hyprland](#hyprland). The i3 edition and its shared i3 config
-(`/usr/share/berserkarch/configs/i3/`) starts the shell and loads its
-shortcuts. A new user's `~/.config/i3/config` is a single `include` of those
-defaults with room for their own settings below it, so package upgrades keep
-reaching them. Keep that include line.
+- **i3**: the shared i3 config in `/usr/share/berserkarch/configs/i3/`
+  starts Berserker and loads its shortcuts. A new user's
+  `~/.config/i3/config` is a single `include` of those defaults with room
+  for your own settings below it, so package upgrades keep reaching you.
+  Keep that include line.
+- **Hyprland**: the shared config in
+  `/usr/share/berserkarch/configs/hyprland/` starts Berserker and loads its
+  shortcuts and look from `~/.config/berserker/hyprland.lua`. Your own
+  settings go in `~/.config/hypr/hyprland.lua`, below its `require` line,
+  and win over the defaults.
+
+Upgrading `berserk-config-hyprland` from before 0.3.0 switches the Hyprland
+edition from waybar, dunst and cliphist to Berserker at your next login.
+Your old waybar and dunst configs are left in your home, but they're no
+longer started.
 
 Berserker is updated with `pacman -Syu` like any other package. Upgrades
 change the shell's code and presets, never your settings.
 
-Only the i3 edition ships Berserker so far. The other desktops (Hyprland,
-XFCE, KDE, GNOME, dwm) keep their own panels; see [Hyprland](#hyprland).
+The other desktops (XFCE, KDE Plasma, GNOME, dwm) keep their own panels.
 
-## With your own i3 config
+## With your own config
+
+### i3
 
 If your `~/.config/i3/config` doesn't include the Berserk Arch defaults (or
 you're on another Arch-based system with the `berserker` package), add these
@@ -49,24 +121,43 @@ include /usr/share/berserker/assets/i3/berserker.conf
 
 The first starts the shell (starting it twice is harmless: the second one
 exits). The second loads `~/.config/berserker/i3-binds.conf`, which Berserker
-writes from **Settings > Binds** and reloads i3 for. Don't also start
-another bar, dunst or `xss-lock`: Berserker is the notification server, and
-it locks on idle, before suspend and on `loginctl lock-session`.
+writes from **Settings > Binds** and reloads i3 for. `berserker install i3`
+adds an include of that file for you (not the `exec` line), and
+`berserker remove i3` takes it out.
+
+### Hyprland
+
+Start `berserker` from your config and run `berserker install hyprland`. It
+adds the line that loads `~/.config/berserker/hyprland.lua` (Berserker's
+binds and the look from Settings > Compositor) to the end of
+`~/.config/hypr/hyprland.lua`. `berserker remove hyprland` takes it out. By
+hand, the line is:
+
+```lua
+pcall(dofile, (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/berserker/hyprland.lua")
+```
+
+### Either way
+
+Don't also run another bar, notification daemon (dunst, mako), clipboard
+manager (`cliphist`), locker (`xss-lock`, `hyprlock`, `hypridle`) or
+wallpaper setter at login. Berserker does all of these, and two of them
+fight.
 
 On other X11 window managers, start `berserker` from their autostart and
 bind `berserker run <command>` (see [Commands](#commands)) with their own key
-syntax or `sxhkd`.
+syntax or `sxhkd`. Hyprland is the only Wayland compositor supported.
 
 ## Shortcuts
 
-These are the shell's own keys. Window and workspace keys stay in the i3
-config.
+These are the shell's own keys. Window and workspace keys stay in the window
+manager's config.
 
 | Key | Action |
 |-----|--------|
 | Super (tap) | Launcher |
 | Super+D | Dashboard |
-| Super+S | Tools (screenshots, Lens) |
+| Super+S | Tools (screenshots, Lens, recording, OCR, ...) |
 | Super+Shift+S | Region screenshot |
 | Super+Shift+A | Lens: search a screen region with Google Lens (uploads it to uguu.se) |
 | Super+Shift+V | Clipboard history |
@@ -80,15 +171,23 @@ config.
 | Super+Alt+B / Super+Ctrl+Alt+B | Restart / quit the shell |
 | Media, volume and brightness keys | Handled by the shell, with an OSD |
 
-Change them in **Settings > Binds**. A key your i3 config already binds wins
-and is left out of Berserker's file; the Binds panel marks it. On the stock
-Berserk Arch config that's Super+Tab, Super+L and Super+Shift+C, so the
-overview, lock screen and settings are reached from the bar and dashboard
-until you give them other keys.
+Change them in **Settings > Binds**. A key your window manager's config
+already binds wins and is left out of Berserker's file; the Binds panel
+marks it. On the stock Berserk Arch configs that leaves these without a key
+until you give them other ones in Settings > Binds:
+
+| Edition | Keys the edition keeps | Reach these from the bar or dashboard |
+|---------|------------------------|----------------------------------------|
+| i3 | Super+Tab, Super+L, Super+Shift+C | Overview, lock screen, settings |
+| Hyprland | Super+Tab, Super+L, Super+S, Super+Shift+S, media keys | Overview, lock screen, tools, region screenshot |
+
+On Hyprland the edition binds the media, volume and brightness keys itself
+(`wpctl`, `brightnessctl`, `playerctl`); volume changes still show
+Berserker's OSD.
 
 ## Commands
 
-On X11 and Hyprland, `berserker` takes these commands:
+On i3 and Hyprland, `berserker` takes these commands:
 
 | Command | Does |
 |---------|------|
@@ -98,23 +197,28 @@ On X11 and Hyprland, `berserker` takes these commands:
 | `berserker lock` | Lock the screen |
 | `berserker reload` / `berserker quit` | Restart / stop the shell |
 | `berserker screen on\|off` | Turn the screens on or off |
-
-More in `berserker --help`:
-
-| Command | What it does |
-|---------|--------------|
 | `berserker brightness 40` / `+5` / `-5` | Set or change brightness, with the OSD |
 | `berserker wallpaper <file> [-scheme <name>] [-monitor <name>]` | Set the wallpaper (and take the colours from it), or only one monitor's |
 | `berserker preset [-l\|"Name"]` | List or apply a preset |
-| `berserker install i3\|hyprland` | Add Berserker's binds file to the window manager's config (`remove` takes it out) |
+| `berserker install [i3\|hyprland]` | Add Berserker's binds file to the window manager's config (`remove` takes it out); with no name it uses the current session |
 | `berserker suspend` | Suspend |
 
-## Settings and files
+The full list is in `berserker --help`.
 
-Everything is per user, in the XDG folders (`XDG_*_HOME` overrides work):
-settings in `~/.config/berserker`, data such as clipboard history in
-`~/.local/share/berserker` (notes in `~/.local/share/berserker-notes`),
-plus `~/.local/state/berserker` and `~/.cache/berserker`. Screenshots go to `~/Pictures/screenshot`.
+## Settings, presets and files
+
+Open **Settings** with Super+Shift+C, from the dashboard or with
+`berserker run config`. Everything is per user, in the XDG folders
+(`XDG_*_HOME` overrides work):
+
+| Path | Holds |
+|------|-------|
+| `~/.config/berserker/` | Settings (`config/*.json`), and the generated `i3-binds.conf` or `hyprland.lua` |
+| `~/.local/share/berserker/` | Data such as clipboard history |
+| `~/.local/share/berserker-notes/` | Notes |
+| `~/.local/state/berserker/` | Session state, such as the current wallpaper |
+| `~/.cache/berserker/` | Generated colours and window previews |
+| `~/Pictures/screenshot/` | Screenshots |
 
 Two presets ship with the shell: **Berserker Default** (solid bar and dock at
 the bottom, 24-hour clock, square screen corners, Tokyo Night) and **Liquid
@@ -123,104 +227,78 @@ Glass**. On a user's first start, Berserker Default is copied into
 A changed default therefore only reaches new users, or users who apply the
 preset again in Settings.
 
-## What works on X11
+Weather locates you by IP (ip-api.com) unless you set `weather.location` to
+a city or "lat,lon".
 
-- Bar: workspaces, open windows, tray (icons start in the overflow arrow;
-  drag them onto the bar to pin them), CPU/RAM/storage gauges, battery,
-  clock with date
-- Dock with pinned and open apps
-- Launcher with tabs for apps, clipboard history, emoji, tmux sessions and
-  notes
-- Notifications (Berserker takes over from dunst, mako or any other daemon
-  when it starts), media controls, volume and brightness OSD
-- Lock screen with `i3lock-color`, styled from the theme colours (solid
-  background, no blur, so it's instant in VMs). Plain `i3lock` falls back to
-  a solid-colour lock.
-- Idle and sleep: dim, lock, screen off and suspend on idle (`xprintidle`;
-  caffeine pauses them), lock before suspend and on lid close
-- Region screenshots (`maim`, `slop`) and Lens
-- Wi-Fi panel (`nmcli`), Bluetooth panel (`bluetoothctl`)
-- System monitor, night light (`gammastep`), caffeine (`xset`)
-- Workspace overview, with a screenshot of each window taken when it was
-  last on screen; windows not seen yet show their app icon
-- Weather in the bar clock and its popup (Open-Meteo; set `weather.location`
-  to a city or "lat,lon", or leave it empty to locate by IP via ip-api.com)
-- Package updates in the bar (repos via `checkupdates`, AUR via `yay`/`paru`),
-  with the list in a popup and an "Update in terminal" button
-- Network indicator with every interface address (ethernet, Wi-Fi, VPN,
-  Docker), click to copy
-- Wallpaper picker in the dashboard: images from `theme.x11WallpaperDirs`,
-  set with `feh` in fill/center/scale/tile mode, and re-applied when the
-  shell starts. With more than one monitor, the "this monitor" toggle gives
-  the focused monitor its own wallpaper (not in tile mode, which `feh`
-  spreads over all monitors). Berserker never draws the wallpaper itself.
-  Colours can come from the wallpaper (`matugen`) or from a colour preset.
-- Tools menu: screen recording (`gpu-screen-recorder`; needs a GPU), OCR
-  (`tesseract`), QR codes (`zbarimg`), colour picker (`xcolor`) and the
-  webcam mirror
-- Power profiles (`powerprofilesctl`, with `power-profiles-daemon`) and game
-  mode
+## Platform notes
 
-Left out on X11: animated GIF wallpapers (`feh` shows only their first
-frame; on Hyprland `awww` plays them), desktop icons, the calculator action
-and the Compositor settings section (i3's look comes from
-`berserk-config-i3wm`). Video wallpapers aren't offered anywhere: neither
-tool plays video.
+The features are the same on both; the tools behind them differ:
 
-## Hyprland
+| Feature | i3 (X11) | Hyprland (Wayland) |
+|---------|----------|--------------------|
+| Windows and workspaces | `xprop`, `xwininfo`, `xdotool`, `wmctrl` | Quickshell's Hyprland module |
+| Screenshots, Lens, OCR, QR | `maim`, cropped with ImageMagick | `grim`, cropped with ImageMagick |
+| Clipboard history | `xclip`, `clipnotify` | `wl-clipboard` |
+| Emoji typing | `xdotool` | `wtype` |
+| Wallpaper | `feh` (fill, center, scale, tile) | `awww` (also plays animated GIFs) |
+| Night light | `gammastep` | `hyprsunset` |
+| Colour picker | `xcolor` | `hyprpicker` |
+| Lock screen | `i3lock-color`, styled from the theme colours | Berserker's own (`WlSessionLock` with PAM) |
+| Idle | `xprintidle` | Quickshell's idle monitor |
+| Window look (gaps, borders, rounding, blur) | `berserk-config-i3wm` | Settings > Compositor |
 
-Hyprland is the only Wayland target. It was first run on a real Hyprland
-0.57 session on 2026-12-19, and most of the checklist in
-`docs/hyprland-testing.md` passes; `TODO.md` lists what's left. Berserker runs there the way it does on i3, with the same look:
-plain Quickshell, window and workspace state from Quickshell's Hyprland
-module, and existing tools doing the work: `grim` (screenshots),
-`wl-clipboard` (clipboard), `wtype` (emoji), `awww` (wallpaper, including
-animated GIFs), `hyprsunset` (night light), `hyprpicker` (colour picker).
-The lock screen is Berserker's own (`WlSessionLock` with PAM), so neither
-`hyprlock` nor `hypridle` is needed.
+On i3, the lock screen has a solid background with no blur, so it's instant
+in VMs; plain `i3lock` instead of `i3lock-color` gives a solid-colour lock.
+The overview shows a screenshot of each window taken when it was last on
+screen; windows not seen yet show their app icon. GIF wallpapers show only
+their first frame with `feh`.
 
-Berserker writes its binds and the look from Settings > Compositor to
-`~/.config/berserker/hyprland.lua`. Berserk Arch's Hyprland edition
-(`berserk-config-hyprland` 0.3.0 or newer) starts Berserker in place of
-waybar, dunst and cliphist and loads that file from its shared config, so
-there's nothing to set up. With your own Hyprland config, start `berserker`
-from it and run `berserker install` (it detects Hyprland or i3) to add the
-line that loads the file to `~/.config/hypr/hyprland.lua`; don't run dunst
-or `cliphist` alongside it. Other Wayland compositors aren't supported.
+On Hyprland, Berserker needs neither `hyprlock` nor `hypridle`. Support was
+first run on a real Hyprland 0.57 session on 2026-12-19; the checklist is in
+`docs/hyprland-testing.md` and what's still open is in `TODO.md`.
+
+Not offered anywhere: video wallpapers (neither `feh` nor `awww` plays
+video) and desktop icons.
 
 ## Dependencies
 
-Required, all from the official Arch repos: Quickshell with
-`qt6-declarative`, `qt6-svg` and `qt6-multimedia`; X11 tools (`xorg-xprop`,
-`xorg-xwininfo`, `xdotool`, `wmctrl`, `xorg-xset`, `xorg-xrandr`, `xclip`,
-`clipnotify`, `xprintidle`); `maim`, `slop`, `imagemagick`, `feh`,
-`brightnessctl`, `networkmanager`, `libpulse`, `gammastep`, `i3lock`,
-`playerctl`, `libnotify`, `pacman-contrib`, `jq`; the tools menu's
-`gpu-screen-recorder`, `tesseract` (+ `tesseract-data-eng`), `zbar`,
-`matugen` and `xcolor`; Hyprland's `grim`, `wl-clipboard`, `wtype`, `awww`,
-`hyprsunset` and `hyprpicker`; and the fonts `ttf-roboto`,
-`ttf-iosevka-nerd` and `ttf-nerd-fonts-symbols-mono`. One package serves
-both editions, so i3 users also get the small Hyprland tools. The full
-list, with what each is for, is in `packages.txt`.
+Every dependency is in the official Arch repos; none comes from the AUR. One
+package serves both editions, so i3 users also get the small Hyprland tools
+and the other way round. `packages.txt` lists each package and what it's
+for.
+
+- **Shell**: `quickshell` (or `quickshell-git` from chaotic-aur),
+  `qt6-declarative`, `qt6-svg`, `qt6-multimedia`, `syntax-highlighting`
+- **Fonts**: `ttf-roboto`, `ttf-iosevka-nerd`, `ttf-nerd-fonts-symbols-mono`;
+  the Phosphor icon font has no repo package, so it's bundled in
+  `assets/fonts/phosphor` (MIT)
+- **X11**: `xorg-xprop`, `xorg-xwininfo`, `xdotool`, `wmctrl`, `xorg-xset`,
+  `xorg-xrandr`, `xclip`, `clipnotify`, `maim`, `slop`, `feh`,
+  `xprintidle`, `gammastep`, `i3lock`, `xcolor`
+- **Hyprland**: `grim`, `wl-clipboard`, `wtype`, `awww`, `hyprsunset`,
+  `hyprpicker`
+- **Features**: `imagemagick`, `brightnessctl`, `ddcutil` (external
+  monitors), `networkmanager`, `nm-connection-editor`, `libpulse`,
+  `wireplumber`, `pavucontrol`, `easyeffects`, `bluez`, `bluez-utils`,
+  `blueman`, `snixembed` (legacy tray icons), `playerctl`, `libnotify`,
+  `dbus`, `xdg-utils`, `xdg-user-dirs`, `pacman-contrib`, `jq`, `tmux`,
+  `gpu-screen-recorder`, `tesseract` with `tesseract-data-eng`, `zbar`,
+  `matugen`
+- **Optional**: `power-profiles-daemon` (power profile switcher; conflicts
+  with `tlp`) and more `tesseract-data-*` languages for OCR
+  (`tesseract-data-spa` is enabled by default in Settings > OCR)
 
 `i3lock-color` (shipped by Berserk Arch, also in chaotic-aur) provides
-`i3lock` and gives the themed lock screen. Optional: `snixembed` (legacy
-XEmbed tray icons), `bluez`/`bluez-utils`/`blueman` (Bluetooth),
-`nm-connection-editor`, `pavucontrol`, `easyeffects`, `ddcutil` (external
-monitor brightness), `tmux`, `wireplumber`, `power-profiles-daemon` (power
-profile switcher; conflicts with `tlp`) and other `tesseract-data-*`
-languages for OCR.
+`i3lock` and gives the themed lock screen on i3.
 
 Screen recording encodes on the GPU through VA-API, which needs your GPU's
 driver (`intel-media-driver` for recent Intel, `libva-mesa-driver` for AMD).
 Without one it falls back to CPU encoding, which works but costs more CPU.
 
-The Phosphor icon font has no repo package, so it's bundled in
-`assets/fonts/phosphor` (MIT license).
-
 ## Development
 
 Read `AGENTS.md` first: it has the project's rules and a map of the code.
+`docs/berserkarch.md` covers how Berserker fits into Berserk Arch.
 
 Berserker is the default shell of both Berserk Arch editions, so changes must
 not break either one. Most code is shared between i3 and Hyprland: check a
@@ -245,19 +323,19 @@ installed shell.
 
 The `berserker` binary is built from `backend/` (Go, vendored modules, so it
 builds offline). It is only a launcher and command line: it starts Quickshell
-once and passes commands to it through Quickshell's IPC. There is no
-background daemon.
+once and passes commands to it through Quickshell's IPC.
 
 ## Packaging
 
-Berserker is published as the `berserker` package in `berserkarch-core`
-(`packaging/arch/PKGBUILD`). `make pkg` builds it from the working tree into
-`dist/`; `make pkg-sign` does the same and signs it with the GPG key set in
-`makepkg.conf`. The PKGBUILD builds from that local tarball, never from a
-download. A release with code changes raises the version (`version` and
-`pkgver`, with `pkgrel` back to 1); a packaging-only change raises `pkgrel`.
-Without either, `pacman -Syu` won't offer it. `make install` (with `DESTDIR` and `PREFIX`) installs
-`/usr/bin/berserker` and the shell in `/usr/share/berserker`.
+Berserker is published as the `berserker` package in Berserk Arch's
+`berserkarch-core` repo (`packaging/arch/PKGBUILD`). `make pkg` builds it
+from the working tree into `dist/`; `make pkg-sign` does the same and signs
+it with the GPG key set in `makepkg.conf`. The PKGBUILD builds from that
+local tree, never from a download. A release with code changes raises the
+version (`version` and `pkgver`, with `pkgrel` back to 1); a packaging-only
+change raises `pkgrel`. Without either, `pacman -Syu` won't offer it.
+`make install` (with `DESTDIR` and `PREFIX`) installs `/usr/bin/berserker`
+and the shell in `/usr/share/berserker`.
 
 ## Logo
 
