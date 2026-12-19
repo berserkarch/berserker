@@ -152,8 +152,10 @@ qs -p .
 # Or the installed binary against the checkout:
 BERSERKER_SHELL=$PWD berserker
 
-# Arch package into dist/ (make pkg-sign also signs it). Bump pkgrel in
-# packaging/arch/PKGBUILD for every release. There is no install script.
+# Arch package into dist/ (make pkg-sign also signs it). A release with code
+# changes raises the version (`version` and pkgver in packaging/arch/PKGBUILD,
+# pkgrel back to 1); a packaging-only change raises pkgrel. There is no
+# install script.
 make pkg
 ```
 

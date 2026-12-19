@@ -238,8 +238,9 @@ Berserker is published as the `berserker` package in `berserkarch-core`
 (`packaging/arch/PKGBUILD`). `make pkg` builds it from the working tree into
 `dist/`; `make pkg-sign` does the same and signs it with the GPG key set in
 `makepkg.conf`. The PKGBUILD builds from that local tarball, never from a
-download. Raise `pkgrel` (or `pkgver`) for every release, or `pacman -Syu`
-won't offer it. `make install` (with `DESTDIR` and `PREFIX`) installs
+download. A release with code changes raises the version (`version` and
+`pkgver`, with `pkgrel` back to 1); a packaging-only change raises `pkgrel`.
+Without either, `pacman -Syu` won't offer it. `make install` (with `DESTDIR` and `PREFIX`) installs
 `/usr/bin/berserker` and the shell in `/usr/share/berserker`.
 
 ## Logo
