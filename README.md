@@ -15,14 +15,17 @@ instead of reimplementing them.
 
 ## On Berserk Arch
 
-There's nothing to set up. Choose **i3** in the installer (falconia), or on
-an installed system run:
+There's nothing to set up. Choose **i3** or **Hyprland** in the installer
+(falconia), or on an installed system run one of:
 
 ```sh
 sudo pacman -S berserk-config-i3wm
+sudo pacman -S berserk-config-hyprland
 ```
 
-The i3 edition depends on Berserker, and its shared i3 config
+Both editions depend on Berserker. On Hyprland (`berserk-config-hyprland`
+0.3.0 or newer) the edition starts it and loads its binds; see
+[Hyprland](#hyprland). The i3 edition and its shared i3 config
 (`/usr/share/berserkarch/configs/i3/`) starts the shell and loads its
 shortcuts. A new user's `~/.config/i3/config` is a single `include` of those
 defaults with room for their own settings below it, so package upgrades keep
@@ -184,8 +187,7 @@ waybar, dunst and cliphist and loads that file from its shared config, so
 there's nothing to set up. With your own Hyprland config, start `berserker`
 from it and run `berserker install` (it detects Hyprland or i3) to add the
 line that loads the file to `~/.config/hypr/hyprland.lua`; don't run dunst
-or `cliphist` alongside it. Other Wayland compositors aren't supported. The i3 edition is
-still the one Berserk Arch ships.
+or `cliphist` alongside it. Other Wayland compositors aren't supported.
 
 ## Dependencies
 

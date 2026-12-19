@@ -253,6 +253,9 @@ belongs to this tool. (`berserker update` was removed in part for this reason.)
 - For the i3 edition, falconia installs `berserk-config-i3wm` (and with it
   Berserker) and enables `bluetooth.service`, so the Bluetooth panel works
   out of the box.
+- For the Hyprland edition, falconia (0.2.2 and newer, 2026-12-19) installs
+  `berserk-config-hyprland` (and with it Berserker), without waybar, dunst
+  or cliphist. `bluetooth.service` is enabled there too.
 
 ## Sources
 

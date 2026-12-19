@@ -60,8 +60,9 @@ What's still open after the first live Hyprland run (2026-12-19, Berserker
   (0.3.0).
 - [x] Start Berserker by default and load its binds file, with no
   `berserker install hyprland` step (0.3.0).
-- [ ] Publish `berserk-config-hyprland` 0.3.0 and `berserker` 0.2.2 to
-  `berserkarch-core` (the edition needs `berserker>=0.2.1`).
+- [x] Publish `berserk-config-hyprland` 0.3.0 and `berserker` 0.2.2 to
+  `berserkarch-core` (the edition needs `berserker>=0.2.1`). Published
+  2026-12-19, with falconia 0.2.2, whose Hyprland choice installs them.
 - [ ] Decide which edition keys to give to Berserker (lock, overview,
   tools).
 - [ ] GPU video drivers (`intel-media-driver`, `libva-mesa-driver`) in the
