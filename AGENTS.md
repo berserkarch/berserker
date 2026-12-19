@@ -174,5 +174,3 @@ make pkg
   - Noctalia: https://github.com/noctalia-dev/noctalia-shell
   - end-4 Dotfiles: https://github.com/end-4/dots-hyprland
   - Hyprland: https://github.com/hyprwm/hyprland
-  - MangoWC: https://github.com/DreamMaoMao/mangowc
-  - Niri: https://github.com/YaLTeR/niri

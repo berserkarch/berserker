@@ -1,15 +1,15 @@
 # AGENTS.md: modules/lockscreen/
 
 ## OVERVIEW
-Wayland lock screen UI with PAM authentication via WlSessionLockSurface.
+Hyprland lock screen UI with PAM authentication via WlSessionLockSurface (Berserker's own; `hyprlock` isn't used).
 
 On X11 this module isn't used. `modules/services/LockscreenService.qml` runs `i3lock-color` instead (`x11LockCommand()`: solid background, no blur, ring and text in the theme colours, falling back to a solid-colour lock with plain `i3lock`); `lockscreen.x11Command` overrides it. Locking on idle, before suspend and on `loginctl lock-session` comes from `IdleService` and `LocalBackend`.
 
 ## STRUCTURE
 ```
 modules/lockscreen/
-├── LockScreen.qml       # Main component (750 lines)
-├── berserker-auth          # Helper script (if any)
+├── LockScreen.qml       # Main component (754 lines)
+├── berserker-auth       # PAM helper
 └── config/pam/          # PAM configuration
     └── password.conf    # Custom PAM rules for lockscreen
 ```
@@ -20,7 +20,7 @@ Related: `modules/widgets/dashboard/widgets/LockPlayer.qml` (music player on loc
 |--------|----------|------|
 | `WlSessionLockSurface` | `LockScreen.qml:18` | Root; handles Wayland session lock protocol |
 | `PamContext` | `LockScreen.qml:666` | PAM authentication via Quickshell.Services.Pam |
-| `ScreencopyView` | `LockScreen.qml:84` | Captures frozen screen background on lock |
+| `ScreencopyView` | `LockScreen.qml:83` | Captures frozen screen background on lock |
 | `WallpaperImage` | `LockScreen.qml:30` | Still frame of the current wallpaper, blurred and zoomed in |
 | `failLockSecondsLeft` | `LockScreen.qml:24` | Tracks account lockout after failed attempts |
 | `authPasswordHolder` | `LockScreen.qml:620` | Temp holder for password during PAM auth |

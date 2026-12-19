@@ -6,7 +6,7 @@ import Quickshell
 import qs.modules.globals
 
 // Power profiles for the standalone shell (X11, Hyprland), answering the
-// powerprofile.* calls the Go daemon served, through powerprofilesctl
+// powerprofile.* calls, through powerprofilesctl
 // (power-profiles-daemon). Without it the profiles are reported as
 // unavailable and the UI hides them.
 Singleton {

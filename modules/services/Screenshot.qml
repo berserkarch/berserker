@@ -22,7 +22,6 @@ QtObject {
     property string screenshotsDir: ""
     property string finalPath: ""
 
-    property var _activeWorkspaceIds: []
     property var monitors: []
 
     // Selection state to synchronize UI across monitors
@@ -44,88 +43,6 @@ QtObject {
                 root.screenshotsDir = result.dir;
             }
         });
-    }
-
-    // Process for fetching monitors (window mode needs workspace metadata)
-    property Process monitorsProcess: Process {
-        id: monitorsProcess
-        command: ["berserkerctl", "monitor", "list"]
-        stdout: StdioCollector {}
-        onExited: exitCode => {
-            if (exitCode === 0) {
-                try {
-                    var rawMonitors = JSON.parse(monitorsProcess.stdout.text)
-                    var normalized = rawMonitors.map(m => ({
-                        id: m.id,
-                        name: m.name,
-                        width: m.width,
-                        height: m.height,
-                        scale: m.scale,
-                        refresh_rate: m.refresh_rate,
-                        focused: m.is_focused,
-                        x: m.metadata ? m.metadata.x : 0,
-                        y: m.metadata ? m.metadata.y : 0,
-                        transform: m.metadata ? m.metadata.transform : 0,
-                        activeWorkspace: m.metadata ? { id: m.metadata.active_workspace } : null
-                    }))
-                    Qt.callLater(() => {
-                        root.monitors = normalized;
-                        var ids = []
-                        for (var i = 0; i < normalized.length; i++) {
-                            if (normalized[i].activeWorkspace) {
-                                ids.push(normalized[i].activeWorkspace.id)
-                            }
-                        }
-                        root._activeWorkspaceIds = ids
-                        clientsProcess.running = true
-
-                        root.monitorsListReady(normalized)
-                    })
-                } catch (e) {
-                    console.warn("Screenshot: Failed to parse monitors: " + e.message)
-                    root.errorOccurred("Failed to parse monitors")
-                }
-            } else {
-                console.warn("Screenshot: Failed to fetch monitors")
-                root.errorOccurred("Failed to fetch monitors")
-            }
-        }
-    }
-
-    // Process for fetching windows
-    property Process clientsProcess: Process {
-        id: clientsProcess
-        command: ["berserkerctl", "window", "list"]
-        stdout: StdioCollector {}
-        onExited: exitCode => {
-            if (exitCode === 0) {
-                try {
-                    var allClients = JSON.parse(clientsProcess.stdout.text)
-                    var activeIds = root._activeWorkspaceIds
-                    var normalizedClients = allClients.map(c => ({
-                        id: c.id,
-                        app_id: c.app_id,
-                        title: c.title,
-                        is_floating: c.is_floating,
-                        is_focused: c.is_focused,
-                        is_fullscreen: c.is_fullscreen,
-                        is_hidden: c.is_hidden,
-                        workspace_id: c.workspace_id,
-                        pinned: c.metadata ? c.metadata.pinned : false,
-                        workspace: { id: c.workspace_id },
-                        at: [c.metadata ? c.metadata.x : 0, c.metadata ? c.metadata.y : 0],
-                        size: [c.metadata ? c.metadata.width : 0, c.metadata ? c.metadata.height : 0]
-                    }))
-
-                    var filteredClients = normalizedClients.filter(c => {
-                        return c.pinned || (activeIds.length > 0 && activeIds.includes(c.workspace.id))
-                    })
-                    Qt.callLater(() => root.windowListReady(filteredClients))
-                } catch (e) {
-                    console.warn("Screenshot: Error processing windows: " + e.message)
-                }
-            }
-        }
     }
 
     property Process lensProcess: Process {
@@ -198,8 +115,8 @@ QtObject {
         root._requestNextFrame();
     }
 
-    // Drops the backend freeze session (retained frozen buffers). Called
-    // when the tool closes so the daemon stops holding the memory.
+    // Drops the frozen frames kept for the region picker. Called when the
+    // tool closes so their memory is freed.
     function releaseFrozenFrames() {
         if (root._freezing) {
             root._releasePending = true;
@@ -215,17 +132,9 @@ QtObject {
         });
     }
 
+    // Monitors and windows come from BerserkerctlService (X11Wm /
+    // HyprlandWm), in logical coordinates.
     function fetchWindows() {
-        if (Platform.standalone) {
-            root.fetchWindowsStandalone();
-            return;
-        }
-        monitorsProcess.running = true
-    }
-
-    // Standalone (X11, Hyprland): monitors and windows come from
-    // BerserkerctlService (X11Wm / HyprlandWm), in logical coordinates.
-    function fetchWindowsStandalone() {
         const monitors = (BerserkerctlService.monitors.values || []).map(m => ({
             id: m.id,
             name: m.name,

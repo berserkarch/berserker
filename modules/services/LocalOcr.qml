@@ -6,7 +6,7 @@ import Quickshell
 import qs.modules.globals
 
 // Text and barcode recognition for the standalone shell (X11, Hyprland),
-// answering the ocr.* calls the Go daemon served. The region is grabbed by
+// answering the ocr.* calls. The region is grabbed by
 // LocalScreenshot (from the frozen frame the selection overlay showed),
 // read with tesseract (text) or zbarimg (QR codes and barcodes), and the
 // result is copied to the clipboard.

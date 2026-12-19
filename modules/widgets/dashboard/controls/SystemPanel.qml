@@ -1087,8 +1087,8 @@ Item {
                                         if (checked === (Config.system.clipboard?.tmpfs ?? false))
                                             return;
                                         Config.system.clipboard.tmpfs = checked;
-                                        // Tell the daemon to switch stores; it
-                                        // also re-reads this flag on boot.
+                                        // Tell LocalClipboard to switch stores; it
+                                        // also reads this flag at startup.
                                         BackendService.call("clipboard.setTmpMode", {enabled: checked});
                                     }
                                 }

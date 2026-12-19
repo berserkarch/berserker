@@ -7,9 +7,11 @@ The desktop shell of [Berserk Arch](https://berserkarch.org).
 </div>
 
 Berserker is the bar, dock, launcher, dashboard, notifications, OSD and lock
-screen of Berserk Arch's **i3 edition**. It's a Quickshell shell built for
-X11 first: on X11 the `berserker` binary just starts Quickshell and passes
-commands to it, and features call standard command-line tools.
+screen of Berserk Arch's **i3 edition**, with **Hyprland** support on the
+way. It's a Quickshell shell: the `berserker` binary just starts Quickshell
+and passes commands to it, and the features wrap standard command-line
+tools (`feh` or `awww`, `maim` or `grim`, `xclip` or `wl-clipboard`, ...)
+instead of reimplementing them.
 
 ## On Berserk Arch
 
@@ -29,8 +31,8 @@ reaching them. Keep that include line.
 Berserker is updated with `pacman -Syu` like any other package. Upgrades
 change the shell's code and presets, never your settings.
 
-Only the i3 edition ships Berserker. The other desktops (Hyprland, XFCE,
-KDE, GNOME, dwm) keep their own panels.
+Only the i3 edition ships Berserker so far. The other desktops (Hyprland,
+XFCE, KDE, GNOME, dwm) keep their own panels; see [Hyprland](#hyprland).
 
 ## With your own i3 config
 
@@ -84,7 +86,7 @@ until you give them other keys.
 
 ## Commands
 
-On X11, `berserker` takes these commands:
+On X11 and Hyprland, `berserker` takes these commands:
 
 | Command | Does |
 |---------|------|
@@ -150,6 +152,12 @@ preset again in Settings.
   shell starts. With more than one monitor, the "this monitor" toggle gives
   the focused monitor its own wallpaper (not in tile mode, which `feh`
   spreads over all monitors). Berserker never draws the wallpaper itself.
+  Colours can come from the wallpaper (`matugen`) or from a colour preset.
+- Tools menu: screen recording (`gpu-screen-recorder`; needs a GPU), OCR
+  (`tesseract`), QR codes (`zbarimg`), colour picker (`xcolor`) and the
+  webcam mirror
+- Power profiles (`powerprofilesctl`, with `power-profiles-daemon`) and game
+  mode
 
 Left out on X11: animated GIF wallpapers (`feh` shows only their first
 frame; on Hyprland `awww` plays them), desktop icons, the calculator action
@@ -157,18 +165,24 @@ and the Compositor settings section (i3's look comes from
 `berserk-config-i3wm`). Video wallpapers aren't offered anywhere: neither
 tool plays video.
 
-## Wayland (Hyprland)
+## Hyprland
 
-Hyprland is the only Wayland target, and support is in progress: it hasn't
-been tested on a real Hyprland session yet. Berserker runs there the way it
-does on i3: plain Quickshell with no daemon, window and workspace state
-from Quickshell's Hyprland module, and existing tools doing the work
-(`wl-clipboard`, `grim`, `awww`, `wtype`, `gpu-screen-recorder`, ...). It
-writes its binds and the look from Settings > Compositor to
+Hyprland is the only Wayland target. Support is written but hasn't been
+tested on a real Hyprland session yet (`docs/hyprland-testing.md` is the
+checklist). Berserker runs there the way it does on i3, with the same look:
+plain Quickshell, window and workspace state from Quickshell's Hyprland
+module, and existing tools doing the work: `grim` (screenshots),
+`wl-clipboard` (clipboard), `wtype` (emoji), `awww` (wallpaper, including
+animated GIFs), `hyprsunset` (night light), `hyprpicker` (colour picker).
+The lock screen is Berserker's own (`WlSessionLock` with PAM), so neither
+`hyprlock` nor `hypridle` is needed.
+
+Berserker writes its binds and the look from Settings > Compositor to
 `~/.config/berserker/hyprland.lua`; `berserker install hyprland` adds the
-line that loads it to `~/.config/hypr/hyprland.lua`.
-Other Wayland compositors aren't supported. Until Hyprland is tested, use
-the i3 edition.
+line that loads it to `~/.config/hypr/hyprland.lua`. Start `berserker` from
+the Hyprland config instead of waybar, and don't run dunst or `cliphist`
+alongside it. Other Wayland compositors aren't supported. Until Hyprland is
+tested, use the i3 edition.
 
 ## Dependencies
 
@@ -177,15 +191,21 @@ Required, all from the official Arch repos: Quickshell with
 `xorg-xwininfo`, `xdotool`, `wmctrl`, `xorg-xset`, `xorg-xrandr`, `xclip`,
 `clipnotify`, `xprintidle`); `maim`, `slop`, `imagemagick`, `feh`,
 `brightnessctl`, `networkmanager`, `libpulse`, `gammastep`, `i3lock`,
-`playerctl`, `libnotify`, `pacman-contrib`, `jq`; and the fonts
-`ttf-roboto`, `ttf-iosevka-nerd` and `ttf-nerd-fonts-symbols-mono`. The full
+`playerctl`, `libnotify`, `pacman-contrib`, `jq`; the tools menu's
+`gpu-screen-recorder`, `tesseract` (+ `tesseract-data-eng`), `zbar`,
+`matugen` and `xcolor`; Hyprland's `grim`, `wl-clipboard`, `wtype`, `awww`,
+`hyprsunset` and `hyprpicker`; and the fonts `ttf-roboto`,
+`ttf-iosevka-nerd` and `ttf-nerd-fonts-symbols-mono`. One package serves
+both editions, so i3 users also get the small Hyprland tools. The full
 list, with what each is for, is in `packages.txt`.
 
 `i3lock-color` (shipped by Berserk Arch, also in chaotic-aur) provides
 `i3lock` and gives the themed lock screen. Optional: `snixembed` (legacy
 XEmbed tray icons), `bluez`/`bluez-utils`/`blueman` (Bluetooth),
 `nm-connection-editor`, `pavucontrol`, `easyeffects`, `ddcutil` (external
-monitor brightness), `tmux` and `wireplumber`.
+monitor brightness), `tmux`, `wireplumber`, `power-profiles-daemon` (power
+profile switcher; conflicts with `tlp`) and other `tesseract-data-*`
+languages for OCR.
 
 The Phosphor icon font has no repo package, so it's bundled in
 `assets/fonts/phosphor` (MIT license).

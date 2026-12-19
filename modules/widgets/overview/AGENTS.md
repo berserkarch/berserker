@@ -26,12 +26,18 @@ Mission Control-style workspace overview. Two layout modes: grid (default) and s
 | Search logic | `Overview.qml:60-134` | Fuzzy matching algorithm, score calculation |
 | Workspace groups | `Overview.qml:31` | `workspaceGroup = floor((activeWorkspaceId - 1) / workspacesShown)` |
 
+## Hyprland
+
+- Window and workspace data come from `HyprlandWm` (`Quickshell.Hyprland`), surfaced through `BerserkerctlService`; actions go through `Hyprland.dispatch` (Lua `hl.dsp.*` when Hyprland runs a Lua config).
+- Live previews use `ToplevelManager` + `ScreencopyView`.
+- Workspace backgrounds use each monitor's wallpaper from `LocalWallpaper` (`wallpaperFor`).
+
 ## X11
 
 - Window and workspace data come from `X11Wm` (EWMH via `xprop`/`xwininfo`), surfaced through `BerserkerctlService`; actions go through `xdotool`/`i3-msg`.
 - `ScreencopyView`, `ToplevelManager` and Hyprland handles are Wayland-only and must stay behind `!Platform.isX11`.
 - Previews are static: `X11WindowPreviews` grabs the screen with `maim` before the overview opens and after workspace switches, and each tile crops its window from the last grab (`~/.cache/berserker/x11-window-previews/`). Windows not seen since startup show their app icon. The window-preview performance setting turns it off.
-- Workspace backgrounds use `LocalWallpaper`'s current wallpaper.
+- Workspace backgrounds use each monitor's wallpaper from `LocalWallpaper` (`wallpaperFor`).
 
 ## CONVENTIONS
 

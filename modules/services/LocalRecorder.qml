@@ -7,7 +7,7 @@ import Quickshell.Io
 import qs.modules.globals
 
 // Screen recording for the standalone shell (X11, Hyprland), answering the
-// recorder.* calls the Go daemon served, with gpu-screen-recorder. A stop
+// recorder.* calls, with gpu-screen-recorder. A stop
 // sends SIGINT, which makes gpu-screen-recorder finish the file. Videos go
 // to <XDG videos folder>/Recordings.
 Singleton {

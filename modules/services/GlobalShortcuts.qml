@@ -19,7 +19,7 @@ QtObject {
     readonly property string ipcDir: "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
     readonly property string ipcName: "berserker_ipc.pipe"
 
-    // High-performance Pipe Listener (Daemon mode)
+    // Pipe listener: commands written to the FIFO run like `berserker run`
     property Process pipeListener: Process {
         command: ["bash", "-c", 'd="' + root.ipcDir + '"; mkdir -p "$d"; rm -f "$d/' + root.ipcName + '"; mkfifo "$d/' + root.ipcName + '"; tail -f "$d/' + root.ipcName + '"']
         running: true

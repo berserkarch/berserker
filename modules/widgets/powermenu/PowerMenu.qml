@@ -44,7 +44,7 @@ ActionGrid {
         {
             icon: Icons.logout,
             tooltip: I18n.t("powermenu.exit_berserker"),
-            command: "berserkerctl system exit"
+            command: "berserker:logout"
         },
         {
             icon: Icons.reboot,
@@ -61,17 +61,18 @@ ActionGrid {
     onActionTriggered: action => {
         console.log("Action triggered:", action.command);
         if (Platform.standalone && action.command === "loginctl lock-session") {
-            // Without the daemon nothing handles logind's Lock signal by default.
+            // Lock directly rather than through logind's Lock signal
             LockscreenService.lock();
             root.itemSelected();
             return;
         }
-        if (Platform.isHyprland && action.command === "berserkerctl system exit") {
-            HyprlandWm.dispatch("exit");
-            root.itemSelected();
-            return;
-        }
-        if (Platform.isX11 && action.command === "berserkerctl system exit") {
+        // Log out of the window manager
+        if (action.command === "berserker:logout") {
+            if (Platform.isHyprland) {
+                HyprlandWm.dispatch("exit");
+                root.itemSelected();
+                return;
+            }
             actionProcess.command = ["sh", "-c", X11Wm.isI3 ? "i3-msg exit" : 'loginctl terminate-session "$XDG_SESSION_ID"'];
             actionProcess.running = true;
             root.itemSelected();

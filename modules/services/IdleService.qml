@@ -14,12 +14,12 @@ Singleton {
     property string beforeSleepCmd: Config.system.idle.general.before_sleep_cmd ?? "loginctl lock-session"
     property string afterSleepCmd: Config.system.idle.general.after_sleep_cmd ?? "berserker screen on"
 
-    // Sleep/Lock monitoring is handled by the Go daemon (login1 DBus).
-    // The daemon executes the configured commands itself and emits
-    // SUSPEND/WAKE/LOCK events that drive the QML state below.
+    // LocalBackend watches logind (sleep inhibitor, PrepareForSleep and the
+    // session's Lock signal) and emits SUSPEND/WAKE/LOCK events that drive
+    // the state below.
     property int sleepSubscription: -1
 
-    // Keep the daemon command config in sync.
+    // Keep LocalBackend's copy of the commands in sync.
     function syncSleepCommands() {
         BackendService.call("sleep.setCommands", {
             before: root.beforeSleepCmd,
@@ -31,23 +31,16 @@ Singleton {
     function handleSleepEvent(service, data) {
         if (service !== "sleep" || !data) return;
         const event = data.event;
-        // The Go daemon runs the configured commands itself; standalone (X11,
-        // Hyprland) there is no daemon, so they run here (mapped to tools by x11Command)
-        const runHere = Platform.standalone;
+        // The configured commands run here, mapped to tools by x11Command
         if (event === "SUSPEND") {
             root.lockBeforeSleep();
             SuspendManager.onPrepareForSleep();
-            if (runHere)
-                root.executeCommand(root.beforeSleepCmd);
+            root.executeCommand(root.beforeSleepCmd);
         } else if (event === "WAKE") {
             SuspendManager.onWakingUp();
-            if (runHere)
-                root.executeCommand(root.afterSleepCmd);
+            root.executeCommand(root.afterSleepCmd);
         } else if (event === "LOCK") {
-            if (runHere)
-                root.executeCommand(root.lockCmd);
-            else
-                root.lockBeforeSleep();
+            root.executeCommand(root.lockCmd);
         }
     }
 

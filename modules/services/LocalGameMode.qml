@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 
 // Game mode for the standalone shell (X11, Hyprland), answering the
-// gamemode.* calls the Go daemon served: the switch is saved in
+// gamemode.* calls: the switch is saved in
 // states.json ("gameMode") and broadcast. Its effects follow
 // GameModeClient.toggled: the shell's animations stop, and on Hyprland
 // CompositorConfig writes a plain look (no animations, blur, shadows,

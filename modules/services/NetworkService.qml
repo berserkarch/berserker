@@ -94,18 +94,11 @@ Singleton {
 
         lastScanTime = now;
         wifiScanning = true;
-        if (Platform.standalone) {
-            // nmcli rescans in the background; list again once it's done.
-            BackendService.call("network.rescan", {}, () => {
-                root.requestNetworks();
-                root.wifiScanning = false;
-            });
-            return;
-        }
-        // Daemon rescan: disable+enable wifi briefly triggers a scan; simpler to
-        // just re-list now and mark scanning false.
-        requestNetworks();
-        wifiScanning = false;
+        // nmcli rescans in the background; list again once it's done.
+        BackendService.call("network.rescan", {}, () => {
+            root.requestNetworks();
+            root.wifiScanning = false;
+        });
     }
 
     function connectToWifiNetwork(accessPoint: WifiAccessPoint): void {
@@ -231,7 +224,7 @@ Singleton {
         root.updateFriendlyList();
     }
 
-    // Subscribe to daemon state stream (network.state) — replaces nmcli monitor.
+    // Subscribe to LocalBackend's network.state stream (nmcli monitor).
     property int networkSubscription: -1
     property bool _watchBound: false
 

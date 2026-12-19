@@ -580,8 +580,8 @@ Item {
     }
 
     function copyToClipboard(itemId) {
-        // The daemon copies from the encrypted store (text, file URI or
-        // image blob) with the right MIME type.
+        // LocalClipboard copies the stored item (text, file URI or image)
+        // with the right MIME type.
         for (var i = 0; i < root.allItems.length; i++) {
             if (root.allItems[i].id === itemId) {
                 ClipboardService.copyItem(itemId, root.allItems[i].mime);

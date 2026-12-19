@@ -6,7 +6,7 @@ import Quickshell
 import "LinkPreviewParse.js" as LinkPreviewParse
 
 // Link previews for clipboard URLs in the standalone shell (X11, Hyprland),
-// answering linkpreview.fetch like the Go daemon did: YouTube and X through
+// answering linkpreview.fetch: YouTube and X through
 // their oEmbed endpoints, any other page from its OpenGraph tags
 // (LinkPreviewParse.js).
 Singleton {

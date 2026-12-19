@@ -1207,12 +1207,9 @@ Item {
                             }
                         }
 
-                        // Niri only has dynamic workspaces: the effective
-                        // state is forced on and the switch is inert.
                         ToggleRow {
                             label: I18n.t("shell.workspaces.dynamic")
-                            checked: Config.workspaces.dynamic || BerserkerctlService.compositorName === "niri"
-                            enabled: BerserkerctlService.compositorName !== "niri"
+                            checked: Config.workspaces.dynamic
                             onToggled: value => {
                                 if (value !== Config.workspaces.dynamic) {
                                     GlobalStates.markShellChanged();

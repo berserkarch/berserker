@@ -259,7 +259,7 @@ exec feh --no-fehbg --bg-"$mode" "\${files[@]}"
         matugenProc.running = false;
         matugenProc.command = ["matugen"].concat(args, ["-c", root.matugenConfig]);
         matugenProc.running = true;
-        // The user's own matugen templates, as on the daemon
+        // The user's own matugen templates
         Quickshell.execDetached(["sh", "-c", "[ -f \"$HOME/.config/matugen/config.toml\" ] && exec matugen \"$@\"", "sh"].concat(args));
     }
 

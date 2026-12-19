@@ -8,14 +8,13 @@ Central interactive hub of Berserker. Tabbed interface with LRU-based lazy-loadi
 - **Side Tabs**: Vertical navigation bar on the left for switching main views.
 - **Sub-tabs** (each a directory):
   - `widgets/`: `WidgetsTab` — Main grid: `FullPlayer`, `Calendar`, `NotificationHistory`, weather, quick toggles.
-  - `controls/`: Settings panels — `ShellPanel` (1913 lines), `ThemePanel` (1564 lines), `BindsPanel` (1974 lines), `CompositorPanel`, `SystemPanel`, `VariantEditor`.
+  - `controls/`: Settings panels — `ShellPanel` (1944 lines), `ThemePanel` (1577 lines), `BindsPanel` (1921 lines), `CompositorPanel` (Hyprland look), `SystemPanel`, `VariantEditor`.
   - `clipboard/`: `ClipboardTab` (~2450 lines) — Searchable clipboard history with categories. The right-hand preview panel lives in `ClipboardPreview.qml`, loaded through a deferred `Loader` (activate via `prewarmed` for offscreen prewarm).
   - `notes/`: `NotesTab` (3505 lines) — Rich text editor with file management.
   - `tmux/`: `TmuxTab` (2250 lines) — Tmux session manager.
   - `emoji/`: `EmojiTab` (934 lines) — Emoji picker with search.
   - `metrics/`: `MetricsTab` (987 lines) — Real-time CPU/RAM/GPU/disk monitoring.
   - `wallpapers/`: `WallpapersTab` — wallpaper browser over `LocalWallpaper` (feh / awww).
-  - `kanban/`: Kanban board for task management.
 
 ## WHERE TO LOOK
 | Task | Location | Notes |
@@ -23,7 +22,7 @@ Central interactive hub of Berserker. Tabbed interface with LRU-based lazy-loadi
 | **Tab loading** | `Dashboard.qml` | `TabLoader` + `shouldTabBeLoaded(index)` LRU logic |
 | **System settings** | `controls/ShellPanel.qml` | Bar, dock, notch configuration UI |
 | **Theme settings** | `controls/ThemePanel.qml` | Colors, gradients, fonts, opacity |
-| **Keybindings** | `controls/BindsPanel.qml` | Compositor keybind editor |
+| **Keybindings** | `controls/BindsPanel.qml` | Shell keybind editor; `ShellKeybinds` writes them for i3 / Hyprland |
 | **Clipboard** | `clipboard/ClipboardTab.qml` | ~2450 lines + `ClipboardPreview.qml` (deferred right panel). Category filtering |
 | **Notes** | `notes/NotesTab.qml` | Rich text, file tree, search |
 

@@ -1,41 +1,60 @@
 # Testing Berserker on Hyprland
 
 Berserker's Hyprland support (standalone, like i3: see `AGENTS.md`) was
-written without a Hyprland session to run it in. Hyprland can't run nested
-in this VM's i3 session: the X server has no DRI3, so a nested compositor
-gets no GPU device and Hyprland's backend fails to start. The test needs a
-real Hyprland login (pick Hyprland in SDDM, or run `start-hyprland` on a
-TTY).
+written and checked without a Hyprland session: QML lint, Go tests, the
+scripts run against stand-in tools, and the whole shell loaded on X11. This
+checklist covers what only a real Hyprland login can show.
+
+Hyprland needs a GPU device: in a VM, give it a 3D-capable virtual GPU
+(virtio-gpu with 3D/virgl, or VMware's SVGA with 3D on). It can't run nested
+inside an X11 session without DRI3. Screen recording needs a real GPU and
+won't work in most VMs.
 
 ## Setting up a test session
 
-`berserk-config-hyprland` conflicts with `berserk-config-i3wm`, so on an
-i3 install, point Hyprland at the edition's files from a clone instead of
-installing the package:
+### On a fresh Hyprland-edition install (recommended)
 
-1. Install `hyprland` and Berserker's Hyprland tools: `grim wl-clipboard
-   wtype awww hyprsunset` (all in `extra`), and a Berserker built from this
-   branch (`make pkg`, then `sudo pacman -U dist/berserker-*.pkg.tar.zst`):
-   older packages don't detect Hyprland.
-2. Make `~/.config/hypr/hyprland.lua` from the edition's
-   `config/user/hypr/hyprland.lua`, with its two
-   `/usr/share/berserkarch/configs/hyprland/` paths pointing at the clone's
-   `config/share/hyprland/`.
-3. In the clone's `config/share/hyprland/berserk/init.lua` (or a copy),
-   replace `hl.exec_cmd("waybar")` with `hl.exec_cmd("berserker")`, and in
-   `extra.lua` drop `dunst` and the two `cliphist` lines. This is the
-   change proposed for the edition in `docs/berserkarch.md`.
-4. Run `berserker install hyprland`: it adds Berserker's include line at the
-   end of `~/.config/hypr/hyprland.lua` (`berserker remove hyprland` takes it
-   out). By hand, the line is:
+1. Build Berserker from this repository (`make pkg`) and install it on the
+   test machine: `sudo pacman -U berserker-*.pkg.tar.zst`. It pulls in the
+   Hyprland tools it wraps (`grim`, `wl-clipboard`, `wtype`, `awww`,
+   `hyprsunset`, `hyprpicker`, ...).
+2. Replace waybar, dunst and cliphist with Berserker, the change proposed
+   for the edition in `docs/berserkarch.md`. The edition starts them from
+   its own files before `~/.config/hypr/hyprland.lua` gets a say, so for
+   the test edit the package files with sudo
+   (`/usr/share/berserkarch/configs/hyprland/berserk/`; a package upgrade
+   puts them back):
+   - in `init.lua`: `hl.exec_cmd("waybar")` becomes `hl.exec_cmd("berserker")`;
+   - in `extra.lua`: drop the `dunst` line and both `wl-paste --watch cliphist store` lines.
+3. Run `berserker install hyprland`: it adds Berserker's include line at
+   the end of `~/.config/hypr/hyprland.lua` (`berserker remove hyprland`
+   takes it out). By hand, the line is:
 
    ```lua
    pcall(dofile, (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/berserker/hyprland.lua")
    ```
 
-To read the shell's log, start it from a terminal inside Hyprland instead:
+4. Log out and back in (or `hyprctl reload` and start `berserker` from a
+   terminal).
+
+### On an i3 install
+
+`berserk-config-hyprland` conflicts with `berserk-config-i3wm`, so point
+Hyprland at the edition's files from a clone instead of installing the
+package: install `hyprland` and the Berserker package as above, make
+`~/.config/hypr/hyprland.lua` from the clone's
+`config/user/hypr/hyprland.lua` with its two
+`/usr/share/berserkarch/configs/hyprland/` paths pointing at the clone's
+`config/share/hyprland/`, make the step 2 edits in the clone, then steps 3
+and 4.
+
+### Reading the log
+
+Start the shell from a terminal inside Hyprland to see its log:
 `qs kill -p /usr/share/berserker; qs -p /usr/share/berserker` (or `qs -p .`
-in a checkout).
+in a checkout). `qs log -p /usr/share/berserker` shows a running shell's
+log. For a report, the log plus `hyprctl version` and the failing row of
+the checklist below is enough.
 
 ## Checklist
 
@@ -74,7 +93,7 @@ in a checkout).
 ## Unverified assumptions
 
 - `Hyprland.dispatch()` with `hl.dsp.*` Lua strings when Hyprland reports
-  `usingLua`, as axctl does over the same socket.
+  `usingLua` (the forms come from axctl, which used the same socket).
 - `hyprctl binds -j` reports `modmask` and `key` the way `ShellKeybinds`
   compares them (`modmask|lower-case key`).
 - A release bind on a modifier (`SUPER + Super_L`, `release = true`) fires

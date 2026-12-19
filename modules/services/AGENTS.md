@@ -35,7 +35,7 @@ Backend singletons bridging Wayland protocols, X11 tools (nmcli, upower, wpctl, 
 | **Standalone: power profiles** | `LocalPowerProfile.qml` | `powerprofilesctl` (optional `power-profiles-daemon`) |
 | **Standalone: game mode** | `LocalGameMode.qml` | State in `states.json`; on Hyprland `CompositorConfig` writes the plain look |
 | **Standalone: link previews** | `LocalLinkPreview.qml` | oEmbed for YouTube and X, OpenGraph tags (`LinkPreviewParse.js`) otherwise |
-| **Standalone: daemon stand-in** | `LocalBackend.qml` | Answers BackendService calls: routes `<prefix>.*` to the `Local*` services above (`routes`), and runs weather, night light, caffeine, network, the colour picker (`xcolor` / `hyprpicker`), the sleep inhibitor and logind `Lock` itself |
+| **Standalone: backend** | `LocalBackend.qml` | Answers BackendService calls: routes `<prefix>.*` to the `Local*` services above (`routes`), and runs weather, night light, caffeine, network, the colour picker (`xcolor` / `hyprpicker`), the sleep inhibitor and logind `Lock` itself |
 | **Lock / idle** | `LockscreenService.qml`, `IdleService.qml`, `IdleMonitor.qml` | X11: `i3lock-color`, `xprintidle`. Hyprland: `WlSessionLock`, Quickshell's `IdleMonitor` |
 
 ## CONVENTIONS

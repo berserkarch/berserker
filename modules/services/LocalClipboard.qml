@@ -7,7 +7,7 @@ import Quickshell.Io
 import qs.modules.globals
 
 // Clipboard history for the standalone shell (X11, Hyprland), answering the
-// clipboard.* calls the Go daemon served. The clipboard itself goes through
+// clipboard.* calls. The clipboard itself goes through
 // the platform's tools: on X11 changes come from clipnotify (or a 1s poll
 // when it is missing) and xclip reads and writes; on Hyprland wl-paste
 // --watch, wl-paste and wl-copy. Content is stored as files named by hash;
@@ -22,7 +22,7 @@ Singleton {
     readonly property int maxUnpinned: 50
 
     // Ordered list: pinned items first (in their order), then unpinned,
-    // newest first. Item fields mirror the daemon's list rows.
+    // newest first.
     property var items: []
     property int nextId: 1
     property string lastToken: ""

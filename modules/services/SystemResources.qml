@@ -9,7 +9,7 @@ pragma ComponentBehavior: Bound
 /**
  * System resource monitoring service
  * Optimized to be lightweight and avoid waking up dGPUs.
- * Backed by the Go daemon `systemmonitor` subscription.
+ * Samples /proc, hwmon, df, nvidia-smi and DRM sysfs with one script.
  */
 Singleton {
     id: root

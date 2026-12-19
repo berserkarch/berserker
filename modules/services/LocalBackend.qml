@@ -6,12 +6,11 @@ import Quickshell
 import Quickshell.Io
 import qs.modules.globals
 
-// QML stand-in for the berserker Go daemon, used when the shell runs
-// standalone under plain `qs` (X11, Hyprland). BackendService forwards
-// calls and subscriptions here; each method is implemented with standard
-// command line tools, here or in the Local* service its prefix routes to.
-// Methods that are not implemented answer with an error, so callers fall
-// back the same way they do when the daemon is down.
+// The shell's backend, in QML (X11 and Hyprland; there is no daemon).
+// BackendService forwards calls and subscriptions here; each method wraps
+// standard command line tools, here or in the Local* service its prefix
+// routes to. Methods that are not implemented answer with an error, so
+// callers fall back to their defaults.
 Singleton {
     id: root
 
@@ -120,7 +119,7 @@ Singleton {
             });
             return;
         case "network.enable":
-            // Answer with the full network state, like the Go daemon does:
+            // Answer with the full network state:
             // NetworkService applies the reply as its new state
             root.run(["nmcli", "radio", "wifi", params.enabled ? "on" : "off"], (code, out) => {
                 root.networkStatus(st => {
@@ -181,7 +180,7 @@ Singleton {
         });
     }
 
-    // ---- weather (same flow as the Go daemon: open-meteo, with ip-api.com
+    // ---- weather (open-meteo, with ip-api.com
     // GeoIP when no location is set) ----
 
     function httpGetJson(url, done) {
@@ -397,7 +396,7 @@ Singleton {
         proc.running = true;
     }
 
-    // ---- state persistence (states.json, shared with the Go daemon) ----
+    // ---- state persistence (states.json) ----
 
     property var states: ({})
 
@@ -517,7 +516,7 @@ Singleton {
         onTriggered: root.networkStatus(st => root.emit("network.state", st))
     }
 
-    // ---- sleep / lock (logind), like the Go daemon's sleep service ----
+    // ---- sleep / lock (logind) ----
     //
     // Emits "sleep" events { event: SUSPEND | WAKE | LOCK } for IdleService:
     // PrepareForSleep(true/false) from logind's manager, and Lock from this

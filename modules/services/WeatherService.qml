@@ -37,7 +37,7 @@ Singleton {
     property real debugHour: 12.0  // 0-24 hour (e.g. 14.5 = 2:30 PM)
     property int debugWeatherCode: 0
 
-    // Request tracking: fetched via the Go daemon (weather.get).
+    // Request tracking: fetched through LocalBackend (weather.get).
     // Each updateWeather() bumps requestToken; a stale response is ignored.
     property int requestToken: 0
 
@@ -380,7 +380,7 @@ Singleton {
         }
     }
 
-    // Processes the daemon response for weather.get.
+    // Processes LocalBackend's response for weather.get.
     function handleResponse(data) {
         if (!data) {
             console.warn("WeatherService: Empty response");

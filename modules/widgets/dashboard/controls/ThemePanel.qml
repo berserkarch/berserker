@@ -92,30 +92,6 @@ Item {
         colorPickerCurrentColor = color;
     }
 
-    function expandTilde(path) {
-        if (!path || !path.startsWith("~"))
-            return path;
-        var home = Quickshell.env("HOME");
-        if (path === "~")
-            return home;
-        if (path.startsWith("~/"))
-            return home + path.substring(1);
-        return path;
-    }
-
-    FileView {
-        id: wallpaperConfig
-        // QUICKSHELL-GIT: path: Quickshell.cachePath("wallpapers.json")
-        path: Platform.cacheHome + "/berserker/wallpapers.json"
-
-        JsonAdapter {
-            property string currentWall: ""
-            property string wallPath: ""
-            property string matugenScheme: "scheme-tonal-spot"
-            property string activeColorPreset: ""
-        }
-    }
-
     // Convert sr property name to variant id (srBg -> bg, srPrimaryFocus -> primaryfocus)
     function srNameToId(srName: string): string {
         return srName.substring(2).toLowerCase();
@@ -293,7 +269,8 @@ Item {
                                 Layout.bottomMargin: -4
                             }
 
-                            // Wallpaper Path
+                            // Wallpaper folders (theme.x11WallpaperDirs, read by
+                            // LocalWallpaper on both X11 and Hyprland), comma-separated
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
@@ -323,23 +300,17 @@ Item {
                                         clip: true
                                         verticalAlignment: TextInput.AlignVCenter
 
-                                        // Placeholder for default path
-                                        Text {
-                                            anchors.fill: parent
-                                            verticalAlignment: Text.AlignVCenter
-                                            text: I18n.t("common.default")
-                                            font: parent.font
-                                            color: Colors.overSurfaceVariant
-                                            visible: !parent.text && !parent.activeFocus
-                                        }
-
-                                        text: wallpaperConfig.adapter.wallPath
+                                        text: Array.from(Config.theme.x11WallpaperDirs || []).join(", ")
 
                                         onEditingFinished: {
-                                            var expanded = root.expandTilde(text.trim());
-                                            if (wallpaperConfig.adapter.wallPath !== expanded) {
-                                                wallpaperConfig.adapter.wallPath = expanded;
-                                                wallpaperConfig.writeAdapter();
+                                            const dirs = text.split(",").map(d => d.trim()).filter(d => d !== "");
+                                            if (dirs.length === 0) {
+                                                text = Array.from(Config.theme.x11WallpaperDirs || []).join(", ");
+                                                return;
+                                            }
+                                            if (JSON.stringify(dirs) !== JSON.stringify(Array.from(Config.theme.x11WallpaperDirs || []))) {
+                                                GlobalStates.markThemeChanged();
+                                                Config.theme.x11WallpaperDirs = dirs;
                                             }
                                         }
                                     }

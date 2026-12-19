@@ -7,7 +7,7 @@ import Quickshell.Io
 import qs.modules.globals
 
 // Screenshots for the standalone shell (X11, Hyprland), answering the
-// screenshot.* calls the Go daemon served. Frames are grabbed with maim on
+// screenshot.* calls. Frames are grabbed with maim on
 // X11 and grim on Hyprland; region captures crop the frozen frame (what the
 // selection overlay showed) with ImageMagick, so the overlay itself never
 // ends up in the picture.

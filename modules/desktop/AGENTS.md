@@ -3,7 +3,7 @@
 ## OVERVIEW
 Desktop background layer with icon grid, supporting drag-and-drop reordering, thumbnails, and file operations via DesktopService.
 
-Wayland only: `shell.qml` doesn't load it on X11 (`!Platform.isX11`).
+Not loaded in either session: `shell.qml` gates it with `!Platform.standalone`, and `desktop.enabled` is false by default. Whether to keep it is undecided (the maintainer will look at it before Hyprland ships). Its thumbnails come from `berserker dthumbs`.
 
 ## STRUCTURE
 - `Desktop.qml` — PanelWindow with icon grid. Uses WlrLayershell Bottom layer. Grid computed from `iconSize` + `spacingVertical`.

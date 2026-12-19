@@ -15,8 +15,8 @@ QtObject {
     property bool _initialized: false
     signal listCompleted()
 
-    // Persistence + watcher live in the Go daemon; we just re-list on
-    // its "clipboard.refresh" events.
+    // Persistence and the watcher live in LocalClipboard; we just re-list
+    // on its "clipboard.refresh" events.
     property int clipboardWatchHandle: -1
     property bool _watchBound: false
 
@@ -235,7 +235,7 @@ QtObject {
         });
     }
 
-// Copy an item back to the clipboard (the daemon records the copy).
+// Copy an item back to the clipboard (LocalClipboard records the copy).
     function copyItem(id, mime) {
         BackendService.call("clipboard.copy", {id: id, mime: mime || ""}, (result, error) => {
             if (error) {
@@ -309,7 +309,7 @@ QtObject {
         }
     }
 
-// Copy and paste emoji via Ctrl+V (daemon waits for selection ownership).
+// Copy an emoji and type it into the focused window (xdotool / wtype).
     function copyAndTypeEmoji(emojiText) {
         BackendService.call("clipboard.emojiType", {emoji: emojiText}, (result, error) => {
             if (error) {
