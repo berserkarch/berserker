@@ -15,7 +15,7 @@ Backend singletons bridging Wayland protocols, X11 tools (nmcli, upower, wpctl, 
 | **Media** | `MprisController.qml` | MPRIS D-Bus player control |
 | **Notifications** | `Notifications.qml` | D-Bus notification server with persistence |
 | **System Monitor** | `SystemResources.qml` | CPU, RAM, temps and disks from `/proc`, hwmon and `df`; GPUs through `nvidia-smi` and DRM sysfs |
-| **Compositor** | `BerserkerctlService.qml` | Window manager state and `dispatch()`: `X11Wm` on X11, `HyprlandWm` on Hyprland |
+| **Compositor** | `BerserkerctlService.qml` | Window manager state and `dispatch()`: `X11Wm` on X11, `HyprlandWm` on Hyprland (focus from `Hyprland.focusedMonitor`/`activeToplevel`, not the per-object flags, which start empty) |
 | **Visibility** | `Visibilities.qml` | Per-screen UI visibility/layering orchestration |
 | **State** | `StateService.qml` | JSON persistence for session state (tab positions, etc.) |
 | **Focus** | `FocusGrabManager.qml` | Input focus coordination across overlays |
@@ -26,11 +26,11 @@ Backend singletons bridging Wayland protocols, X11 tools (nmcli, upower, wpctl, 
 | **X11: windows** | `X11Wm.qml`, `X11Stacking.qml` | EWMH state and actions for i3 and other X11 WMs |
 | **Shell binds** | `ShellKeybinds.qml` | Writes `~/.config/berserker/i3-binds.conf` (i3) or `hyprland.lua` (Hyprland), reloads the WM after the save |
 | **Standalone: clipboard** | `LocalClipboard.qml` | History; X11 `xclip` + `clipnotify`, Hyprland `wl-paste --watch` + `wl-copy` |
-| **Standalone: notifications** | `LocalNotifications.qml` | Takes over the notification bus from dunst/mako |
+| **Standalone: notifications** | `LocalNotifications.qml` | Takes over the notification bus from dunst/mako; leaves another Quickshell alone, but waits up to 3 s for a restarting one to let go |
 | **Standalone: screenshots** | `LocalScreenshot.qml` | X11 `maim`, Hyprland `grim`; frozen-frame crops with ImageMagick |
 | **X11: previews** | `X11WindowPreviews.qml` | Overview window grabs |
 | **Standalone: wallpaper** | `LocalWallpaper.qml` | X11 `feh`, Hyprland `awww`; `theme.x11WallpaperDirs`; per-monitor wallpapers (`perScreenWallpapers`: feh's one-file-per-Xinerama-monitor, `awww img -o`); GIFs on Hyprland only; wallpaper colours with `matugen` when no preset is set |
-| **Standalone: recording** | `LocalRecorder.qml` | `gpu-screen-recorder`; X11 records the focused window where Wayland uses the portal |
+| **Standalone: recording** | `LocalRecorder.qml` | `gpu-screen-recorder` (`-fallback-cpu-encoding yes` without VA-API); X11 records the focused window where Wayland uses the portal |
 | **Standalone: OCR / QR** | `LocalOcr.qml` | `tesseract` and `zbarimg` on a region grabbed by `LocalScreenshot` |
 | **Standalone: power profiles** | `LocalPowerProfile.qml` | `powerprofilesctl` (optional `power-profiles-daemon`) |
 | **Standalone: game mode** | `LocalGameMode.qml` | State in `states.json`; on Hyprland `CompositorConfig` writes the plain look |

@@ -40,7 +40,7 @@ reuse that name) and what follows for the shell.
 - Branding: About → https://berserkarch.org, Donate → https://thehackersbrain.dev.
 
 ## OVERVIEW
-Berserker is a highly customizable desktop shell built with Quickshell, for X11 (i3) and Hyprland. It is plain Quickshell plus existing tools; Berserk Arch ships it with its i3 edition, and Hyprland support is written but not yet tested in a real session (`docs/hyprland-testing.md`). It provides a unified panel (bar, dock, notch), dashboard, lockscreen, desktop widgets, and notification system, driven by a reactive JSON configuration system. Multi-monitor support via `Variants` on `Quickshell.screens`.
+Berserker is a highly customizable desktop shell built with Quickshell, for X11 (i3) and Hyprland. It is plain Quickshell plus existing tools; Berserk Arch ships it with its i3 edition, and Hyprland support was first run in a real session on 2026-12-19 and mostly passes (`docs/hyprland-testing.md`, open items in `TODO.md`). It provides a unified panel (bar, dock, notch), dashboard, lockscreen, desktop widgets, and notification system, driven by a reactive JSON configuration system. Multi-monitor support via `Variants` on `Quickshell.screens`.
 
 ## STRUCTURE
 ```
@@ -74,7 +74,7 @@ Berserker is a highly customizable desktop shell built with Quickshell, for X11 
 ├── assets/               # Presets (Berserker Default, Liquid Glass), i3 snippet, fonts, sounds
 ├── scripts/              # google_lens.sh
 ├── backend/              # Go `berserker` binary: launcher (starts qs once) + CLI over Quickshell IPC; no daemon
-├── packaging/arch/       # PKGBUILD + install script (built by `make pkg`)
+├── packaging/arch/       # PKGBUILD + berserker.install (post-install notes; built by `make pkg`)
 └── shell.qml             # Entry point: ShellRoot, Variants, service init
 ```
 
@@ -154,8 +154,8 @@ BERSERKER_SHELL=$PWD berserker
 
 # Arch package into dist/ (make pkg-sign also signs it). A release with code
 # changes raises the version (`version` and pkgver in packaging/arch/PKGBUILD,
-# pkgrel back to 1); a packaging-only change raises pkgrel. There is no
-# install script.
+# pkgrel back to 1); a packaging-only change raises pkgrel.
+# berserker.install only prints setup notes.
 make pkg
 ```
 
@@ -169,6 +169,8 @@ make pkg
 - The AI assistant (sidebar, providers, API key store) was removed on purpose; don't bring it back.
 - The `berserker` CLI reaches the running shell through Quickshell's IPC (`qs ipc call <target> ...`): targets `berserker` (run/toggle), `lockscreen`, `brightness`, `wallpaper`, `preset`, `notifications`, `suspend`, `pomodoro`. `qs ipc -p <dir>` picks instances by shell ID, so with two shells running (installed + checkout) it can reach the wrong one; use `--pid`.
 - `berserkerctl` and the Go daemon are gone (removed 2026-12-19); some names (`BerserkerctlService`, `BerserkerctlBackend`) remain as plain QML services. Features offer what the wrapped tool supports, per platform: wallpapers are images with `feh` and images plus GIFs with `awww`; there are no video wallpapers and the shell never draws the wallpaper. Desktop icons (`modules/desktop/`) are not loaded in either session; whether to keep them is undecided.
+- **Quickshell.Hyprland quirks** (found live): `HyprlandMonitor.focused`, `HyprlandToplevel.activated` and `Hyprland.activeToplevel` are empty until focus first moves (compare against `Hyprland.focusedMonitor` instead); lists inside `lastIpcObject` are Qt sequences, so `Array.isArray` is false (use `HyprlandWm.pair()`). Don't bind a `Process`'s `running` and `command` to the same property: `running` can win and start the old command.
+- **Testing live without the user**: run a scratch copy of the checkout with a temporary `IpcHandler` whose function evals an expression, drive it with `qs ipc -p <copy> call ...`, and check with `grim` and `hyprctl`. Stop it with `kill -9`: `qs kill` sometimes crashes Quickshell (an Arch Qt-mismatch problem, not Berserker's), and its crash handler starts the shell again.
 - The changelog is `CHANGELOG.md` (Keep a Changelog format). Update it only when the user asks.
 
 - Some projects to keep in mind for reference:

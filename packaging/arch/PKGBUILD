@@ -8,7 +8,7 @@
 # Keep this list in step with packages.txt.
 
 pkgname=berserker
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=1
 pkgdesc="Desktop shell for Berserk Arch, built on Quickshell (i3/X11 and Wayland)"
 arch=('x86_64')

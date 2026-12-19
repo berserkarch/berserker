@@ -76,7 +76,8 @@ Singleton {
     }
 
     function fileName() {
-        return new Date().toISOString().replace(/\.\d+Z$/, "").replace(/[:.]/g, "-") + ".mp4";
+        // Local time, like screenshots (toISOString would give UTC)
+        return Qt.formatDateTime(new Date(), "yyyy-MM-ddTHH-mm-ss") + ".mp4";
     }
 
     // gpu-screen-recorder's -w target. Wayland records a window through the
@@ -101,7 +102,8 @@ Singleton {
         if (!w)
             return reply(null, params.mode === "region" ? "region is required for region mode" : "unknown mode " + params.mode);
         const out = root.dir + "/" + root.fileName();
-        const argv = ["gpu-screen-recorder", "-f", String(params.framerate > 0 ? params.framerate : 60)].concat(w);
+        // CPU encoding only when the GPU can't encode (no VA-API driver)
+        const argv = ["gpu-screen-recorder", "-f", String(params.framerate > 0 ? params.framerate : 60), "-fallback-cpu-encoding", "yes"].concat(w);
         if (params.audioOut && params.audioIn)
             argv.push("-a", "default_output|default_input");
         else if (params.audioOut)

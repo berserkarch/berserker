@@ -22,7 +22,7 @@ Button {
     readonly property bool isVertical: orientation === "vertical"
     readonly property bool isSeparator: appToplevel?.appId === "SEPARATOR"
     readonly property var desktopEntry: (isSeparator || !appToplevel) ? null : TaskbarApps.getDesktopEntry(appToplevel.appId)
-    readonly property bool appIsActive: !isSeparator && (appToplevel?.toplevels?.some(t => t.activated === true) ?? false)
+    readonly property bool appIsActive: !isSeparator && (appToplevel?.toplevels?.some(t => t?.activated === true) ?? false)
     readonly property bool appIsRunning: !isSeparator && (appToplevel?.toplevelCount ?? 0) > 0
 
     readonly property bool showIndicators: !isSeparator && (Config.dock?.showRunningIndicators ?? true) && appIsRunning

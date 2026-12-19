@@ -3,6 +3,83 @@
 All notable changes to Berserker are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.1] - 2026-12-19
+
+The first run on a real Hyprland session (Hyprland 0.57.2), with fixes for
+what it found. Most of the `docs/hyprland-testing.md` checklist now passes;
+`TODO.md` lists what's left.
+
+### Fixed
+
+- **Hyprland: the launcher, dashboard, notch modules and overview didn't
+  open.** Quickshell's per-monitor `focused` flag and its active window stay
+  empty until focus first moves, so no screen counted as focused. The
+  focused monitor now comes from `Hyprland.focusedMonitor`, and the focused
+  window falls back to Hyprland's own focus history.
+- **Hyprland: the overview showed no window previews.** Window positions and
+  sizes come from Quickshell as Qt lists, not JS arrays, so every window
+  counted as 0×0.
+- **Hyprland: night light didn't turn on.** hyprsunset could start before
+  its temperature was set and exit at once. It's now started explicitly
+  with the temperature.
+- Night light and caffeine are re-applied at startup again. The restore ran
+  before `states.json` had loaded (on i3 too).
+- After a quick restart (`qs kill` then `qs -p`, or the reload shortcut),
+  notifications were dropped for the whole session: the new shell saw the
+  old one still holding the notification name and gave up. It now waits up
+  to 3 s for it to exit (on i3 too).
+- Screen recording works without a VA-API driver: gpu-screen-recorder falls
+  back to CPU encoding when the GPU can't encode.
+- Recording file names use local time, like screenshots, instead of UTC.
+- Two log warnings: dock buttons read a window that had just closed, and the
+  lock screen's media player was missing an import.
+
+## [0.2.0] - 2026-12-19
+
+### Added
+
+- **Hyprland support**, standalone like on i3: plain Quickshell, window and
+  workspace state from `Quickshell.Hyprland`, and existing tools doing the
+  work: `grim`, `wl-clipboard`, `wtype`, `awww`, `hyprsunset`, `hyprpicker`.
+  The lock screen is Berserker's own (`WlSessionLock` with PAM); idle uses
+  Quickshell's `IdleMonitor`.
+- Shell shortcuts and the Settings > Compositor look on Hyprland, written to
+  `~/.config/berserker/hyprland.lua`. Keys Hyprland already binds are left
+  out. `berserker install hyprland` adds the include line.
+- The tools menu wraps existing tools on both platforms:
+  - screen recording with `gpu-screen-recorder`;
+  - OCR and QR with `tesseract` and `zbarimg`;
+  - a colour picker with `xcolor` (X11) or `hyprpicker`;
+  - wallpaper colours with `matugen`;
+  - power profiles with `powerprofilesctl`;
+  - game mode;
+  - link previews.
+- Per-monitor wallpapers with `feh` and `awww img -o`, and
+  `berserker wallpaper <file> -monitor <name>`.
+- Animated GIF wallpapers on Hyprland through `awww`.
+- `docs/hyprland-testing.md`, the test checklist for a real Hyprland login.
+
+### Changed
+
+- `berserker` is now only a launcher plus a CLI that reaches the running
+  shell through `qs ipc`. Its IPC targets are `berserker`, `lockscreen`,
+  `brightness`, `wallpaper`, `preset`, `notifications`, `suspend` and
+  `pomodoro`.
+- The wallpaper is set by `feh` or `awww`; the shell no longer draws it.
+- Versioning: a release with code changes raises the version; a
+  packaging-only change raises `pkgrel`.
+
+### Removed
+
+- The Go daemon, `berserkerctl`, and everything only they used. The Go code
+  went from about 24,700 to 2,000 lines.
+- Video wallpapers, and the wallpaper tint and OLED options: neither tool
+  supports them.
+
+### Fixed
+
+- The i3 lock screen background never showed the wallpaper.
+
 ## [0.1.0] - Unreleased
 
 The first Berserker release: the desktop shell of

@@ -255,7 +255,16 @@ owner() {
 pid=$(owner)
 [ -z "$pid" ] && { echo "free"; exit 0; }
 comm=$(cat /proc/$pid/comm 2>/dev/null)
-case "$comm" in qs|quickshell) echo "kept $comm"; exit 0;; esac
+[ "$pid" = "$PPID" ] && { echo "free"; exit 0; }
+# Another Quickshell: left alone, but on a restart (qs kill; qs -p) the old
+# instance still holds the name while it exits, so give it time to go.
+case "$comm" in qs|quickshell)
+    for i in $(seq 30); do
+        [ -z "$(owner)" ] && { echo "free"; exit 0; }
+        sleep 0.1
+    done
+    echo "kept $comm"; exit 0;;
+esac
 kill "$pid" 2>/dev/null
 for i in $(seq 30); do
     [ -z "$(owner)" ] && { echo "took $comm"; exit 0; }

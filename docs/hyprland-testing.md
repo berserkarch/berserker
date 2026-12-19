@@ -48,11 +48,18 @@ package: install `hyprland` and the Berserker package as above, make
 `config/share/hyprland/`, make the step 2 edits in the clone, then steps 3
 and 4.
 
+If the edition's files were copied into `~/.config/hypr/lib/berserk/`
+instead (the `require("berserk")` layout), make the step 2 edits there; no
+sudo is needed.
+
 ### Reading the log
 
 Start the shell from a terminal inside Hyprland to see its log:
 `qs kill -p /usr/share/berserker; qs -p /usr/share/berserker` (or `qs -p .`
-in a checkout). `qs log -p /usr/share/berserker` shows a running shell's
+in a checkout). With Arch's `quickshell` built against an
+older Qt than the one installed, `qs kill` sometimes crashes Quickshell,
+and its crash handler starts the shell again; check `qs list --all` and
+stop leftovers with `kill -9`. `qs log -p /usr/share/berserker` shows a running shell's
 log. For a report, the log plus `hyprctl version` and the failing row of
 the checklist below is enough.
 
@@ -90,12 +97,44 @@ the checklist below is enough.
 | Game mode | Turning it on drops animations, blur, shadows, gaps and rounding after the reload; off restores the look | `LocalGameMode.qml`, `CompositorConfig.gameModeExpression` |
 | Link previews | Copying a web link shows its preview in the clipboard history | `LocalLinkPreview.qml`, `LinkPreviewParse.js` |
 
-## Unverified assumptions
+## Results of the first live run
 
-- `Hyprland.dispatch()` with `hl.dsp.*` Lua strings when Hyprland reports
-  `usingLua` (the forms come from axctl, which used the same socket).
+On 2026-12-19, on Hyprland 0.57.2 (bare metal, Intel Tiger Lake, one
+1920x1080 HDMI monitor at scale 1), with Berserker 0.2.0 and fixes that went into 0.2.1. The rows
+were driven from a terminal: IPC calls into the running shell, `grim`
+screenshots and `hyprctl` checks. No real clicks were possible (there's no
+pointer-injection tool without root).
+
+- **Pass:** Startup, Workspaces, Windows, Notifications, Launcher,
+  Clipboard, Emoji, Screenshots, Wallpaper, Per-monitor wallpaper (set and
+  cleared on one monitor), GIF wallpaper, Night light, Lock (lock and
+  unlock over IPC), Look, Screen recording (screen, region, audio), OCR
+  and QR, Wallpaper colours, Power profiles (hidden without the daemon),
+  Game mode, Link previews.
+- **Fixed in 0.2.1:** focused monitor and window empty at startup (no
+  module opened), overview previews (window geometry read as 0x0), night
+  light not starting, night light and caffeine not restored, notifications
+  dropped after a quick restart, recording without a VA-API driver.
+- **Not yet checked:** Overview drag, Multi-monitor and HiDPI, Tray menus
+  (opening on click), Idle, Screen off, Log out, Colour picker, Mirror,
+  window recording through the portal, a password unlock typed by hand,
+  `berserker wallpaper -monitor`. See `TODO.md`.
+
+## Assumptions
+
+Confirmed on the live session:
+
+- `Hyprland.dispatch()` takes the `hl.dsp.*` Lua strings when Hyprland
+  reports `usingLua`: focus, move to workspace, close and relative
+  workspace switching all worked.
 - `hyprctl binds -j` reports `modmask` and `key` the way `ShellKeybinds`
-  compares them (`modmask|lower-case key`).
+  compares them (`modmask|lower-case key`): the conflicts it found match
+  the edition's binds.
+- Hyprland accepts the generated `hl.bind` (including `release = true`)
+  and `hl.config` calls with no config errors.
+
+Still unverified:
+
 - A release bind on a modifier (`SUPER + Super_L`, `release = true`) fires
   only on a clean tap of Super, as `--release` does on i3.
 - Focus history (`focusHistoryID`) updates soon enough after the refresh

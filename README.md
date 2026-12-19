@@ -167,9 +167,9 @@ tool plays video.
 
 ## Hyprland
 
-Hyprland is the only Wayland target. Support is written but hasn't been
-tested on a real Hyprland session yet (`docs/hyprland-testing.md` is the
-checklist). Berserker runs there the way it does on i3, with the same look:
+Hyprland is the only Wayland target. It was first run on a real Hyprland
+0.57 session on 2026-12-19, and most of the checklist in
+`docs/hyprland-testing.md` passes; `TODO.md` lists what's left. Berserker runs there the way it does on i3, with the same look:
 plain Quickshell, window and workspace state from Quickshell's Hyprland
 module, and existing tools doing the work: `grim` (screenshots),
 `wl-clipboard` (clipboard), `wtype` (emoji), `awww` (wallpaper, including
@@ -181,8 +181,8 @@ Berserker writes its binds and the look from Settings > Compositor to
 `~/.config/berserker/hyprland.lua`; `berserker install hyprland` adds the
 line that loads it to `~/.config/hypr/hyprland.lua`. Start `berserker` from
 the Hyprland config instead of waybar, and don't run dunst or `cliphist`
-alongside it. Other Wayland compositors aren't supported. Until Hyprland is
-tested, use the i3 edition.
+alongside it. Other Wayland compositors aren't supported. The i3 edition is
+still the one Berserk Arch ships.
 
 ## Dependencies
 
@@ -206,6 +206,10 @@ XEmbed tray icons), `bluez`/`bluez-utils`/`blueman` (Bluetooth),
 monitor brightness), `tmux`, `wireplumber`, `power-profiles-daemon` (power
 profile switcher; conflicts with `tlp`) and other `tesseract-data-*`
 languages for OCR.
+
+Screen recording encodes on the GPU through VA-API, which needs your GPU's
+driver (`intel-media-driver` for recent Intel, `libva-mesa-driver` for AMD).
+Without one it falls back to CPU encoding, which works but costs more CPU.
 
 The Phosphor icon font has no repo package, so it's bundled in
 `assets/fonts/phosphor` (MIT license).

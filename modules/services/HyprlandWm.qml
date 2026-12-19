@@ -112,6 +112,12 @@ Singleton {
         return address === "" || address.startsWith("0x") ? address : "0x" + address;
     }
 
+    // [x, y] from a pair in lastIpcObject: Qt hands lists over as
+    // sequences, not JS arrays, so Array.isArray is false for them.
+    function pair(value) {
+        return value && value.length === 2 ? [Number(value[0]), Number(value[1])] : [0, 0];
+    }
+
     function workspaceRef(ws) {
         return ws ? {id: ws.id, name: ws.name, identity: ws.name} : {id: 0, name: "", identity: ""};
     }
@@ -124,7 +130,7 @@ Singleton {
         return {
             id: mon.name,
             name: mon.name,
-            focused: mon.focused,
+            focused: mon === Hyprland.focusedMonitor,
             width: mon.width,
             height: mon.height,
             logicalWidth: Math.round((rotated ? mon.height : mon.width) / scale),
@@ -149,6 +155,7 @@ Singleton {
 
         const focusedMonitor = Hyprland.focusedMonitor;
         const focusedWorkspace = Hyprland.focusedWorkspace;
+        const activeToplevel = Hyprland.activeToplevel;
 
         const monitorObjects = Hyprland.monitors.values;
         const monitors = monitorObjects.map(mon => root.monitorState(mon));
@@ -190,10 +197,13 @@ Singleton {
                 hidden: hidden,
                 visible: !hidden && ws !== null && shown[ws.name] === true,
                 mapped: ipc.mapped !== false,
-                at: Array.isArray(ipc.at) ? ipc.at : [0, 0],
-                size: Array.isArray(ipc.size) ? ipc.size : [0, 0],
+                at: root.pair(ipc.at),
+                size: root.pair(ipc.size),
                 xwayland: Boolean(ipc.xwayland),
-                is_focused: t.activated,
+                // Quickshell learns the active window from Hyprland's
+                // activewindow event, so it's null until focus first
+                // moves; until then Hyprland's own focus history says.
+                is_focused: activeToplevel ? t === activeToplevel : (ipc.focusHistoryID === 0 && ws === focusedWorkspace),
                 focusHistoryID: ipc.focusHistoryID ?? 999999
             };
         });

@@ -151,11 +151,17 @@ edition would need, for the maintainer to decide:
   both `cliphist` watchers (`extra.lua`). Berserker is the notification
   server, and its clipboard history (pins, aliases) runs its own
   `wl-paste --watch`; with `cliphist` too, every copy is stored twice.
-  `SUPER+V` (the `cliphist` rofi picker) would then open Berserker's
-  clipboard instead.
-- Keep `awww-daemon`: Berserker sets the wallpaper picked in its
-  Wallpapers tab through `awww` (and starts the daemon if it isn't
-  running).
+  Also drop the `SUPER+V` bind (`init.lua`, the `cliphist` rofi picker):
+  seen live on 2026-12-19, Berserker leaves the key alone because the
+  edition binds it, so `SUPER+V` keeps opening an empty `cliphist` list
+  and Berserker's clipboard gets no key at all.
+- Keep `awww-daemon`, but drop the `awww img` of the default wallpaper
+  that follows it in `init.lua` (or run it only when
+  `~/.local/state/berserker/wallpaper.json` doesn't exist). Berserker sets
+  and restores the wallpaper picked in its Wallpapers tab through `awww`
+  (and starts the daemon if it isn't running). The edition's `sleep 1 &&
+  awww img ...` races with that restore at login and can put the default
+  back.
 - Include Berserker's generated file, best at the end of `init.lua` so
   existing users get it too:
   `pcall(dofile, (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/berserker/hyprland.lua")`.
@@ -169,11 +175,15 @@ edition would need, for the maintainer to decide:
 - Dependencies: `berserker`; `waybar`, `dunst` and `cliphist` are no longer
   needed. `rofi` stays for the launch scripts and the cheat sheet.
 - Key conflicts. Berserker leaves out any key Hyprland already binds (read
-  from `hyprctl binds -j`), which on this config means lock (`SUPER+L`,
+  from `hyprctl binds -j`), which on this config means clipboard
+  (`SUPER+V`, the `cliphist` picker), lock (`SUPER+L`,
   focus right), overview (`SUPER+Tab`, previous workspace), tools
   (`SUPER+S`, scratchpad), screenshot (`SUPER+Shift+S`, move to scratchpad)
   and the media, volume and brightness keys (bound to `wpctl`,
-  `brightnessctl` and `playerctl` directly).
+  `brightnessctl` and `playerctl` directly). Confirmed on a live session:
+  the conflict check works, but it leaves clipboard, lock, overview and
+  tools with no key. The edition should free some of these keys or give
+  them to Berserker (open item in `TODO.md`).
 
 ## The `berserk` tool manager
 

@@ -151,12 +151,6 @@ Singleton {
             if (service.notify !== undefined)
                 service.notify = (event, data) => root.emit(event, data);
         }
-        // Re-apply saved night light and caffeine state on startup.
-        const nl = root.nightLight();
-        if (nl.active)
-            root.applyNightLight(nl);
-        if (root.states.caffeine === true)
-            root.applyCaffeine(true);
     }
 
     // ---- colour picker: xcolor (X11) or hyprpicker (Hyprland) prints the
@@ -287,20 +281,25 @@ Singleton {
     // light is on (hyprsunsetProc below).
     property int hyprsunsetTemp: 0
 
+    // Started by hand, not bound: a binding on running could start it
+    // before its command had the new temperature (hyprsunset -t 0 exits),
+    // and the exit then breaks the binding.
     Process {
         id: hyprsunsetProc
-        running: Platform.isHyprland && root.hyprsunsetTemp > 0
-        command: Platform.tiedToShell(["hyprsunset", "-t", String(root.hyprsunsetTemp)])
     }
 
     function applyNightLight(state) {
         if (Platform.isHyprland) {
             const temp = state.active ? state.temp : 0;
-            if (temp === root.hyprsunsetTemp)
+            if (temp === root.hyprsunsetTemp && hyprsunsetProc.running === (temp > 0))
                 return;
+            root.hyprsunsetTemp = temp;
             // Restart with the new temperature
-            root.hyprsunsetTemp = 0;
-            Qt.callLater(() => root.hyprsunsetTemp = temp);
+            hyprsunsetProc.running = false;
+            if (temp > 0) {
+                hyprsunsetProc.command = Platform.tiedToShell(["hyprsunset", "-t", String(temp)]);
+                Qt.callLater(() => hyprsunsetProc.running = true);
+            }
             return;
         }
         if (state.active)
@@ -413,7 +412,24 @@ Singleton {
                 console.warn("LocalBackend: states.json is not valid JSON:", e);
                 root.states = {};
             }
+            root.restoreStates();
         }
+        onLoadFailed: root.restoreStates()
+    }
+
+    // Re-apply saved night light and caffeine once states.json is read
+    // (it loads after Component.onCompleted).
+    property bool statesRestored: false
+
+    function restoreStates() {
+        if (root.statesRestored)
+            return;
+        root.statesRestored = true;
+        const nl = root.nightLight();
+        if (nl.active)
+            root.applyNightLight(nl);
+        if (root.states.caffeine === true)
+            root.applyCaffeine(true);
     }
 
     function saveStates() {
