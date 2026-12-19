@@ -104,7 +104,7 @@ build() {
 
 check() {
   cd "berserker-$pkgver/backend"
-  CGO_ENABLED=0 go test -mod=vendor ./cmd/... ./pkg/paths
+  CGO_ENABLED=0 go test -mod=vendor ./...
 }
 
 package() {

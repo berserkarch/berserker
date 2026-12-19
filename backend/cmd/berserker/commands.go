@@ -1,326 +1,206 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
-	"syscall"
 )
 
-func isSocketUp() bool {
-	_, err := os.Stat(socketPath())
-	return err == nil || isPipe(socketPath()) || isUnixSocket(socketPath())
+// Berserker writes its binds (and on Hyprland its look) to a file of its
+// own in ~/.config/berserker; the window manager's config has to load it.
+// `berserker install <wm>` adds that line under a "Berserker" comment,
+// `berserker remove <wm>` takes both out again. ShellKeybinds.qml looks
+// for the same file name to tell whether the binds are loaded.
+
+// wmTarget is one window manager's config and the line that loads
+// Berserker's file from it.
+type wmTarget struct {
+	name     string
+	config   string // the window manager's config file
+	marker   string // comment line above the include
+	include  string // the line that loads Berserker's file
+	ours     string // a line naming this is already an include of our file
+	alsoRead []string
 }
 
-func isPipe(path string) bool {
-	info, err := os.Stat(path)
-	if err != nil {
-		return false
+func configHome() string {
+	if dir := os.Getenv("XDG_CONFIG_HOME"); dir != "" {
+		return dir
 	}
-	return info.Mode()&os.ModeNamedPipe != 0
+	return filepath.Join(os.Getenv("HOME"), ".config")
 }
 
-func isUnixSocket(path string) bool {
-	info, err := os.Stat(path)
-	if err != nil {
-		return false
-	}
-	return info.Mode()&os.ModeSocket != 0
-}
+// editionHyprlandInit is the Hyprland edition's own config, which may load
+// Berserker's file for every user.
+const editionHyprlandInit = "/usr/share/berserkarch/configs/hyprland/berserk/init.lua"
 
-// detachAttr returns process attributes for full detach.
-func detachAttr() *syscall.SysProcAttr {
-	return &syscall.SysProcAttr{Setsid: true}
-}
-
-func runInstall(targets []string) {
-	target := ""
-	if len(targets) > 0 {
-		target = targets[0]
-	}
-	switch target {
+func wmTargetFor(name string) (wmTarget, bool) {
+	cfg := configHome()
+	switch name {
+	case "i3":
+		file := filepath.Join(cfg, "berserker", "i3-binds.conf")
+		return wmTarget{
+			name:    "i3",
+			config:  filepath.Join(cfg, "i3", "config"),
+			marker:  "# Berserker",
+			include: "include " + file,
+			ours:    "berserker/i3-binds.conf",
+		}, true
 	case "hyprland":
-		installHyprland()
-	case "niri":
-		installSimpleTarget(niriConfig)
-	case "mango":
-		installSimpleTarget(mangoConfig)
-	default:
-		fmt.Printf("Error: Unknown target '%s'. Supported: hyprland, niri, mango\n", target)
-		os.Exit(1)
+		file := filepath.Join(cfg, "berserker", "hyprland.lua")
+		return wmTarget{
+			name:     "Hyprland",
+			config:   filepath.Join(cfg, "hypr", "hyprland.lua"),
+			marker:   "-- Berserker",
+			include:  fmt.Sprintf("pcall(dofile, %q)", file),
+			ours:     "berserker/hyprland.lua",
+			alsoRead: []string{editionHyprlandInit},
+		}, true
 	}
+	return wmTarget{}, false
 }
 
-func runRemove(targets []string) {
-	target := ""
-	if len(targets) > 0 {
-		target = targets[0]
-	}
-	switch target {
-	case "hyprland":
-		removeHyprland()
-	case "niri":
-		removeSimpleTarget(niriConfig)
-	case "mango":
-		removeSimpleTarget(mangoConfig)
-	default:
-		fmt.Printf("Error: Unknown target '%s'. Supported: hyprland, niri, mango\n", target)
-		os.Exit(1)
-	}
-}
-
-// Block detection markers — the first line of each block is the stable
-// identity used for both append detection and removal. Using the inner
-// content (e.g. the loadfile(...)() line, or the include/source path) was
-// fragile: if the user edited the inner path, the next run of
-// `berserker install <target>` would not match the marker and would re-append
-// the entire block, producing duplicate imports. The comment line at the
-// top of the block is immutable and unique to Berserker, which is why
-// removeBlock already lists "# Berserker", "-- Berserker", and "// Berserker" in
-// its isRemove set — we now use the same convention for detection.
-const (
-	hyprLuaMarker  = "-- Berserker"
-	hyprConfMarker = "# Berserker"
-)
-
-const hyprConfBlock = `# Berserker
-source = ~/.local/share/berserker/hyprland.conf
-
-# OVERRIDES
-# Down here you can write or source anything that you want to override from Berserker's settings.
-`
-
-const hyprLuaBlock = `-- Berserker
-loadfile(os.getenv("HOME") .. "/.local/share/berserker/hyprland.lua")()
-
--- OVERRIDES
--- Down here you can write or source anything that you want to override from Berserker's settings.
-`
-
-// simpleTarget describes a compositor whose Berserker integration is a single
-// include/source line in one config file. Hyprland is the exception with
-// both .conf and .lua sides.
-type simpleTarget struct {
-	name    string
-	relDir  string // under ~/.config
-	relFile string // config file path under relDir
-	marker  string // exact source line to detect presence / remove
-	header  string // language-specific comment marker for the block
-}
-
-var niriConfig = simpleTarget{
-	name:    "Niri",
-	relDir:  "niri",
-	relFile: "config.kdl",
-	marker:  `include "~/.local/share/berserker/niri.kdl"`,
-	header:  "//",
-}
-
-var mangoConfig = simpleTarget{
-	name:    "Mango",
-	relDir:  "mango",
-	relFile: "config.conf",
-	marker:  `source = ~/.local/share/berserker/mango.conf`,
-	header:  "#",
-}
-
-func installHyprland() {
-	home, _ := os.UserHomeDir()
-	hyprDir := filepath.Join(home, ".config/hypr")
-	os.MkdirAll(hyprDir, 0o755)
-	luaPath := filepath.Join(hyprDir, "hyprland.lua")
-	confPath := filepath.Join(hyprDir, "hyprland.conf")
-
-	if isHomeManagerManaged(luaPath) || isHomeManagerManaged(confPath) {
-		printHomeManagerHyprlandGuidance(luaPath, confPath)
-		return
-	}
-
-	if fileExists(luaPath) || !fileExists(confPath) {
-		appendBlock(luaPath, hyprLuaMarker, hyprLuaBlock)
-	} else {
-		appendBlock(confPath, hyprConfMarker, hyprConfBlock)
-	}
-}
-
-func removeHyprland() {
-	home, _ := os.UserHomeDir()
-	hyprDir := filepath.Join(home, ".config/hypr")
-	luaPath := filepath.Join(hyprDir, "hyprland.lua")
-	confPath := filepath.Join(hyprDir, "hyprland.conf")
-	if isHomeManagerManaged(luaPath) || isHomeManagerManaged(confPath) {
-		return
-	}
-	removeBlock(luaPath, hyprLuaMarker)
-	removeBlock(confPath, hyprConfMarker)
-}
-
-// isHomeManagerManaged returns true when path is a symlink whose target
-// lives inside the Nix store, which is the home-manager pattern (HM places
-// every managed file under <store-path>/home-manager-files/...). Writing
-// through such a symlink fails with EACCES because the target is read-only.
-//
-// We use Lstat to detect the symlink itself, then Readlink to grab the
-// raw target string. Readlink is preferred over EvalSymlinks here: it does
-// not require the target to exist (HM never leaves dangling symlinks, but
-// a partially-activated state or a manual rm -rf can), and it returns the
-// link text exactly as written by HM, which is always an absolute
-// /nix/store/... path.
-func isHomeManagerManaged(path string) bool {
-	info, err := os.Lstat(path)
-	if err != nil {
-		return false
-	}
-	if info.Mode()&os.ModeSymlink == 0 {
-		return false
-	}
-	target, err := os.Readlink(path)
-	if err != nil {
-		return false
-	}
-	return strings.HasPrefix(target, "/nix/store/")
-}
-
-func printHomeManagerHyprlandGuidance(luaPath, confPath string) {
-	managed := luaPath
-	if isHomeManagerManaged(confPath) {
-		managed = confPath
-	}
-	fmt.Fprintf(os.Stderr,
-		"Berserker: %s is managed by home-manager (symlink into /nix/store).\n"+
-			"Berserker will not modify it directly. Add this to your home.nix instead:\n\n"+
-			"  wayland.windowManager.hyprland.enable = false;\n"+
-			"  xdg.configFile.\"hypr/hyprland.lua\".text = ''\n"+
-			"    loadfile(os.getenv(\"HOME\") .. \"/.local/share/berserker/hyprland.lua\")()\n\n"+
-			"    -- OVERRIDES (hl.* API, Hyprland >=0.56)\n"+
-			"    hl.config({ input = { kb_layout = \"latam\" } })\n"+
-			"    hl.monitor({ output = \"\", mode = \"preferred\", scale = 1 })\n"+
-			"    hl.bind(\"SUPER + Return\", hl.dsp.exec_cmd(\"kitty\"))\n"+
-			"  '';\n\n"+
-			"Berserker regenerates ~/.local/share/berserker/hyprland.lua on every\n"+
-			"theme/gaps/binds change — no rebuild required for cosmetic tweaks.\n",
-		managed)
-}
-
-func installSimpleTarget(t simpleTarget) {
-	home, _ := os.UserHomeDir()
-	dir := filepath.Join(home, ".config", t.relDir)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-		return
-	}
-	path := filepath.Join(dir, t.relFile)
-	block := fmt.Sprintf("%s Berserker\n%s\n\n%s OVERRIDES\n%s Down here you can write or %s anything that you want to override from Berserker's settings.\n",
-		t.header, t.marker, t.header, t.header, includeKeyword(t.name))
-	// Use the comment marker (first line) as the detection key, not the
-	// inner include/source path — see hyprLuaMarker/hyprConfMarker above
-	// for the rationale.
-	appendBlock(path, t.header+" Berserker", block)
-}
-
-func removeSimpleTarget(t simpleTarget) {
-	home, _ := os.UserHomeDir()
-	path := filepath.Join(home, ".config", t.relDir, t.relFile)
-	removeBlock(path, t.header+" Berserker")
-}
-
-func includeKeyword(compositor string) string {
-	if compositor == "Mango" {
-		return "source"
-	}
-	return "include"
-}
-
-func appendBlock(path, source, block string) {
-	if fileExists(path) {
-		data, err := os.ReadFile(path)
-		if err == nil && strings.Contains(string(data), source) {
-			fmt.Printf("Berserker block already present in %s\n", path)
-			return
-		}
-	}
-	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-		return
-	}
-	defer f.Close()
-	info, _ := f.Stat()
-	if info.Size() > 0 {
-		fmt.Fprintf(f, "\n%s\n", block)
-	} else {
-		fmt.Fprintf(f, "%s\n", block)
-	}
-	fmt.Printf("Added Berserker block to %s\n", path)
-}
-
-func removeBlock(path, source string) {
-	if !fileExists(path) {
-		return
-	}
-	in, err := os.Open(path)
-	if err != nil {
-		return
-	}
-	defer in.Close()
-
-	lines := []string{}
-	isRemove := func(line string) bool {
-		trimmed := strings.TrimSuffix(line, "\r")
-		return trimmed == source ||
-			trimmed == "# Berserker" ||
-			trimmed == "-- Berserker" ||
-			trimmed == "// Berserker" ||
-			trimmed == "# OVERRIDES" ||
-			trimmed == "-- OVERRIDES" ||
-			trimmed == "// OVERRIDES" ||
-			trimmed == "# Down here you can write or source anything that you want to override from Berserker's settings." ||
-			trimmed == "-- Down here you can write or source anything that you want to override from Berserker's settings." ||
-			trimmed == "// Down here you can write or include anything that you want to override from Berserker's settings."
-	}
-
-	sc := bufio.NewScanner(in)
-	for sc.Scan() {
-		lines = append(lines, sc.Text())
-	}
-	out := []string{}
-	for i, line := range lines {
-		next := ""
-		if i+1 < len(lines) {
-			next = lines[i+1]
-		}
-		prev := ""
-		if i > 0 {
-			prev = lines[i-1]
-		}
-		if isRemove(line) {
+// hasInclude reports whether a config loads our file: a line, not a
+// comment, that names it.
+func hasInclude(content, ours, commentPrefix string) bool {
+	for _, line := range strings.Split(content, "\n") {
+		t := strings.TrimSpace(line)
+		if strings.HasPrefix(t, commentPrefix) {
 			continue
 		}
-		if line == "" && (isRemove(prev) || isRemove(next)) {
+		if strings.Contains(t, ours) {
+			return true
+		}
+	}
+	return false
+}
+
+// withInclude returns content with the marker and include appended.
+func withInclude(content string, t wmTarget) string {
+	block := t.marker + "\n" + t.include + "\n"
+	if content == "" {
+		return block
+	}
+	if !strings.HasSuffix(content, "\n") {
+		content += "\n"
+	}
+	return content + "\n" + block
+}
+
+// withoutInclude returns content without our marker and include lines, and
+// without the blank line that came before the marker.
+func withoutInclude(content string, t wmTarget) (string, bool) {
+	lines := strings.Split(content, "\n")
+	out := make([]string, 0, len(lines))
+	removed := false
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == t.marker || trimmed == t.include {
+			removed = true
+			if trimmed == t.marker && len(out) > 0 && strings.TrimSpace(out[len(out)-1]) == "" {
+				out = out[:len(out)-1]
+			}
 			continue
 		}
 		out = append(out, line)
 	}
-	os.WriteFile(path, []byte(strings.Join(out, "\n")+"\n"), 0o644)
-	fmt.Printf("Removed Berserker block from %s\n", path)
+	return strings.Join(out, "\n"), removed
 }
 
-func runShellScript(script string, args ...string) (string, error) {
-	out, err := exec.Command("bash", append([]string{script}, args...)...).Output()
-	return strings.TrimSpace(string(out)), err
-}
-
-func doSuspend() {
-	if _, err := exec.LookPath("systemctl"); err == nil {
-		exec.Command("systemctl", "suspend").Run()
-	} else if _, err := exec.LookPath("loginctl"); err == nil {
-		exec.Command("loginctl", "suspend").Run()
-	} else {
-		exec.Command("dbus-send", "--system", "--print-reply",
-			"--dest=org.freedesktop.login1", "/org/freedesktop/login1",
-			"org.freedesktop.login1.Manager.Suspend", "boolean:true").Run()
+func commentPrefix(t wmTarget) string {
+	if strings.HasPrefix(t.marker, "--") {
+		return "--"
 	}
+	return "#"
+}
+
+func runInstall(args []string) int {
+	t, ok := wmTargetFor(firstArg(args))
+	if !ok {
+		fmt.Fprintln(os.Stderr, "Usage: berserker install <i3|hyprland>")
+		return 2
+	}
+	if t.name == "Hyprland" && !fileExists(t.config) && fileExists(filepath.Join(filepath.Dir(t.config), "hyprland.conf")) {
+		fmt.Fprintf(os.Stderr, "Error: %s uses hyprland.conf; Berserker's binds need Hyprland's Lua config (hyprland.lua).\n", t.name)
+		return 1
+	}
+	data, err := os.ReadFile(t.config)
+	if err != nil && !os.IsNotExist(err) {
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		return 1
+	}
+	content := string(data)
+	if hasInclude(content, t.ours, commentPrefix(t)) {
+		fmt.Printf("%s already loads Berserker's binds.\n", t.config)
+		return 0
+	}
+	for _, other := range t.alsoRead {
+		if extra, err := os.ReadFile(other); err == nil && hasInclude(string(extra), t.ours, commentPrefix(t)) {
+			fmt.Printf("%s already loads Berserker's binds.\n", other)
+			return 0
+		}
+	}
+	if err := os.MkdirAll(filepath.Dir(t.config), 0o755); err != nil {
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		return 1
+	}
+	if err := os.WriteFile(t.config, []byte(withInclude(content, t)), 0o644); err != nil {
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		return 1
+	}
+	fmt.Printf("Added Berserker's binds to %s; they apply when %s reloads.\n", t.config, t.name)
+	return 0
+}
+
+func runRemove(args []string) int {
+	t, ok := wmTargetFor(firstArg(args))
+	if !ok {
+		fmt.Fprintln(os.Stderr, "Usage: berserker remove <i3|hyprland>")
+		return 2
+	}
+	data, err := os.ReadFile(t.config)
+	if err != nil {
+		if os.IsNotExist(err) {
+			fmt.Printf("%s doesn't exist; nothing to remove.\n", t.config)
+			return 0
+		}
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		return 1
+	}
+	out, removed := withoutInclude(string(data), t)
+	if !removed {
+		fmt.Printf("%s has no Berserker line.\n", t.config)
+		return 0
+	}
+	if err := os.WriteFile(t.config, []byte(out), 0o644); err != nil {
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		return 1
+	}
+	fmt.Printf("Removed Berserker's binds from %s.\n", t.config)
+	return 0
+}
+
+func firstArg(args []string) string {
+	if len(args) > 0 {
+		return args[0]
+	}
+	return ""
+}
+
+// doSuspend suspends through systemd-logind.
+func doSuspend() int {
+	for _, argv := range [][]string{{"systemctl", "suspend"}, {"loginctl", "suspend"}} {
+		if _, err := exec.LookPath(argv[0]); err != nil {
+			continue
+		}
+		if err := exec.Command(argv[0], argv[1:]...).Run(); err != nil {
+			fmt.Fprintln(os.Stderr, "Error:", err)
+			return 1
+		}
+		return 0
+	}
+	fmt.Fprintln(os.Stderr, "Error: neither systemctl nor loginctl was found")
+	return 1
 }

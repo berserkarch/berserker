@@ -1,34 +1,28 @@
 # SCRIPTS KNOWLEDGE BASE
 
 ## OVERVIEW
-Remaining Bash utilities. All Python and most Bash logic has moved into the Go backend (`backend/`): services (`systemmonitor`, `sleep`, `weather`, `clipboard`, `network`, `brightness`, `config`, `linkpreview`, `screenshot`, `recorder`) and CLI subcommands (`colorpicker`, `ocr`, `qr`, `lockwall`, `thumbs`, `dthumbs`, `writeshader`). The scripts below are thin external-tool wrappers kept for compositor/tooling edge cases.
+`scripts/` holds the shell scripts that are easier to keep as files. Most tool
+wrappers live inline in the QML services (`Process` + a tool) or in the
+`berserker` binary's commands; there is no daemon.
 
 ## WHERE TO LOOK
 | Script | Language | Called By | Role |
 |--------|----------|-----------|------|
-| `google_lens.sh` | Bash | ToolsMenu / Screenshot svc | Google Lens image search (takes image path as $1) |
-| `brightness_list.sh` | Bash | Go brightness cmd | Enumerates available brightness devices |
+| `google_lens.sh` | Bash | ToolsMenu / Screenshot | Google Lens image search (takes image path as $1) |
 
-## MIGRATED (removed from scripts/)
-| Former script | Go equivalent |
-|---------------|---------------|
-| `system_monitor.py` | `svc/systemmonitor` (IPC) |
-| `weather.sh` | `svc/weather` (IPC) |
-| `clipboard_watch.sh` | `svc/clipboard` watch (IPC) |
-| `clipboard_check.sh`, `clipboard_insert.sh` | `svc/clipboard` native capture+insert (encrypted SQLite via ncruces driver) |
-| `sleep_monitor.sh`, `loginlock.sh` | `svc/sleep` (IPC) |
-| `daemon_priority.sh` | CLI `runShell()` |
-| `link_preview.py` | `svc/linkpreview` (IPC) |
-| `colorpicker.py` + old colorpicker path | CLI `berserker colorpicker` (DMS loupe, wlr-screencopy) |
-| `lockwall.py` | CLI `berserker lockwall` |
-| `thumbgen.py` | CLI `berserker thumbs` |
-| `desktop_thumbgen.py` | CLI `berserker dthumbs` |
-| `ocr.sh` | CLI `berserker ocr [langs]` |
-| `qr_scan.sh` | CLI `berserker qr` |
-| `wf-record.sh` | IPC `recorder.start/stop` (gpu-screen-recorder owned by backend) |
+## WHERE THE OLD SCRIPTS WENT
+| Feature | Now |
+|---------|-----|
+| System monitor | `SystemResources.qml` (`/proc`, hwmon, `df`, `nvidia-smi`, DRM sysfs) |
+| Weather, night light, caffeine, network, sleep inhibitor | `LocalBackend.qml` |
+| Clipboard | `LocalClipboard.qml` (`xclip`/`clipnotify` on X11, `wl-clipboard` on Hyprland) |
+| Link previews | `LocalLinkPreview.qml` + `LinkPreviewParse.js` |
+| Colour picker | `LocalBackend.pickColor` (`xcolor` / `hyprpicker`) |
+| OCR, QR | `LocalOcr.qml` (`tesseract`, `zbarimg`) |
+| Screen recording | `LocalRecorder.qml` (`gpu-screen-recorder`) |
+| Lock-screen frames, wallpaper/desktop thumbnails | `berserker lockwall` / `thumbs` / `dthumbs` (used only by the shell-drawn wallpaper and desktop icons) |
 
 ## CONVENTIONS
-- **Communication**: Scripts output to stdout; QML reads via `Process` + `SplitParser` or `StdioCollector`.
-- **Format**: Bash scripts output line-delimited text.
-- **Dependencies**: Scripts assume tools are installed (`wl-paste`, `wl-copy`, `tesseract`, `brightnessctl`). The BerserkArch package (see packages.txt) handles dependencies. Screenshots/recording/colorpicker/OCR/QR no longer need grim, ImageMagick, zbar or slurp (region selection reuses the QML screenshot overlay; QR/barcodes decode in pure Go via gozxing).
-- **Error handling**: Scripts should exit cleanly on missing tools; QML services provide fallback values.
+- Scripts print to stdout; QML reads it through `Process` + `StdioCollector` or `SplitParser`.
+- The tools they call are package dependencies (`packages.txt`, the PKGBUILD).
+- Exit cleanly when a tool is missing; the QML side keeps its fallback values.

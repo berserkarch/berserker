@@ -7,10 +7,12 @@ import Quickshell.Io
 import qs.modules.globals
 import qs.config
 
-// WallpaperCommandService is the QML subscriber for the "wallpaper" IPC
-// service. The CLI dispatches a one-shot `wallpaper.set` event with the
-// file path and optional scheme/oled/tint/monitor overrides; this
-// service applies them through the same Wallpaper.qml API the UI uses.
+// WallpaperCommandService is the `berserker wallpaper` command's side in
+// the shell, reached through Quickshell's IPC (`qs ipc call wallpaper set
+// '<json>'`). The JSON has the file path and optional scheme/oled/tint/
+// monitor overrides; they are applied through the same wallpaper manager
+// API the UI uses (LocalWallpaper in the standalone shell, which takes
+// any path and sets one wallpaper for every screen).
 //
 // The `-oled` and `-tint` flags are run-time toggles: they don't persist
 // to the JSON config on disk. We achieve that by suspending the Config
@@ -31,12 +33,23 @@ import qs.config
 Singleton {
     id: root
 
-    Component.onCompleted: {
-        BackendService.addSubscription(["wallpaper"], (service, data) => {
-            if (service === "wallpaper.set" && data) {
-                root.apply(data);
+    IpcHandler {
+        target: "wallpaper"
+
+        function set(payload: string): string {
+            let data = null;
+            try {
+                data = JSON.parse(payload);
+            } catch (e) {
+                return "error: invalid JSON";
             }
-        });
+            if (!data || typeof data.path !== "string" || data.path === "")
+                return "error: missing path";
+            if (!GlobalStates.wallpaperManager)
+                return "error: the wallpaper manager is not ready";
+            root.apply(data);
+            return "ok";
+        }
     }
 
     // Best-effort copy of an external path into the configured wallpaper
@@ -159,6 +172,13 @@ Singleton {
 
         const monitor = typeof payload.monitor === "string" && payload.monitor !== "" ? payload.monitor : "";
         _pendingMonitor = monitor;
+
+        // feh and awww take the file where it is, for every screen
+        if (Platform.standalone) {
+            manager.setWallpaper(payload.path, null);
+            _pendingMonitor = "";
+            return;
+        }
 
         const candidate = importInto(payload.path);
         // If the file is already in the configured directory the import

@@ -169,25 +169,55 @@ exec awww img --resize "$1" "$2"
             Config.theme.x11ColorPreset = name;
     }
 
-    // Colours from the wallpaper: drops the preset and runs matugen.
+    // Colours from the wallpaper. The preset is dropped once matugen has
+    // written colors.json: Colors.qml switches to that file then, and a
+    // file that doesn't exist yet can't be watched.
+    property bool dropPresetAfterMatugen: false
+
     function setMatugenScheme(name) {
         root.currentMatugenScheme = name;
         root.saveState();
-        if (root.activeColorPreset !== "")
-            Config.theme.x11ColorPreset = "";
-        else
-            root.runMatugen();
+        root.dropPresetAfterMatugen = root.activeColorPreset !== "";
+        root.startMatugen();
     }
 
+    // Wallpaper colours, unless a preset is in use.
     function runMatugen() {
-        if (root.activeColorPreset !== "" || !root.currentWallpaper || root.getFileType(root.currentWallpaper) !== "image")
+        if (root.activeColorPreset === "")
+            root.startMatugen();
+    }
+
+    function startMatugen() {
+        if (!root.currentWallpaper || root.getFileType(root.currentWallpaper) !== "image") {
+            root.dropPresetAfterMatugen = false;
             return;
+        }
         const args = ["image", root.currentWallpaper, "--source-color-index", "0", "-t", root.currentMatugenScheme];
         if (Config.theme.lightMode)
             args.push("-m", "light");
-        Quickshell.execDetached(["matugen"].concat(args, ["-c", root.matugenConfig]));
+        matugenProc.running = false;
+        matugenProc.command = ["matugen"].concat(args, ["-c", root.matugenConfig]);
+        matugenProc.running = true;
         // The user's own matugen templates, as on the daemon
         Quickshell.execDetached(["sh", "-c", "[ -f \"$HOME/.config/matugen/config.toml\" ] && exec matugen \"$@\"", "sh"].concat(args));
+    }
+
+    Process {
+        id: matugenProc
+        stderr: StdioCollector {
+            id: matugenErr
+        }
+        onExited: code => {
+            if (code !== 0) {
+                console.warn("LocalWallpaper: matugen failed:", matugenErr.text.trim());
+                root.dropPresetAfterMatugen = false;
+                return;
+            }
+            if (root.dropPresetAfterMatugen) {
+                root.dropPresetAfterMatugen = false;
+                Config.theme.x11ColorPreset = "";
+            }
+        }
     }
 
     onActiveColorPresetChanged: if (root.stateLoaded) root.runMatugen()

@@ -303,8 +303,8 @@ ShellRoot {
                 let _ = CaffeineClient.inhibit;
                 _ = IdleService.lockCmd; // Force init
                 _ = GlobalShortcuts.appId; // Force init (IPC pipe listener)
-                _ = WallpaperCommandService; // Force init (IPC wallpaper.set subscriber)
-                _ = PresetCommandService;    // Force init (IPC preset.load subscriber)
+                _ = WallpaperCommandService; // Force init (`wallpaper` IPC target)
+                _ = PresetCommandService;    // Force init (`preset` IPC target)
                 _ = BerserkerctlBackend.applicationsReady;
                 _ = BerserkerctlSystemTray.items.length;
                 _ = Notifications.initialized;

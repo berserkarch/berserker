@@ -242,6 +242,12 @@ func runStandalone(args []string) bool {
 		os.Exit(runQs("-d", "-p", dir))
 	case "quit":
 		os.Exit(runQs("kill", "-p", dir))
+	case "brightness":
+		os.Exit(runBrightness(args[1:]))
+	case "wallpaper":
+		os.Exit(runWallpaper(args[1:]))
+	case "preset":
+		os.Exit(runPreset(args[1:]))
 	case "screen":
 		state := "on"
 		if arg(1) == "off" {

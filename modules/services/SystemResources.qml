@@ -55,7 +55,6 @@ Singleton {
     // Update interval
     property int updateInterval: 2000
 
-    property int subscriptionHandle: -1
 
     // Subscription only lives while the dashboard Metrics tab is open,
     // preserving the original resource-saving behaviour (no dGPU polling).
@@ -75,35 +74,23 @@ Singleton {
         }
     }
 
-    onUpdateIntervalChanged: if (monitoringActive) updateConfigure()
+    onUpdateIntervalChanged: if (monitoringActive) x11Timer.restart()
 
     Component.onCompleted: {
         validateDisks();
-        root.subscriptionHandle = BackendService.addSubscription(["systemmonitor"], (service, data) => root.handleEvent(service, data));
         if (monitoringActive) activateMonitor();
     }
 
     function activateMonitor() {
-        if (Platform.standalone) {
-            x11Timer.restart();
-            x11Sample();
-            return;
-        }
-        if (root.subscriptionHandle < 0) return;
-        root.updateConfigure();
-        BackendService.setSubscriptionActive(root.subscriptionHandle, true);
+        x11Timer.restart();
+        x11Sample();
     }
 
     function deactivateMonitor() {
-        if (Platform.standalone) {
-            x11Timer.stop();
-            return;
-        }
-        if (root.subscriptionHandle < 0) return;
-        BackendService.setSubscriptionActive(root.subscriptionHandle, false);
+        x11Timer.stop();
     }
 
-    // ---- X11: sample /proc, df and hwmon directly (no daemon) ----
+    // ---- sampling: /proc, df, hwmon, nvidia-smi and DRM sysfs ----
 
     property real x11PrevTotal: 0
     property real x11PrevIdle: 0
@@ -116,7 +103,11 @@ Singleton {
     }
 
     // Prints: CPU <total> <idle> / MEM <totalKb> <availKb> / TEMP <c> /
-    // DISK<TAB><mount><TAB><usedPercent>, one line each.
+    // DISK<TAB><mount><TAB><usedPercent> /
+    // GPU<TAB><vendor><TAB><name><TAB><usage%><TAB><temp or -1>, one line
+    // each. NVIDIA through nvidia-smi, skipped while the card is powered
+    // down (asking would wake it); AMD from the DRM sysfs files; Intel
+    // exposes no usage there.
     readonly property string x11Script: `
 read -r _ u n s i w q sq st _ < /proc/stat
 echo "CPU $((u+n+s+i+w+q+sq+st)) $((i+w))"
@@ -132,6 +123,29 @@ for h in /sys/class/hwmon/hwmon*; do
 done
 for d in "$@"; do
     df -P "$d" 2>/dev/null | awk -v d="$d" 'NR==2 && $2 > 0 {printf "DISK\\t%s\\t%.2f\\n", d, ($2 - $4) * 100 / $2}'
+done
+for g in /proc/driver/nvidia/gpus/*; do
+    [ -d "$g" ] || continue
+    pci=\${g##*/}
+    name=$(sed -n 's/^Model:[[:space:]]*//p' "$g/information" 2>/dev/null)
+    u=0; t=-1
+    if [ "$(cat "/sys/bus/pci/devices/$pci/power/runtime_status" 2>/dev/null || echo active)" = active ] && command -v nvidia-smi >/dev/null; then
+        r=$(nvidia-smi -i "$pci" --query-gpu=utilization.gpu,temperature.gpu --format=csv,noheader,nounits 2>/dev/null)
+        u=$(echo "$r" | cut -d, -f1 | tr -d ' '); t=$(echo "$r" | cut -d, -f2 | tr -d ' ')
+    fi
+    printf "GPU\\tnvidia\\t%s\\t%s\\t%s\\n" "\${name:-NVIDIA GPU}" "\${u:-0}" "\${t:--1}"
+done
+for c in /sys/class/drm/card[0-9]*; do
+    case "\${c##*/}" in *-*) continue ;; esac
+    n=\${c##*/card}
+    case "$(cat "$c/device/vendor" 2>/dev/null)" in
+    0x1002)
+        u=$(cat "$c/device/gpu_busy_percent" 2>/dev/null || echo 0); t=-1
+        for f in "$c"/device/hwmon/hwmon*/temp1_input; do [ -f "$f" ] && t=$(( $(cat "$f") / 1000 )); break; done
+        printf "GPU\\tamd\\tAMD GPU %s\\t%s\\t%s\\n" "$n" "$u" "$t" ;;
+    0x8086)
+        printf "GPU\\tintel\\tIntel GPU %s\\t0\\t-1\\n" "$n" ;;
+    esac
 done`
 
     Process {
@@ -150,10 +164,16 @@ done`
     function x11Apply(text) {
         let cpuTemp = -1;
         const disks = {};
+        const gpus = [];
         for (const line of text.split("\n")) {
             if (line.startsWith("DISK\t")) {
                 const f = line.split("\t");
                 disks[f[1]] = parseFloat(f[2]) || 0;
+                continue;
+            }
+            if (line.startsWith("GPU\t")) {
+                const f = line.split("\t");
+                gpus.push({vendor: f[1], name: f[2], usage: parseFloat(f[3]) || 0, temp: parseInt(f[4])});
                 continue;
             }
             const f = line.trim().split(/\s+/);
@@ -176,74 +196,31 @@ done`
         }
         root.cpuTemp = cpuTemp;
         root.diskUsage = disks;
+        root.x11ApplyGpus(gpus);
         root.updateHistory();
+    }
+
+    function x11ApplyGpus(gpus) {
+        const names = gpus.map(g => g.name);
+        if (JSON.stringify(names) !== JSON.stringify(root.gpuNames)) {
+            root.gpuNames = names;
+            root.gpuVendors = gpus.map(g => g.vendor);
+            root.gpuCount = gpus.length;
+            root.gpuDetected = gpus.length > 0;
+        }
+        root.gpuUsages = gpus.map(g => g.usage);
+        root.gpuTemps = gpus.map(g => Number.isFinite(g.temp) ? g.temp : -1);
     }
 
     FileView {
         id: x11CpuInfo
-        path: Platform.standalone ? "/proc/cpuinfo" : ""
+        path: "/proc/cpuinfo"
         blockLoading: true
         onLoaded: {
             const m = x11CpuInfo.text().match(/^model name\s*:\s*(.+)$/m);
             if (m) root.cpuModel = m[1].trim();
         }
     }
-
-    function updateConfigure() {
-        // Configures the daemon's sampler; standalone samples here (x11Timer)
-        if (Platform.standalone)
-            return;
-        BackendService.call("systemmonitor.configure", {
-            interval_ms: Math.max(100, root.updateInterval),
-            disks: root.validDisks.length > 0 ? root.validDisks : ["/"]
-        });
-    }
-
-    function handleEvent(service, data) {
-        if (service !== "systemmonitor" && service !== "systemmonitor.static") return;
-        try {
-            if (service === "systemmonitor.static") {
-                root.cpuModel = data.cpu_model || root.cpuModel;
-                root.gpuNames = data.gpu_names || [];
-                root.gpuVendors = data.gpu_vendors || [];
-                root.gpuCount = data.gpu_count || 0;
-                root.gpuDetected = root.gpuCount > 0;
-                root.diskTypes = data.disk_types || {};
-                return;
-            }
-
-            if (data.cpu) {
-                root.cpuUsage = data.cpu.usage;
-                root.cpuTemp = data.cpu.temp;
-            }
-
-            if (data.ram) {
-                root.ramUsage = data.ram.usage;
-                root.ramTotal = data.ram.total;
-                root.ramUsed = data.ram.used;
-                root.ramAvailable = data.ram.available;
-            }
-
-            if (data.disk) root.diskUsage = data.disk.usage;
-
-            if (data.gpu) {
-                root.gpuUsages = data.gpu.usages;
-                root.gpuTemps = data.gpu.temps;
-            }
-
-            root.updateHistory();
-        } catch (e) {
-            console.warn("SystemResources: Failed to parse monitor data: " + e);
-        }
-    }
-
-    Connections {
-        target: Config.system
-        function onDisksChanged() { root.validateDisks(); }
-    }
-
-    property bool configReady: Config.initialLoadComplete
-    onConfigReadyChanged: if (configReady) validateDisks()
 
     function validateDisks() {
         const configuredDisks = Config.system.disks || ["/"];

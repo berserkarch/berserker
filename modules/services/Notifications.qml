@@ -120,20 +120,7 @@ Singleton {
     }
 
     Connections {
-        target: BerserkerctlBackend
-
-        function onEventReceived(service, data) {
-            if (service === "notifications.received") root.handleEvent(data);
-            else if (service === "notifications.action") root.handleEvent(data);
-            else if (service === "notifications.closed") root.handleEvent(data);
-            else if (service === "notifications.deleted") root.handleEvent(data);
-            else if (service === "notifications.cleared") root.loadHistory();
-            else if (service === "notifications.dnd") root.loadDND();
-        }
-    }
-
-    Connections {
-        target: Platform.standalone ? LocalNotifications : null
+        target: LocalNotifications
 
         function onEvent(service, data) {
             if (service === "notifications.cleared") return;
@@ -146,11 +133,7 @@ Singleton {
     }
 
     function call(method, params, callback) {
-        if (Platform.standalone) {
-            LocalNotifications.call(method, params || {}, callback);
-            return;
-        }
-        BerserkerctlBackend.call(method, params || {}, callback);
+        LocalNotifications.call(method, params || {}, callback);
     }
 
     function urgencyValue(value) {
@@ -445,36 +428,6 @@ Singleton {
         return groups;
     }
 
-    function handleNotifyRequest(data) {
-        if (!data) return;
-        const actionHandlers = {};
-        const actions = [];
-        for (let i = 0; i < (data.actions || []).length; i++) {
-            const action = data.actions[i];
-            if (!action || !action.identifier) continue;
-            actions.push({identifier: action.identifier, text: action.text || action.identifier});
-            if (action.clipboard !== undefined && action.clipboard !== null) {
-                const value = action.clipboard;
-                actionHandlers[action.identifier] = function () {
-                    BackendService.call("clipboard.copyText", {text: value});
-                };
-            }
-        }
-        notifyInternal({
-            appName: data.appName || "Berserker",
-            appIcon: data.appIcon || "",
-            summary: data.summary || "",
-            body: data.body || "",
-            image: data.image || "",
-            urgency: data.urgency || "normal",
-            expireTimeout: Number(data.expireTimeout) > 0 ? Number(data.expireTimeout) : 5000,
-            replaceKey: data.replaceKey || "",
-            actions: actions,
-            actionHandlers: actionHandlers
-        });
-    }
-
-    property int notifyIpcHandle: -1
 
     // `qs ipc call notifications send <summary> <body>` shows an Berserker
     // notification; works whichever daemon owns the D-Bus name.
@@ -491,16 +444,9 @@ Singleton {
     }
 
     Component.onCompleted: {
-        notifyIpcHandle = BackendService.addSubscription(["notify"], (service, data) => {
-            if (service === "notify.request") root.handleNotifyRequest(data);
-            else if (service === "notify.send") root.handleNotifyRequest(data);
-        });
         root.loadHistory();
         root.loadDND();
         root.initialized = true;
     }
 
-    Component.onDestruction: {
-        if (notifyIpcHandle >= 0) BackendService.removeSubscription(notifyIpcHandle);
-    }
 }

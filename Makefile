@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-# Berserker Go backend binary (repo root, gitignored)
+# The berserker binary: launcher and CLI (repo root, gitignored)
 BINARY := berserker
 BACKEND_DIR := backend
 
@@ -23,7 +23,7 @@ ASSET_EXCLUDES :=
 
 all: build
 
-## build: compile the Go backend into $(BINARY) at the repo root
+## build: compile the berserker binary into $(BINARY) at the repo root
 build:
 	@cd $(BACKEND_DIR) && $(GO) build -mod=vendor -trimpath $(GOFLAGS) \
 		-ldflags "-X main.version=$(VERSION)" -o ../$(BINARY) ./cmd/berserker
@@ -74,15 +74,14 @@ pkg-sign: dist
 		rm -rf src pkg berserker-$(VERSION).tar.gz
 	@ls dist/*.pkg.tar.zst*
 
-## vet: run go vet on the backend
+## vet: run go vet on the binary's code
 vet:
 	@cd $(BACKEND_DIR) && $(GO) vet ./...
 
 ## lint: go vet + QML lint (best effort)
 lint: vet
 
-## run: build and launch the shell (the berserker binary itself is the
-##       daemon; it supervises Quickshell and berserkerctl children)
+## run: build and launch the shell (berserker starts Quickshell once)
 run: build
 	@./$(BINARY)
 

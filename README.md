@@ -95,9 +95,15 @@ On X11, `berserker` takes these commands:
 | `berserker reload` / `berserker quit` | Restart / stop the shell |
 | `berserker screen on\|off` | Turn the screens on or off |
 
-The other commands in `berserker --help` (`brightness`, `wallpaper`,
-`colorpicker`, `install`, ...) need the Wayland daemon and don't work on X11
-yet.
+More in `berserker --help`:
+
+| Command | What it does |
+|---------|--------------|
+| `berserker brightness 40` / `+5` / `-5` | Set or change brightness, with the OSD |
+| `berserker wallpaper <file> [-scheme <name>]` | Set the wallpaper (and take the colours from it) |
+| `berserker preset [-l\|"Name"]` | List or apply a preset |
+| `berserker install i3\|hyprland` | Add Berserker's binds file to the window manager's config (`remove` takes it out) |
+| `berserker suspend` | Suspend |
 
 ## Settings and files
 
@@ -154,10 +160,10 @@ Hyprland is the only Wayland target, and support is in progress: it hasn't
 been tested on a real Hyprland session yet. Berserker runs there the way it
 does on i3: plain Quickshell with no daemon, window and workspace state
 from Quickshell's Hyprland module, and existing tools doing the work
-(`wl-clipboard`, `grim`, `awww`, `wtype`). It writes its binds and the look
-from Settings > Compositor to `~/.config/berserker/hyprland.lua`, which
-your Hyprland config includes with
-`pcall(dofile, os.getenv("HOME") .. "/.config/berserker/hyprland.lua")`.
+(`wl-clipboard`, `grim`, `awww`, `wtype`, `gpu-screen-recorder`, ...). It
+writes its binds and the look from Settings > Compositor to
+`~/.config/berserker/hyprland.lua`; `berserker install hyprland` adds the
+line that loads it to `~/.config/hypr/hyprland.lua`.
 Other Wayland compositors aren't supported. Until Hyprland is tested, use
 the i3 edition.
 
@@ -199,7 +205,9 @@ clone in `~/.local/src/berserker`, starts that code rather than the
 installed shell.
 
 The `berserker` binary is built from `backend/` (Go, vendored modules, so it
-builds offline).
+builds offline). It is only a launcher and command line: it starts Quickshell
+once and passes commands to it through Quickshell's IPC. There is no
+background daemon.
 
 ## Packaging
 

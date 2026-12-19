@@ -20,23 +20,27 @@ reuse that name) and what follows for the shell.
 - X11 code lives in `modules/services/X11*.qml` (`X11Wm`,
   `X11WindowPreviews`, `X11Stacking`), the shared `Local*.qml` and
   `ShellKeybinds.qml` services and
-  `LocalBackend.qml`, which stands in for the Go daemon
-  (`BackendService.daemonEnabled` is false on X11 and Hyprland).
-- Hyprland runs the same way: plain Quickshell, no daemon. `Platform.standalone`
-  (X11 or Hyprland) means "no daemon"; `Platform.isX11` / `Platform.isHyprland`
-  mean "wraps that platform's tools". Window and workspace state comes from
+  `LocalBackend.qml`, which answers every `BackendService` call by wrapping
+  tools. There is no daemon: the Go daemon was removed.
+- Hyprland runs the same way: plain Quickshell. `Platform.standalone`
+  (X11 or Hyprland) means "a supported session"; `Platform.isX11` /
+  `Platform.isHyprland` mean "wraps that platform's tools". Window and workspace state comes from
   `HyprlandWm.qml` on `Quickshell.Hyprland`. The `Local*` services
-  (clipboard, notifications, screenshots, wallpaper) serve both platforms
-  and switch tools by platform. `HyprlandWm` translates the classic
+  (clipboard, notifications, screenshots, wallpaper, recording, OCR, power
+  profiles, ...) serve both platforms and switch tools by platform. `HyprlandWm` translates the classic
   dispatcher strings to `hl.dsp.*` Lua when Hyprland runs a Lua config.
   Hyprland is the only Wayland target: Niri and Mango are out of scope.
+- **Wrap tools, don't rewrite them.** Glue lives in QML (`Process` + a tool),
+  or in a stateless `berserker <command>` when logic deserves Go tests; never
+  a daemon, never a reimplementation of what a distro tool or Quickshell
+  module already does.
 - **No AUR dependencies.** Use Arch's `core`/`extra`, then `chaotic-aur`; bundle
   anything else in the repo (the Phosphor icon font is in `assets/fonts/phosphor`).
   Check new dependencies with `pacman -Sp --print-format %r <pkg>` and list them in `packages.txt`.
 - Branding: About → https://berserkarch.org, Donate → https://thehackersbrain.dev.
 
 ## OVERVIEW
-Berserker is a highly customizable desktop shell built with Quickshell, for X11 (i3) first. The Wayland code inherited from Ambxst is still there, but Berserk Arch ships Berserker only with its i3 edition and `berserkerctl` isn't packaged, so changes are built and tested on X11/i3. It provides a unified panel (bar, dock, notch), dashboard, lockscreen, desktop widgets, and notification system, driven by a reactive JSON configuration system. Multi-monitor support via `Variants` on `Quickshell.screens`.
+Berserker is a highly customizable desktop shell built with Quickshell, for X11 (i3) and Hyprland. It is plain Quickshell plus existing tools; Berserk Arch ships it with its i3 edition, and Hyprland support is written but not yet tested in a real session (`docs/hyprland-testing.md`). It provides a unified panel (bar, dock, notch), dashboard, lockscreen, desktop widgets, and notification system, driven by a reactive JSON configuration system. Multi-monitor support via `Variants` on `Quickshell.screens`.
 
 ## STRUCTURE
 ```
@@ -68,8 +72,8 @@ Berserker is a highly customizable desktop shell built with Quickshell, for X11 
 │       ├── presets/      # Theme/layout preset switcher
 │       └── tools/        # Quick utility access (OCR, recording, etc.)
 ├── assets/               # Presets (Berserker Default, Liquid Glass), i3 snippet, fonts, sounds
-├── scripts/              # Residual Python/Bash helpers (most logic in backend/)
-├── backend/              # Go `berserker` binary: Wayland daemon (supervises Quickshell, berserkerctl, wl-paste); on X11 only a launcher + IPC client
+├── scripts/              # google_lens.sh
+├── backend/              # Go `berserker` binary: launcher (starts qs once) + CLI over Quickshell IPC; no daemon
 ├── packaging/arch/       # PKGBUILD + install script (built by `make pkg`)
 └── shell.qml             # Entry point: ShellRoot, Variants, service init
 ```
@@ -110,8 +114,8 @@ Berserker is a highly customizable desktop shell built with Quickshell, for X11 
 | `GradientCache` | Singleton | `modules/components/GradientCache.qml` | GPU texture sharing optimization |
 | `UnifiedShellPanel` | Component | `modules/shell/UnifiedShellPanel.qml` | Full-screen `PanelWindow` for Bar + Notch + Dock |
 | `ShellRoot` | Component | `shell.qml` | Root window. `Variants` per screen |
-| `BerserkerctlService` | Singleton | `modules/services/BerserkerctlService.qml` | Compositor abstraction; state sourced via IPC subscription to the backend `compositor` service |
-| `BackendService` | Singleton | `modules/services/BackendService.qml` | JSON-RPC client + subscription manager for the berserker daemon |
+| `BerserkerctlService` | Singleton | `modules/services/BerserkerctlService.qml` | Window manager state for the UI, from `X11Wm` (X11) or `HyprlandWm` (Hyprland) |
+| `BackendService` | Singleton | `modules/services/BackendService.qml` | `call()` / `addSubscription()` front for `LocalBackend` |
 | `StateService` | Singleton | `modules/services/StateService.qml` | JSON persistence for session state |
 | `FocusGrabManager` | Singleton | `modules/services/FocusGrabManager.qml` | Input focus coordination |
 
@@ -138,10 +142,9 @@ Berserker is a highly customizable desktop shell built with Quickshell, for X11 
 
 ## COMMANDS
 ```bash
-# Build the Go backend binary (outputs ./berserker at repo root, gitignored)
+# Build the berserker binary (outputs ./berserker at repo root, gitignored)
 make build
-# Build + run the shell via the Go binary (on Wayland it's the daemon and
-# supervises Quickshell, berserkerctl and wl-paste; on X11 it starts qs)
+# Build and start the shell (berserker starts qs once)
 make run
 
 # Run the checkout directly with Quickshell
@@ -162,7 +165,8 @@ make pkg
 - The `qs.` import prefix is a Quickshell VFS construct, not a physical directory.
 - `screenshotToolMode` in `GlobalStates.qml` is **DEPRECATED**.
 - The AI assistant (sidebar, providers, API key store) was removed on purpose; don't bring it back.
-- `berserkerctl` is Berserker's compositor tool for Wayland (its own repository): the backend's `compositor` service starts `berserkerctl daemon`, subscribes to its socket (`$XDG_RUNTIME_DIR/berserkerctl.sock`) and passes it `~/.local/share/berserker/berserkerctl.toml`. It isn't used on X11.
+- The `berserker` CLI reaches the running shell through Quickshell's IPC (`qs ipc call <target> ...`): targets `berserker` (run/toggle), `lockscreen`, `brightness`, `wallpaper`, `preset`, `notifications`, `suspend`, `pomodoro`. `qs ipc -p <dir>` picks instances by shell ID, so with two shells running (installed + checkout) it can reach the wrong one; use `--pid`.
+- `berserkerctl` and the Go daemon are gone (removed 2026-12-19); some names (`BerserkerctlService`, `BerserkerctlBackend`) remain as plain QML services. The shell-drawn wallpaper (`Wallpaper.qml`) and desktop icons (`Desktop.qml`) are not loaded in either session; whether to keep them is undecided.
 - The changelog is `CHANGELOG.md` (Keep a Changelog format). Update it only when the user asks.
 
 - Some projects to keep in mind for reference:

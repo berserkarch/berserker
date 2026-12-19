@@ -10,26 +10,6 @@ import qs.modules.globals
 QtObject {
     id: root
 
-    property Process compositorProcess: Process {}
-
-    property var currentAnimationConfig: null
-    property Process readAnimationsProcess: Process {
-        command: ["berserkerctl", "config", "get-animations"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const parsed = JSON.parse(text);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        // berserkerctl config get-animations returns [animations, beziers]
-                        currentAnimationConfig = parsed;
-                    }
-                } catch (e) {
-                    console.error("CompositorConfig: Error parsing animations:", e);
-                }
-            }
-        }
-    }
-
     property var barInstances: []
 
     function registerBar(barInstance) {
@@ -121,10 +101,8 @@ QtObject {
     function applyCompositorConfig() {
         // X11 window managers are configured through their own files. On
         // Hyprland the look goes into ShellKeybinds' generated hyprland.lua.
-        if (Platform.isX11)
+        if (!Platform.isHyprland)
             return;
-        if (!Platform.standalone)
-            readAnimationsProcess.running = true;
         applyTimer.restart();
     }
 
@@ -141,15 +119,10 @@ QtObject {
             return;
         }
 
-        // While GameMode is active the compositor runs the gamemode
-        // overrides; persist the user's edit through the TOML path but
-        // leave the live state untouched so the mode is not torn down
-        // mid-session. On exit the values are restored from config.
+        // While game mode is on, its plain look stays; the edited values
+        // apply when it is turned off.
         if (GameModeClient.toggled) {
-            if (Platform.isHyprland)
-                ShellKeybinds.hyprlandLook = gameModeExpression();
-            else
-                CompositorTomlWriter.callWrite();
+            ShellKeybinds.hyprlandLook = gameModeExpression();
             return;
         }
 
@@ -231,56 +204,16 @@ QtObject {
             },
         };
 
-        // Hyprland's hl.config() replaces the given top-level tables, so we
-        // only include sections that have meaningful changes. To keep behaviour
-        // simple and predictable we always send general + decoration; layer
-        // rules + animations + animations are persisted via the TOML path
-        // below, since hl.layer_rule / hl.animation are handle-returning
-        // builder calls that don't fit the table-replace model.
-        const luaExpression = "hl.config(" + luaLiteral(hlConfig) + ")";
-
-        // Standalone Hyprland: written with the binds and applied by a
-        // Hyprland reload; no daemon to evaluate it live.
-        if (Platform.isHyprland) {
-            ShellKeybinds.hyprlandLook = luaExpression;
-            return;
-        }
-
-        // Live dispatch through the berserker backend so the change reaches
-        // Hyprland immediately, independent of the fsnotify watcher in
-        // berserkerctl. The backend shells out via `berserkerctl config raw-batch
-        // "eval hl.config({...})"`; the TOML write below is the
-        // persistence leg of the round-trip — the watcher regenerates
-        // hyprland.{lua,conf} once it detects the new TOML contents.
-        BackendService.notify("compositor.eval", { expression: luaExpression });
-
-        // Persist by regenerating the TOML so the new values survive a
-        // shell restart and any unrelated compositor change picks them up
-        // via the watcher (when that path works).
-        CompositorTomlWriter.callWrite();
+        // Written with the binds into ~/.config/berserker/hyprland.lua and
+        // applied by a Hyprland reload.
+        ShellKeybinds.hyprlandLook = "hl.config(" + luaLiteral(hlConfig) + ")";
     }
 
-    // Applies the GameMode appearance overrides live through the same
-    // eval path as applyCompositorConfigInternal. Single-statement eval:
-    // the [[BATCH]] pipeline splits on ';', so no second Lua statement
-    // can ride along. The persisted leg goes through the TOML (the Go
-    // renderer injects the same overrides server-side); borderangle is
-    // covered by animations being disabled globally.
+    // Game mode on Hyprland: its plain look is written in place of the
+    // configured one. On X11 game mode only stops the shell's animations.
     function applyGameModeLive() {
-        // X11: game mode only stops the shell's own animations.
-        if (Platform.isX11)
-            return;
-        // Standalone Hyprland: written in place of the look, applied by a
-        // Hyprland reload.
-        if (Platform.isHyprland) {
+        if (Platform.isHyprland)
             ShellKeybinds.hyprlandLook = gameModeExpression();
-            return;
-        }
-        BackendService.notify("compositor.eval", { expression: gameModeExpression() });
-
-        // Regenerate the TOML so the overrides persist and any watcher
-        // regen stays consistent with the live dispatch.
-        CompositorTomlWriter.callWrite();
     }
 
     // The game mode look: no animations, blur, shadows, gaps or rounding.
@@ -311,10 +244,20 @@ QtObject {
             if (GameModeClient.toggled) {
                 applyGameModeLive();
             } else {
-                // Restore the user's values live; the TOML regen inside
-                // applyCompositorConfigInternal drops the overrides.
+                // Back to the configured look
                 applyCompositorConfig();
             }
+        }
+    }
+
+    // The layout picked in the bar, and the first one once it's known
+    property Connections layoutConnections: Connections {
+        target: GlobalStates
+        function onCompositorLayoutChanged() {
+            applyCompositorConfig();
+        }
+        function onCompositorLayoutReadyChanged() {
+            applyCompositorConfig();
         }
     }
 

@@ -16,7 +16,7 @@ installing the package:
 1. Install `hyprland` and Berserker's Hyprland tools: `grim wl-clipboard
    wtype awww hyprsunset` (all in `extra`), and a Berserker built from this
    branch (`make pkg`, then `sudo pacman -U dist/berserker-*.pkg.tar.zst`):
-   older packages don't detect Hyprland and look for the daemon.
+   older packages don't detect Hyprland.
 2. Make `~/.config/hypr/hyprland.lua` from the edition's
    `config/user/hypr/hyprland.lua`, with its two
    `/usr/share/berserkarch/configs/hyprland/` paths pointing at the clone's
@@ -25,7 +25,9 @@ installing the package:
    replace `hl.exec_cmd("waybar")` with `hl.exec_cmd("berserker")`, and in
    `extra.lua` drop `dunst` and the two `cliphist` lines. This is the
    change proposed for the edition in `docs/berserkarch.md`.
-4. Add Berserker's include line at the end of `~/.config/hypr/hyprland.lua`:
+4. Run `berserker install hyprland`: it adds Berserker's include line at the
+   end of `~/.config/hypr/hyprland.lua` (`berserker remove hyprland` takes it
+   out). By hand, the line is:
 
    ```lua
    pcall(dofile, (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/berserker/hyprland.lua")
@@ -39,7 +41,7 @@ in a checkout).
 
 | Feature | Check | If it fails, look at |
 |---------|-------|----------------------|
-| Startup | One bar, dock and notch; no "berserkerctl" errors in the log | `Platform.isHyprland`, `BackendService.daemonEnabled` |
+| Startup | One bar, dock and notch; no errors in the log (`qs log -p /usr/share/berserker`) | `Platform.isHyprland`, `backend/cmd/berserker/standalone.go` |
 | Workspaces | Bar shows Hyprland's workspaces, the active one highlighted; clicking switches; scrolling the bar moves relative | `HyprlandWm.qml` (`snapshot`, `dispatch`) |
 | Windows | Dock shows open apps and the focused one; overview lists windows per workspace with previews; closing and moving from the overview works | `HyprlandWm.qml`, `TaskbarApps.qml`, `WindowToplevel.qml` |
 | Overview drag | Dragging a floating window in the overview moves it to that spot | `HyprlandWm.pixelMove`: assumes `hl.dsp.window.move({ x, y })` takes global coordinates |

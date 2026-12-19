@@ -192,7 +192,7 @@ belongs to this tool. (`berserker update` was removed in part for this reason.)
 ## Implications for Berserker
 
 - **X11/i3 is a first-class target.** Anything Wayland-only (`ScreencopyView`,
-  `ToplevelManager`, layer-shell, berserkerctl compositor config) needs an X11 path or
+  `ToplevelManager`, layer-shell, the Hyprland look file) needs an X11 path or
   must be hidden on X11.
 - **Hyprland is the only Wayland target**, run standalone like i3
   (`Platform.standalone`). Niri and Mango are out of scope. Hyprland-only

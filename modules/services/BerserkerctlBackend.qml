@@ -12,21 +12,9 @@ Singleton {
     property list<var> applications: []
     property bool applicationsReady: false
     property var iconPaths: ({})
-    property int applicationLoadSerial: 0
-    property int requestSerial: 0
-    property int subscriptionHandle: -1
-
-    signal eventReceived(string service, var data)
 
     function call(method, params, callback) {
-        if (Platform.standalone) {
-            root.callX11(method, params || {}, callback);
-            return;
-        }
-        BackendService.call("berserkerctl.call", {
-            method: method,
-            params: params || {}
-        }, callback);
+        root.callX11(method, params || {}, callback);
     }
 
     function imageUrl(path) {
@@ -35,80 +23,12 @@ Singleton {
         return value.startsWith("/") ? "file://" + value : value;
     }
 
-    function mergeIconPaths(paths) {
-        const normalized = {};
-        for (const name in paths || {})
-            normalized[name] = root.imageUrl(paths[name]);
-        root.iconPaths = Object.assign({}, root.iconPaths, normalized);
-    }
-
     function loadApplications(callback) {
-        if (Platform.standalone) {
-            root.loadApplicationsX11(callback);
-            return;
-        }
-        const serial = ++root.applicationLoadSerial;
-        call("Application.Top", {limit: 0}, (entries, error) => {
-            if (serial !== root.applicationLoadSerial) return;
-            if (error) {
-                console.warn("BerserkerctlBackend: failed to list applications:", error);
-                if (callback) callback([], error);
-                return;
-            }
-            const names = [...new Set((entries || []).map(entry => entry.icon).filter(icon => !!icon))];
-            call("Icon.ResolveMany", {
-                names: names,
-                size: 48,
-                scale: 1
-            }, (paths, iconError) => {
-                if (serial !== root.applicationLoadSerial) return;
-                if (iconError) console.warn("BerserkerctlBackend: failed to resolve application icons:", iconError);
-                root.mergeIconPaths(paths);
-                const mapped = (entries || []).map(entry => root.mapApplication(entry));
-                root.applications = mapped;
-                root.applicationsReady = true;
-                if (callback) callback(mapped, "");
-            });
-        });
+        root.loadApplicationsX11(callback);
     }
 
     function searchApplications(query, callback) {
-        if (Platform.standalone) {
-            if (callback) callback(root.searchApplicationsX11(query), "");
-            return;
-        }
-        const serial = ++root.requestSerial;
-        call("Application.Search", {
-            query: query,
-            limit: 10
-        }, (entries, error) => {
-            if (serial !== root.requestSerial) return;
-            if (error) {
-                console.warn("BerserkerctlBackend: application search failed:", error);
-                if (callback) callback([], error);
-                return;
-            }
-            const names = [...new Set((entries || []).map(entry => entry.icon).filter(icon => !!icon))];
-            call("Icon.ResolveMany", {names: names, size: 48, scale: 1}, (paths, iconError) => {
-                if (serial !== root.requestSerial) return;
-                if (iconError) console.warn("BerserkerctlBackend: failed to resolve search icons:", iconError);
-                root.mergeIconPaths(paths);
-                if (callback) callback((entries || []).map(entry => root.mapApplication(entry)), "");
-            });
-        });
-    }
-
-    function mapApplication(entry) {
-        const icon = entry.icon || "application-x-executable";
-        return Object.assign({}, entry, {
-            icon: icon,
-            iconPath: root.imageUrl(root.iconPaths[icon] || entry.iconPath) || "image://icon/" + icon,
-            comment: entry.comment || "",
-            categories: entry.categories || [],
-            execString: entry.exec || "",
-            runInTerminal: entry.terminal === true,
-            execute: function () { root.launchApplication(entry.id); }
-        });
+        if (callback) callback(root.searchApplicationsX11(query), "");
     }
 
     function resolveIcon(name, size, callback) {
@@ -116,47 +36,19 @@ Singleton {
             if (callback) callback("");
             return;
         }
-        if (Object.prototype.hasOwnProperty.call(root.iconPaths, name)) {
-            if (callback) callback(root.iconPaths[name] || "");
-            return;
-        }
-        if (Platform.standalone) {
-            const path = root.iconPathX11(name);
-            root.iconPaths[name] = path;
+        if (!Object.prototype.hasOwnProperty.call(root.iconPaths, name)) {
+            root.iconPaths[name] = root.iconPathX11(name);
             root.iconPaths = Object.assign({}, root.iconPaths);
-            if (callback) callback(path);
-            return;
         }
-        call("Icon.Resolve", {name: name, size: size || 48, scale: 1}, (result, error) => {
-            if (error) {
-                if (callback) callback("");
-                return;
-            }
-            const path = root.imageUrl(result?.path || "");
-            root.iconPaths[name] = path;
-            root.iconPaths = Object.assign({}, root.iconPaths);
-            if (callback) callback(path);
-        });
+        if (callback) callback(root.iconPaths[name] || "");
     }
 
     function launchApplication(id, actionId, uris, callback) {
-        if (Platform.standalone) {
-            const error = root.launchApplicationX11(id, actionId);
-            if (callback) callback(error ? null : {ok: true}, error);
-            return;
-        }
-        call("Application.Launch", {
-            id: id,
-            actionId: actionId || "",
-            uris: uris || []
-        }, (result, error) => {
-            if (error) console.warn("BerserkerctlBackend: application launch failed:", error);
-            else root.loadApplications();
-            if (callback) callback(result, error);
-        });
+        const error = root.launchApplicationX11(id, actionId);
+        if (callback) callback(error ? null : {ok: true}, error);
     }
 
-    // ---- X11: .desktop entries through Quickshell's DesktopEntries ----
+    // ---- .desktop entries through Quickshell's DesktopEntries ----
 
     // Launch counts, persisted in states.json under "appUsage".
     property var usage: ({})
@@ -276,12 +168,12 @@ Singleton {
             reply({path: root.iconPathX11(params.name)}, undefined);
             return;
         default:
-            reply(null, "not available on X11: " + method);
+            reply(null, "not available: " + method);
         }
     }
 
     Connections {
-        target: Platform.standalone ? DesktopEntries.applications : null
+        target: DesktopEntries.applications
         function onValuesChanged() { reloadX11.restart(); }
     }
 
@@ -292,21 +184,9 @@ Singleton {
     }
 
     Component.onCompleted: {
-        if (Platform.standalone) {
-            LocalBackend.call("config.statesGet", {}, states => {
-                root.usage = (states && states.appUsage) || {};
-                root.loadApplicationsX11();
-            });
-            return;
-        }
-        subscriptionHandle = BackendService.addSubscription(["berserkerctl"], (service, data) => {
-            if (service === "applications.changed") root.loadApplications();
-            root.eventReceived(service, data);
+        LocalBackend.call("config.statesGet", {}, states => {
+            root.usage = (states && states.appUsage) || {};
+            root.loadApplicationsX11();
         });
-        Qt.callLater(() => root.loadApplications());
-    }
-
-    Component.onDestruction: {
-        if (subscriptionHandle >= 0) BackendService.removeSubscription(subscriptionHandle);
     }
 }
