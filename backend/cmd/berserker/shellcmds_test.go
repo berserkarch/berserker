@@ -182,3 +182,21 @@ func TestIpcError(t *testing.T) {
 		}
 	}
 }
+
+func TestWMName(t *testing.T) {
+	cases := []struct {
+		arg           string
+		hyprland, x11 bool
+		want          string
+	}{
+		{"i3", true, false, "i3"},
+		{"", true, false, "hyprland"},
+		{"", false, true, "i3"},
+		{"", false, false, ""},
+	}
+	for _, c := range cases {
+		if got := wmName(c.arg, c.hyprland, c.x11); got != c.want {
+			t.Errorf("wmName(%q, %v, %v) = %q, want %q", c.arg, c.hyprland, c.x11, got, c.want)
+		}
+	}
+}

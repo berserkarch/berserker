@@ -5,6 +5,10 @@ post_install() {
 ==> other bar or notification daemon started there, and log in again:
 ==>     exec --no-startup-id berserker
 ==>     include /usr/share/berserker/assets/i3/berserker.conf
+==> On Hyprland, Berserk Arch's Hyprland edition (berserk-config-hyprland
+==> 0.3.0 or newer) starts Berserker and loads its binds by itself. With
+==> your own Hyprland config, start `berserker` from it and run
+==>     berserker install hyprland
 ==> Shortcuts are set in Berserker's Settings > Binds.
 EOF
 }

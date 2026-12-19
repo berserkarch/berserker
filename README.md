@@ -178,10 +178,13 @@ The lock screen is Berserker's own (`WlSessionLock` with PAM), so neither
 `hyprlock` nor `hypridle` is needed.
 
 Berserker writes its binds and the look from Settings > Compositor to
-`~/.config/berserker/hyprland.lua`; `berserker install hyprland` adds the
-line that loads it to `~/.config/hypr/hyprland.lua`. Start `berserker` from
-the Hyprland config instead of waybar, and don't run dunst or `cliphist`
-alongside it. Other Wayland compositors aren't supported. The i3 edition is
+`~/.config/berserker/hyprland.lua`. Berserk Arch's Hyprland edition
+(`berserk-config-hyprland` 0.3.0 or newer) starts Berserker in place of
+waybar, dunst and cliphist and loads that file from its shared config, so
+there's nothing to set up. With your own Hyprland config, start `berserker`
+from it and run `berserker install` (it detects Hyprland or i3) to add the
+line that loads the file to `~/.config/hypr/hyprland.lua`; don't run dunst
+or `cliphist` alongside it. Other Wayland compositors aren't supported. The i3 edition is
 still the one Berserk Arch ships.
 
 ## Dependencies

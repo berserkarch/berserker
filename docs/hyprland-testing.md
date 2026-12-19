@@ -18,15 +18,14 @@ won't work in most VMs.
    test machine: `sudo pacman -U berserker-*.pkg.tar.zst`. It pulls in the
    Hyprland tools it wraps (`grim`, `wl-clipboard`, `wtype`, `awww`,
    `hyprsunset`, `hyprpicker`, ...).
-2. Replace waybar, dunst and cliphist with Berserker, the change proposed
-   for the edition in `docs/berserkarch.md`. The edition starts them from
-   its own files before `~/.config/hypr/hyprland.lua` gets a say, so for
-   the test edit the package files with sudo
-   (`/usr/share/berserkarch/configs/hyprland/berserk/`; a package upgrade
-   puts them back):
-   - in `init.lua`: `hl.exec_cmd("waybar")` becomes `hl.exec_cmd("berserker")`;
-   - in `extra.lua`: drop the `dunst` line and both `wl-paste --watch cliphist store` lines.
-3. Run `berserker install hyprland`: it adds Berserker's include line at
+2. With `berserk-config-hyprland` 0.3.0 or newer there's nothing to change:
+   the edition starts Berserker in place of waybar, dunst and cliphist and
+   loads Berserker's file from its shared `init.lua`. With an older
+   edition, edit `/usr/share/berserkarch/configs/hyprland/berserk/` with
+   sudo: `waybar` becomes `berserker` in `init.lua`, and the `dunst` and
+   `cliphist` lines go from `extra.lua`.
+3. Only with an older edition or your own config: run
+   `berserker install` (it detects Hyprland): it adds Berserker's include line at
    the end of `~/.config/hypr/hyprland.lua` (`berserker remove hyprland`
    takes it out). By hand, the line is:
 
@@ -110,15 +109,15 @@ pointer-injection tool without root).
   cleared on one monitor), GIF wallpaper, Night light, Lock (lock and
   unlock over IPC), Look, Screen recording (screen, region, audio), OCR
   and QR, Wallpaper colours, Power profiles (hidden without the daemon),
-  Game mode, Link previews.
+  Game mode, Link previews, Screen off, `berserker wallpaper -monitor`,
+  the Lua window move used by the overview drag (one monitor).
 - **Fixed in 0.2.1:** focused monitor and window empty at startup (no
   module opened), overview previews (window geometry read as 0x0), night
   light not starting, night light and caffeine not restored, notifications
   dropped after a quick restart, recording without a VA-API driver.
-- **Not yet checked:** Overview drag, Multi-monitor and HiDPI, Tray menus
-  (opening on click), Idle, Screen off, Log out, Colour picker, Mirror,
-  window recording through the portal, a password unlock typed by hand,
-  `berserker wallpaper -monitor`. See `TODO.md`.
+- **Checked by hand afterwards:** every remaining row (overview drag,
+  multi-monitor, tray, idle, log out, colour picker, mirror, window
+  recording, typed unlock, Super tap) works.
 
 ## Assumptions
 
@@ -133,7 +132,7 @@ Confirmed on the live session:
 - Hyprland accepts the generated `hl.bind` (including `release = true`)
   and `hl.config` calls with no config errors.
 
-Still unverified:
+Confirmed by hand afterwards:
 
 - A release bind on a modifier (`SUPER + Super_L`, `release = true`) fires
   only on a clean tap of Super, as `--release` does on i3.

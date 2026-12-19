@@ -116,10 +116,29 @@ func commentPrefix(t wmTarget) string {
 	return "#"
 }
 
+// wmName is the window manager an install or remove is for: the one named,
+// or with none, the one this session runs (Hyprland, or i3 on X11).
+func wmName(arg string, hyprland, x11 bool) string {
+	if arg != "" {
+		return arg
+	}
+	if hyprland {
+		return "hyprland"
+	}
+	if x11 {
+		return "i3"
+	}
+	return ""
+}
+
+func sessionWM(args []string) string {
+	return wmName(firstArg(args), isHyprlandSession(), isX11Session())
+}
+
 func runInstall(args []string) int {
-	t, ok := wmTargetFor(firstArg(args))
+	t, ok := wmTargetFor(sessionWM(args))
 	if !ok {
-		fmt.Fprintln(os.Stderr, "Usage: berserker install <i3|hyprland>")
+		fmt.Fprintln(os.Stderr, "Usage: berserker install [i3|hyprland] (default: this session's)")
 		return 2
 	}
 	if t.name == "Hyprland" && !fileExists(t.config) && fileExists(filepath.Join(filepath.Dir(t.config), "hyprland.conf")) {
@@ -155,9 +174,9 @@ func runInstall(args []string) int {
 }
 
 func runRemove(args []string) int {
-	t, ok := wmTargetFor(firstArg(args))
+	t, ok := wmTargetFor(sessionWM(args))
 	if !ok {
-		fmt.Fprintln(os.Stderr, "Usage: berserker remove <i3|hyprland>")
+		fmt.Fprintln(os.Stderr, "Usage: berserker remove [i3|hyprland] (default: this session's)")
 		return 2
 	}
 	data, err := os.ReadFile(t.config)

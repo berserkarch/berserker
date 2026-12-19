@@ -3,6 +3,22 @@
 All notable changes to Berserker are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.2] - 2026-12-19
+
+Berserker is the default shell of Berserk Arch's Hyprland edition
+(`berserk-config-hyprland` 0.3.0), which starts it and loads its binds.
+
+### Changed
+
+- `berserker install` and `berserker remove` work out the window manager
+  from the session when none is named (Hyprland, or i3 on X11).
+- `berserk-config-hyprland` 0.3.0 depends on Berserker, starts it in place
+  of waybar, dunst and cliphist, loads its binds file, frees `SUPER+V` and
+  uses the Berserker Default look (gaps 2/4, rounding 16, theme borders)
+  from the first login.
+- The package's post-install note covers Hyprland: the edition needs no
+  `berserker install hyprland`; your own Hyprland config does.
+
 ## [0.2.1] - 2026-12-19
 
 The first run on a real Hyprland session (Hyprland 0.57.2), with fixes for

@@ -112,11 +112,11 @@ the overview (Super+Tab), lock (Super+L) and settings (Super+Shift+C) keys.
 ### The Hyprland edition (`berserk-config-hyprland`)
 
 Source: https://github.com/thehackersbrain/berserk-config-hyprland
-(0.2.0-2 read on 2026-12-19). Hyprland 0.57 or newer, configured in Lua.
-Dependencies: `hyprland>=0.57 sddm waybar rofi awww xclip wl-clipboard
+(0.3.0-1, 2026-12-19). Hyprland 0.57 or newer, configured in Lua.
+Dependencies: `hyprland>=0.57 sddm berserker>=0.2.1 rofi awww xclip wl-clipboard
 xdotool qt5ct qt6ct qt5-wayland qt6-wayland kvantum xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland plasma-integration hyprland-qt-support
-hyprqt6engine hyprpolkitagent cliphist dunst xsettingsd kitty thunar jq
+hyprqt6engine hyprpolkitagent xsettingsd kitty thunar jq
 pacman-contrib python libnotify berserk-rofi pavucontrol wireplumber
 brightnessctl playerctl`. It conflicts with the other `berserk-config-*`
 packages, which ship the same shared desktop files.
@@ -129,14 +129,21 @@ shadows off, guest agents, software GL for kitty under vmwgfx) and, at the
 end, `berserk.extra`. Settings below the `require` line in the user file
 win.
 
-What it starts at login: `awww-daemon` plus `awww img` with the default
-wallpaper, and `waybar` (`init.lua`); `clipsync` if present,
-`hyprpolkitagent`, two `wl-paste --watch cliphist store` watchers (text and
-image) and `dunst` (`extra.lua`). It also ships `hyprlock.conf`, waybar and
-dunst configs, and a keybind cheat sheet on `SUPER+/` (rofi).
+What it starts at login: `awww-daemon` (plus `awww img` with the default
+wallpaper while Berserker has no saved one) and `berserker` (`init.lua`);
+`clipsync` if present and `hyprpolkitagent` (`extra.lua`). At the end of
+`init.lua` it loads `~/.config/berserker/hyprland.lua` (Berserker's binds
+and look) unless the user's own `hyprland.lua` already does. It also ships
+a keybind cheat sheet on `SUPER+/` (rofi). Before 0.3.0 it started waybar,
+dunst and two `cliphist` watchers, and shipped `hyprlock.conf`, waybar and
+dunst configs.
 
-Look: gaps 3, border 2 in grey (`#595959`, inactive `#3b3b3b`), rounding 1,
-shadow and blur on, slide animations, dwindle layout.
+Look (0.3.0): the Berserker Default look, so a first login looks the same
+as once Berserker runs: gaps 2/4, border 2 in Tokyonight (`#87abf8`,
+inactive `#272937`), rounding 16, shadow (range 8) and blur (size 4, 2
+passes) on, slide animations, dwindle layout. Berserker then writes the
+same look in the current theme's colours. Before 0.3.0: gaps 3, grey
+borders, rounding 1.
 
 **How Berserker fits (as of 2026-12-19).** Berserker runs standalone on
 Hyprland, as on i3: plain Quickshell, no Go daemon, window and workspace
@@ -146,6 +153,13 @@ state from `Quickshell.Hyprland`, and the work done by existing tools
 `hyprlock`, and it handles idle itself (Quickshell's `IdleMonitor`), so no
 `hypridle` is needed. Berserker replaces waybar and dunst. Changes the
 edition would need, for the maintainer to decide:
+
+Done in `berserk-config-hyprland` 0.3.0 (2026-12-19): it depends on
+`berserker`, starts it, drops waybar, dunst, cliphist and hyprlock and
+their skel configs, frees `SUPER+V`, shows the default wallpaper only until
+Berserker has a saved one, and loads Berserker's file from `init.lua`
+unless the user's own `hyprland.lua` already does. The notes below are the
+reasons.
 
 - Start `berserker` instead of `waybar` (`init.lua`), and drop `dunst` and
   both `cliphist` watchers (`extra.lua`). Berserker is the notification
@@ -169,8 +183,9 @@ edition would need, for the maintainer to decide:
   the look from Settings > Compositor (`hl.config`). Berserker looks for
   this line in both `init.lua` and the user's `hyprland.lua`. With
   `pcall`, a missing or broken file never stops Hyprland's config loading.
-- Once included, Berserker's look replaces the edition's: the Berserker
-  Default preset has gaps 2/4, rounding 16 and theme-coloured borders. The
+- Once included, Berserker's look replaces the edition's. Since 0.3.0 the
+  edition's own look is the Berserker Default one (gaps 2/4, rounding 16,
+  Tokyonight borders), so nothing changes when Berserker takes over. The
   edition's VM fixes are kept on top (blur and shadows stay off in a VM).
 - Dependencies: `berserker`; `waybar`, `dunst` and `cliphist` are no longer
   needed. `rofi` stays for the launch scripts and the cheat sheet.
@@ -245,7 +260,7 @@ belongs to this tool. (`berserker update` was removed in part for this reason.)
   `pacman -Qi/-Ql berserk-config-i3wm`, `~/.config/i3/`, and the
   `berserk-config-i3wm` source.
 - The `berserk-config-hyprland` source
-  (https://github.com/thehackersbrain/berserk-config-hyprland, 0.2.0-2).
+  (https://github.com/thehackersbrain/berserk-config-hyprland, 0.3.0-1).
 - https://official-web-self-mu.vercel.app/ (official site deployment) and its blog post
   https://official-web-self-mu.vercel.app/blog/berserkarch-hyprland-and-berserk-support
 - https://www.linuxlinks.com/beserk-arch-bleeding-edge-security-centric-arch-based-linux-distribution/
