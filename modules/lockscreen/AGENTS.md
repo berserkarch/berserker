@@ -21,7 +21,7 @@ Related: `modules/widgets/dashboard/widgets/LockPlayer.qml` (music player on loc
 | `WlSessionLockSurface` | `LockScreen.qml:18` | Root; handles Wayland session lock protocol |
 | `PamContext` | `LockScreen.qml:666` | PAM authentication via Quickshell.Services.Pam |
 | `ScreencopyView` | `LockScreen.qml:84` | Captures frozen screen background on lock |
-| `TintedWallpaper` | `LockScreen.qml:30` | Wallpaper with blur effect layer |
+| `WallpaperImage` | `LockScreen.qml:30` | Still frame of the current wallpaper, blurred and zoomed in |
 | `failLockSecondsLeft` | `LockScreen.qml:24` | Tracks account lockout after failed attempts |
 | `authPasswordHolder` | `LockScreen.qml:620` | Temp holder for password during PAM auth |
 | `wrongPasswordAnim` | `LockScreen.qml:541` | Shake animation on auth failure |

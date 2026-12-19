@@ -14,7 +14,7 @@ Central interactive hub of Berserker. Tabbed interface with LRU-based lazy-loadi
   - `tmux/`: `TmuxTab` (2250 lines) — Tmux session manager.
   - `emoji/`: `EmojiTab` (934 lines) — Emoji picker with search.
   - `metrics/`: `MetricsTab` (987 lines) — Real-time CPU/RAM/GPU/disk monitoring.
-  - `wallpapers/`: `WallpapersTab` / `Wallpaper.qml` — Wallpaper browser and manager.
+  - `wallpapers/`: `WallpapersTab` — wallpaper browser over `LocalWallpaper` (feh / awww).
   - `kanban/`: Kanban board for task management.
 
 ## WHERE TO LOOK

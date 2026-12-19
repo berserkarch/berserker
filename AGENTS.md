@@ -166,7 +166,7 @@ make pkg
 - `screenshotToolMode` in `GlobalStates.qml` is **DEPRECATED**.
 - The AI assistant (sidebar, providers, API key store) was removed on purpose; don't bring it back.
 - The `berserker` CLI reaches the running shell through Quickshell's IPC (`qs ipc call <target> ...`): targets `berserker` (run/toggle), `lockscreen`, `brightness`, `wallpaper`, `preset`, `notifications`, `suspend`, `pomodoro`. `qs ipc -p <dir>` picks instances by shell ID, so with two shells running (installed + checkout) it can reach the wrong one; use `--pid`.
-- `berserkerctl` and the Go daemon are gone (removed 2026-12-19); some names (`BerserkerctlService`, `BerserkerctlBackend`) remain as plain QML services. The shell-drawn wallpaper (`Wallpaper.qml`) and desktop icons (`Desktop.qml`) are not loaded in either session; whether to keep them is undecided.
+- `berserkerctl` and the Go daemon are gone (removed 2026-12-19); some names (`BerserkerctlService`, `BerserkerctlBackend`) remain as plain QML services. Features offer what the wrapped tool supports, per platform: wallpapers are images with `feh` and images plus GIFs with `awww`; there are no video wallpapers and the shell never draws the wallpaper. Desktop icons (`modules/desktop/`) are not loaded in either session; whether to keep them is undecided.
 - The changelog is `CHANGELOG.md` (Keep a Changelog format). Update it only when the user asks.
 
 - Some projects to keep in mind for reference:

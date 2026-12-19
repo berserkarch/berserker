@@ -22,28 +22,6 @@ FocusScope {
         selectedIndex = newIndex;
     }
 
-    readonly property string currentScreenName: BerserkerctlService.focusedMonitor ? BerserkerctlService.focusedMonitor.name : ""
-
-    property bool isPerScreen: {
-        if (!GlobalStates.wallpaperManager || currentScreenName === "") return false;
-        let perScreen = GlobalStates.wallpaperManager.perScreenWallpapers || {};
-        return perScreen[currentScreenName] !== undefined;
-    }
-
-    function togglePerScreenMode() {
-        if (!GlobalStates.wallpaperManager || currentScreenName === "") return;
-        
-        if (isPerScreen) {
-            GlobalStates.wallpaperManager.clearPerScreenWallpaper(currentScreenName);
-        } else {
-            // Apply current wallpaper to this screen to toggle it on
-            let currentWall = GlobalStates.wallpaperManager.currentWallpaper;
-            if (currentWall) {
-                GlobalStates.wallpaperManager.setWallpaper(currentWall, currentScreenName);
-            }
-        }
-    }
-
     property var activeFilters: []  // Lista de tipos de archivo seleccionados para filtrar
 
     // Configuración interna del grid
@@ -51,30 +29,8 @@ FocusScope {
     readonly property int wallpaperMargin: 4
 
     // Array de elementos focusables para navegación cíclica
-    // X11 hides the per-screen, OLED, tint and scheme controls.
     property var focusableElements: {
         const all = [
-        {
-            id: "perScreenCheckbox",
-            focusFunc: function () {
-                perScreenCheckboxContainer.keyboardNavigationActive = true;
-                perScreenCheckbox.forceActiveFocus();
-            }
-        },
-        {
-            id: "oledCheckbox",
-            focusFunc: function () {
-                oledCheckboxContainer.keyboardNavigationActive = true;
-                oledCheckbox.forceActiveFocus();
-            }
-        },
-        {
-            id: "tintCheckbox",
-            focusFunc: function () {
-                tintCheckboxContainer.keyboardNavigationActive = true;
-                tintCheckbox.forceActiveFocus();
-            }
-        },
         {
             id: "schemeSelector",
             focusFunc: function () {
@@ -88,7 +44,7 @@ FocusScope {
             }
         }
         ];
-        return Platform.standalone ? all.filter(e => e.id === "filters") : all;
+        return all;
     }
 
     property int currentFocusIndex: -1
@@ -163,14 +119,7 @@ FocusScope {
             return -1;
         }
 
-        let perScreen = GlobalStates.wallpaperManager.perScreenWallpapers || {};
-        let currentWallpaper = "";
-        
-        if (currentScreenName !== "" && perScreen[currentScreenName] !== undefined) {
-            currentWallpaper = perScreen[currentScreenName];
-        } else {
-            currentWallpaper = GlobalStates.wallpaperManager.currentWallpaper;
-        }
+        let currentWallpaper = GlobalStates.wallpaperManager.currentWallpaper;
 
         if (!currentWallpaper) {
             return -1;
@@ -335,19 +284,14 @@ FocusScope {
                     if (selectedIndex >= 0 && selectedIndex < filteredWallpapers.length) {
                         let selectedWallpaper = filteredWallpapers[selectedIndex];
                         if (selectedWallpaper && GlobalStates.wallpaperManager) {
-                            if (isPerScreen && currentScreenName !== "") {
-                                GlobalStates.wallpaperManager.setWallpaper(selectedWallpaper, currentScreenName);
-                            } else {
-                                GlobalStates.wallpaperManager.setWallpaper(selectedWallpaper);
-                            }
+                            GlobalStates.wallpaperManager.setWallpaper(selectedWallpaper);
                         }
                     }
                 }
             }
 
-            // X11 (feh): how the wallpaper is drawn, and rescanning the folders
+            // How feh/awww draw the wallpaper, and rescanning the folders
             StyledRect {
-                visible: Platform.standalone
                 variant: "pane"
                 radius: Styling.radius(4)
                 Layout.preferredHeight: 48
@@ -410,7 +354,6 @@ FocusScope {
 
             StyledRect {
                 id: refreshWallpapersButton
-                visible: Platform.standalone
                 property bool hovered: false
                 variant: hovered ? "focus" : "pane"
                 radius: Styling.radius(4)
@@ -450,436 +393,8 @@ FocusScope {
                 }
             }
 
-            // Per-Screen Monitor toggle
-            Item {
-                id: perScreenCheckboxContainer
-                visible: !Platform.standalone
-                Layout.preferredWidth: 120 // un poco mas ancho para que quepa el nombre monitor si es largo
-                Layout.preferredHeight: 48
-
-                property bool keyboardNavigationActive: false
-
-                StyledRect {
-                    variant: perScreenCheckboxContainer.keyboardNavigationActive && perScreenCheckbox.activeFocus ? "focus" : "pane"
-                    anchors.fill: parent
-                    radius: Styling.radius(4)
-                    opacity: 1.0
-
-                    Behavior on opacity {
-                        enabled: Config.animDuration > 0
-                        NumberAnimation {
-                            duration: Config.animDuration / 2
-                            easing.type: Easing.OutQuart
-                        }
-                    }
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 4
-                        spacing: 4
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            color: Colors.background
-                            radius: Styling.radius(0)
-
-                            Text {
-                                anchors.fill: parent
-                                text: currentScreenName // Get the monitor name!
-                                color: Colors.overSurface
-                                font.family: Config.theme.font
-                                font.pixelSize: Config.theme.fontSize
-                                font.weight: Font.Medium
-                                verticalAlignment: Text.AlignVCenter
-                                horizontalAlignment: Text.AlignHCenter
-                                elide: Text.ElideRight
-                                
-                                Behavior on color {
-                                    enabled: Config.animDuration > 0
-                                    ColorAnimation {
-                                        duration: Config.animDuration / 2
-                                        easing.type: Easing.OutQuart
-                                    }
-                                }
-                            }
-                        }
-
-                        Item {
-                            id: perScreenCheckbox
-                            Layout.preferredWidth: 40
-                            Layout.preferredHeight: 40
-                            
-                            property bool checked: isPerScreen
-
-                            onActiveFocusChanged: {
-                                if (!activeFocus) {
-                                    perScreenCheckboxContainer.keyboardNavigationActive = false;
-                                }
-                            }
-
-                            Keys.onPressed: event => {
-                                if (event.key === Qt.Key_Tab) {
-                                    perScreenCheckboxContainer.keyboardNavigationActive = false;
-                                    if (event.modifiers & Qt.ShiftModifier) {
-                                        wallpapersTabRoot.focusPreviousElement();
-                                    } else {
-                                        wallpapersTabRoot.focusNextElement();
-                                    }
-                                    event.accepted = true;
-                                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-                                    togglePerScreenMode();
-                                    event.accepted = true;
-                                } else if (event.key === Qt.Key_Escape) {
-                                    perScreenCheckboxContainer.keyboardNavigationActive = false;
-                                    focusSearch();
-                                    event.accepted = true;
-                                }
-                            }
-
-                            Item {
-                                anchors.fill: parent
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: Styling.radius(0)
-                                    color: Colors.background
-                                    visible: !perScreenCheckbox.checked
-                                }
-
-                                StyledRect {
-                                    variant: "primary"
-                                    anchors.fill: parent
-                                    radius: Styling.radius(0)
-                                    visible: perScreenCheckbox.checked
-                                    opacity: perScreenCheckbox.checked ? 1.0 : 0.0
-
-                                    Behavior on opacity {
-                                        enabled: Config.animDuration > 0
-                                        NumberAnimation {
-                                            duration: Config.animDuration / 2
-                                            easing.type: Easing.OutQuart
-                                        }
-                                    }
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: Icons.accept
-                                        color: Styling.srItem("primary")
-                                        font.family: Icons.font
-                                        font.pixelSize: 20
-                                        scale: perScreenCheckbox.checked ? 1.0 : 0.0
-
-                                        Behavior on scale {
-                                            enabled: Config.animDuration > 0
-                                            NumberAnimation {
-                                                duration: Config.animDuration / 2
-                                                easing.type: Easing.OutBack
-                                                easing.overshoot: 1.5
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    togglePerScreenMode();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
             
-            // OLED Mode
-            Item {
-                id: oledCheckboxContainer
-                visible: !Platform.standalone
-                Layout.preferredWidth: 100
-                Layout.preferredHeight: 48
 
-                property bool keyboardNavigationActive: false
-
-                StyledRect {
-                    variant: oledCheckboxContainer.keyboardNavigationActive && oledCheckbox.activeFocus ? "focus" : "pane"
-                    anchors.fill: parent
-                    radius: Styling.radius(4)
-                    opacity: oledCheckbox.enabled ? 1.0 : 0.5
-
-                    Behavior on opacity {
-                        enabled: Config.animDuration > 0
-                        NumberAnimation {
-                            duration: Config.animDuration / 2
-                            easing.type: Easing.OutQuart
-                        }
-                    }
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 4
-                        spacing: 4
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            color: Colors.background
-                            radius: Styling.radius(0)
-
-                            Text {
-                                anchors.fill: parent
-                                text: I18n.t("wallpapers.oled")
-                                color: Colors.overSurface
-                                font.family: Config.theme.font
-                                font.pixelSize: Config.theme.fontSize
-                                font.weight: Font.Medium
-                                verticalAlignment: Text.AlignVCenter
-                                leftPadding: 8
-
-                                Behavior on color {
-                                    enabled: Config.animDuration > 0
-                                    ColorAnimation {
-                                        duration: Config.animDuration / 2
-                                        easing.type: Easing.OutQuart
-                                    }
-                                }
-                            }
-                        }
-
-                        Item {
-                            id: oledCheckbox
-                            Layout.preferredWidth: 40
-                            Layout.preferredHeight: 40
-
-                            property bool checked: Config.theme.oledMode
-                            property bool enabled: !Config.theme.lightMode
-
-                            onActiveFocusChanged: {
-                                if (!activeFocus) {
-                                    oledCheckboxContainer.keyboardNavigationActive = false;
-                                }
-                            }
-
-                            Keys.onPressed: event => {
-                                if (event.key === Qt.Key_Tab) {
-                                    oledCheckboxContainer.keyboardNavigationActive = false;
-                                    if (event.modifiers & Qt.ShiftModifier) {
-                                        wallpapersTabRoot.focusPreviousElement();
-                                    } else {
-                                        wallpapersTabRoot.focusNextElement();
-                                    }
-                                    event.accepted = true;
-                                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-                                    if (enabled) {
-                                        Config.theme.oledMode = !Config.theme.oledMode;
-                                    }
-                                    event.accepted = true;
-                                } else if (event.key === Qt.Key_Escape) {
-                                    oledCheckboxContainer.keyboardNavigationActive = false;
-                                    focusSearch();
-                                    event.accepted = true;
-                                }
-                            }
-
-                            // Update checked state when config changes
-                            Connections {
-                                target: Config.theme
-                                function onOledModeChanged() {
-                                    oledCheckbox.checked = Config.theme.oledMode;
-                                }
-                            }
-
-                            Item {
-                                anchors.fill: parent
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: Styling.radius(0)
-                                    color: Colors.background
-                                    visible: !oledCheckbox.checked
-                                }
-
-                                StyledRect {
-                                    variant: "primary"
-                                    anchors.fill: parent
-                                    radius: Styling.radius(0)
-                                    visible: oledCheckbox.checked
-                                    opacity: oledCheckbox.checked ? 1.0 : 0.0
-
-                                    Behavior on opacity {
-                                        enabled: Config.animDuration > 0
-                                        NumberAnimation {
-                                            duration: Config.animDuration / 2
-                                            easing.type: Easing.OutQuart
-                                        }
-                                    }
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: Icons.accept
-                                        color: Styling.srItem("primary")
-                                        font.family: Icons.font
-                                        font.pixelSize: 20
-                                        scale: oledCheckbox.checked ? 1.0 : 0.0
-
-                                        Behavior on scale {
-                                            enabled: Config.animDuration > 0
-                                            NumberAnimation {
-                                                duration: Config.animDuration / 2
-                                                easing.type: Easing.OutBack
-                                                easing.overshoot: 1.5
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: oledCheckbox.enabled ? Qt.PointingHandCursor : Qt.ForbiddenCursor
-                                onClicked: {
-                                    if (oledCheckbox.enabled) {
-                                        Config.theme.oledMode = !Config.theme.oledMode;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Tint Toggle a la derecha del search
-            Item {
-                id: tintCheckboxContainer
-                visible: !Platform.standalone
-                Layout.preferredWidth: 100
-                Layout.preferredHeight: 48
-
-                property bool keyboardNavigationActive: false
-
-                StyledRect {
-                    variant: tintCheckboxContainer.keyboardNavigationActive && tintCheckbox.activeFocus ? "focus" : "pane"
-                    anchors.fill: parent
-                    radius: Styling.radius(4)
-                    opacity: 1.0
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 4
-                        spacing: 4
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            color: Colors.background
-                            radius: Styling.radius(0)
-
-                            Text {
-                                anchors.fill: parent
-                                text: I18n.t("wallpapers.tint")
-                                color: Colors.overSurface
-                                font.family: Config.theme.font
-                                font.pixelSize: Config.theme.fontSize
-                                font.weight: Font.Medium
-                                verticalAlignment: Text.AlignVCenter
-                                leftPadding: 8
-                            }
-                        }
-
-                        Item {
-                            id: tintCheckbox
-                            Layout.preferredWidth: 40
-                            Layout.preferredHeight: 40
-
-                            property bool checked: GlobalStates.wallpaperManager ? GlobalStates.wallpaperManager.tintEnabled : false
-
-                            onActiveFocusChanged: {
-                                if (!activeFocus) {
-                                    tintCheckboxContainer.keyboardNavigationActive = false;
-                                }
-                            }
-
-                            Keys.onPressed: event => {
-                                if (event.key === Qt.Key_Tab) {
-                                    tintCheckboxContainer.keyboardNavigationActive = false;
-                                    if (event.modifiers & Qt.ShiftModifier) {
-                                        wallpapersTabRoot.focusPreviousElement();
-                                    } else {
-                                        wallpapersTabRoot.focusNextElement();
-                                    }
-                                    event.accepted = true;
-                                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-                                    if (GlobalStates.wallpaperManager) {
-                                        GlobalStates.wallpaperManager.tintEnabled = !GlobalStates.wallpaperManager.tintEnabled;
-                                    }
-                                    event.accepted = true;
-                                } else if (event.key === Qt.Key_Escape) {
-                                    tintCheckboxContainer.keyboardNavigationActive = false;
-                                    focusSearch();
-                                    event.accepted = true;
-                                }
-                            }
-
-                            Item {
-                                anchors.fill: parent
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: Styling.radius(0)
-                                    color: Colors.background
-                                    visible: !tintCheckbox.checked
-                                }
-
-                                StyledRect {
-                                    variant: "primary"
-                                    anchors.fill: parent
-                                    radius: Styling.radius(0)
-                                    visible: tintCheckbox.checked
-                                    opacity: tintCheckbox.checked ? 1.0 : 0.0
-
-                                    Behavior on opacity {
-                                        enabled: Config.animDuration > 0
-                                        NumberAnimation {
-                                            duration: Config.animDuration / 2
-                                            easing.type: Easing.OutQuart
-                                        }
-                                    }
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: Icons.accept
-                                        color: Styling.srItem("primary")
-                                        font.family: Icons.font
-                                        font.pixelSize: 20
-                                        scale: tintCheckbox.checked ? 1.0 : 0.0
-
-                                        Behavior on scale {
-                                            enabled: Config.animDuration > 0
-                                            NumberAnimation {
-                                                duration: Config.animDuration / 2
-                                                easing.type: Easing.OutBack
-                                                easing.overshoot: 1.5
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    if (GlobalStates.wallpaperManager) {
-                                        GlobalStates.wallpaperManager.tintEnabled = !GlobalStates.wallpaperManager.tintEnabled;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
 
             // Spacer
             // Item { Layout.fillWidth: true }
@@ -1056,13 +571,7 @@ FocusScope {
                                     if (!GlobalStates.wallpaperManager || wallpaperGrid.currentIndex < 0)
                                         return false;
                                         
-                                    let perScreen = GlobalStates.wallpaperManager.perScreenWallpapers || {};
-                                    let currentWall = "";
-                                    if (currentScreenName !== "" && perScreen[currentScreenName] !== undefined) {
-                                        currentWall = perScreen[currentScreenName];
-                                    } else {
-                                        currentWall = GlobalStates.wallpaperManager.currentWallpaper;
-                                    }
+                                    let currentWall = GlobalStates.wallpaperManager.currentWallpaper;
                                         
                                     return currentWall === filteredWallpapers[wallpaperGrid.currentIndex];
                                 }
@@ -1172,13 +681,7 @@ FocusScope {
                         if (!GlobalStates.wallpaperManager)
                             return false;
                             
-                        let perScreen = GlobalStates.wallpaperManager.perScreenWallpapers || {};
-                        let currentWall = "";
-                        if (currentScreenName !== "" && perScreen[currentScreenName] !== undefined) {
-                            currentWall = perScreen[currentScreenName];
-                        } else {
-                            currentWall = GlobalStates.wallpaperManager.currentWallpaper;
-                        }
+                        let currentWall = GlobalStates.wallpaperManager.currentWallpaper;
                         return currentWall === modelData;
                     }
 
@@ -1267,11 +770,7 @@ FocusScope {
                             if (wallpaperGrid.isScrolling)
                                 return;
                             if (GlobalStates.wallpaperManager) {
-                                if (isPerScreen && currentScreenName !== "") {
-                                    GlobalStates.wallpaperManager.setWallpaper(modelData, currentScreenName);
-                                } else {
-                                    GlobalStates.wallpaperManager.setWallpaper(modelData);
-                                }
+                                GlobalStates.wallpaperManager.setWallpaper(modelData);
                             }
                         }
                     }

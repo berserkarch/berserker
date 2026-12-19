@@ -164,11 +164,10 @@ Item {
             clip: true
 
             // Wallpaper background
-            TintedWallpaper {
+            WallpaperImage {
                 id: workspaceWallpaper
                 anchors.fill: parent
                 radius: Styling.radius(1)
-                tintEnabled: GlobalStates.wallpaperManager ? GlobalStates.wallpaperManager.tintEnabled : false
 
                 property string lockscreenFramePath: {
                     if (!GlobalStates.wallpaperManager)

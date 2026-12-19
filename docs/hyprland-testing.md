@@ -53,6 +53,7 @@ in a checkout).
 | Emoji | Picking an emoji types it into the focused window | `LocalClipboard.qml` (`wtype`) |
 | Screenshots | Region (on the frozen frame), window and full-screen shots; correct size on a scaled monitor; copied to the clipboard | `LocalScreenshot.qml` (`grim`, crop scaling), `Screenshot.qml` |
 | Wallpaper | Picking one in the Wallpapers tab sets it; Fill/Center/Scale work; it comes back after a restart | `LocalWallpaper.qml` (`awww`) |
+| GIF wallpaper | GIFs in the wallpaper folder are listed (GIF filter); picking one animates it; the lock screen and overview show its still frame | `LocalWallpaper.qml` (`showsGifs`, `awww`) |
 | Night light | Turning it on tints the screen and changing the temperature applies; off restores | `LocalBackend.qml` (`hyprsunset`) |
 | Lock | Lock from the power menu, `SUPER+L` if bound, idle and before suspend; unlocking with the password works | `shell.qml` (`WlSessionLock`), `LockScreen.qml` |
 | Idle | Lock and screen-off after the configured times; caffeine and media playback prevent them | `IdleMonitor.qml` (Quickshell `IdleMonitor`), `IdleService.qml` |

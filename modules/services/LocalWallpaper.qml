@@ -31,8 +31,6 @@ Singleton {
     property list<string> subfolderFilters: []
     property int thumbnailsVersion: 0
     property bool initialLoadCompleted: false
-    property var perScreenWallpapers: ({})
-    property bool tintEnabled: false
     property list<string> colorPresets: []
     readonly property string activeColorPreset: Config.theme.x11ColorPreset || ""
     property string currentMatugenScheme: "scheme-tonal-spot"
@@ -44,6 +42,9 @@ Singleton {
     readonly property var wallpaperDirs: Array.from(Config.theme.x11WallpaperDirs || []).map(d => root.expandTilde(String(d)))
     // awww can't tile: on Hyprland the tab offers the other three.
     readonly property var modes: Platform.isHyprland ? ["fill", "center", "scale"] : ["fill", "center", "scale", "tile"]
+    // awww animates GIFs; feh would only show their first frame, so the scan
+    // lists them on Hyprland only.
+    readonly property bool showsGifs: Platform.isHyprland
     readonly property string mode: root.modes.indexOf(Config.theme.x11WallpaperMode) !== -1 ? Config.theme.x11WallpaperMode : "fill"
     readonly property string thumbDir: Platform.cacheHome + "/berserker/wallpaper-thumbnails"
     readonly property string stateFile: Platform.stateHome + "/berserker/wallpaper.json"
@@ -63,8 +64,6 @@ Singleton {
             return "image";
         if (ext === "gif")
             return "gif";
-        if (["mp4", "webm", "mov", "avi", "mkv"].indexOf(ext) !== -1)
-            return "video";
         return "unknown";
     }
 
@@ -78,10 +77,10 @@ Singleton {
         return root.thumbDir + "/" + Qt.md5(path) + ".jpg";
     }
 
-    // Still frame of the wallpaper, used by the overview's workspace
-    // backgrounds and the players' blurred backdrop. Static images are
-    // their own frame; for GIFs (feh shows their first frame) the cached
-    // scan thumbnail stands in, since nothing extracts frames here.
+    // Still frame of the wallpaper, used by the lock screen, the overview's
+    // workspace backgrounds and the players' blurred backdrop. Static images
+    // are their own frame; for a GIF (Hyprland only: awww animates it) the
+    // cached scan thumbnail stands in.
     function getLockscreenFramePath(path) {
         if (!path)
             return "";
@@ -154,10 +153,6 @@ exec awww img --resize "$1" "$2"
         }
         Quickshell.execDetached(["feh", "--no-fehbg", "--bg-" + root.mode, root.currentWallpaper]);
     }
-
-    // Per-screen and video wallpapers need the shell to draw the wallpaper.
-    function clearPerScreenWallpaper(screenName) {}
-    function requestVideoSync() {}
 
     // ---- colours ----
 
@@ -253,10 +248,12 @@ exec awww img --resize "$1" "$2"
     // Prints every image path, then makes any missing thumbnails and prints
     // "#THUMBS" when done.
     readonly property string scanScript: `
-thumbs="$1"; shift
+thumbs="$1"; gifs="$2"; shift 2
 mkdir -p "$thumbs"
+names=(-iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.bmp' -o -iname '*.tif' -o -iname '*.tiff')
+[ "$gifs" = 1 ] && names+=(-o -iname '*.gif')
 list=$(for d in "$@"; do
-    [ -d "$d" ] && find -L "$d" -name '.*' -prune -o -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.bmp' -o -iname '*.tif' -o -iname '*.tiff' \\) -print
+    [ -d "$d" ] && find -L "$d" -name '.*' -prune -o -type f \\( "\${names[@]}" \\) -print
 done | sort -u)
 printf '%s\\n' "$list"
 echo "#LIST_DONE"
@@ -269,7 +266,7 @@ echo "#THUMBS"`
 
     Process {
         id: scanProcess
-        command: ["bash", "-c", root.scanScript, "_", root.thumbDir].concat(root.wallpaperDirs)
+        command: ["bash", "-c", root.scanScript, "_", root.thumbDir, root.showsGifs ? "1" : "0"].concat(root.wallpaperDirs)
         property var found: []
         stdout: SplitParser {
             onRead: line => {

@@ -30,12 +30,7 @@ func main() {
 			os.Exit(runRemove(args[1:]))
 		case "suspend":
 			os.Exit(doSuspend())
-		// Helpers of the shell-drawn wallpaper and desktop icons; they work
-		// in any session.
-		case "lockwall":
-			os.Exit(runLockWall(args[1:]))
-		case "thumbs":
-			os.Exit(runThumbs(args[1:], 140, true))
+		// Thumbnails for the desktop icons; works in any session.
 		case "dthumbs":
 			os.Exit(runThumbs(args[1:], 64, false))
 		}
@@ -91,12 +86,9 @@ Commands:
     wallpaper <file>                 Set the wallpaper
         -scheme <name>               Take the colours from it with this matugen scheme
         -oled                        OLED mode for this wallpaper
-        -tint                        Tint for this wallpaper
     preset [-l|"Name"]               List or apply a preset
     install <i3|hyprland>            Add Berserker's binds file to the window manager's config
     remove <i3|hyprland>             Take it out again
-    lockwall <wallpaper> <data>      Extract a lockscreen frame from a video or GIF
-    thumbs <config> <cache> [fall]   Generate wallpaper thumbnails (140x140)
     dthumbs <dir> <cache>            Generate desktop thumbnails (64x64)
     help                             Show this help message
     version, -v, --version           Show the Berserker version

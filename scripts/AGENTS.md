@@ -20,7 +20,7 @@ wrappers live inline in the QML services (`Process` + a tool) or in the
 | Colour picker | `LocalBackend.pickColor` (`xcolor` / `hyprpicker`) |
 | OCR, QR | `LocalOcr.qml` (`tesseract`, `zbarimg`) |
 | Screen recording | `LocalRecorder.qml` (`gpu-screen-recorder`) |
-| Lock-screen frames, wallpaper/desktop thumbnails | `berserker lockwall` / `thumbs` / `dthumbs` (used only by the shell-drawn wallpaper and desktop icons) |
+| Desktop icon thumbnails | `berserker dthumbs` (desktop icons, not loaded by default) |
 
 ## CONVENTIONS
 - Scripts print to stdout; QML reads it through `Process` + `StdioCollector` or `SplitParser`.

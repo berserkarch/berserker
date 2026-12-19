@@ -142,10 +142,10 @@ var matugenSchemes = []string{
 	"scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-tonal-spot",
 }
 
-// parseWallpaper reads `wallpaper <file> [-scheme <s>] [-oled] [-tint]` into
+// parseWallpaper reads `wallpaper <file> [-scheme <s>] [-oled]` into
 // the JSON payload of the shell's wallpaper.set.
 func parseWallpaper(args []string) (map[string]any, error) {
-	usage := fmt.Errorf("usage: berserker wallpaper <file> [-scheme <scheme>] [-oled] [-tint]")
+	usage := fmt.Errorf("usage: berserker wallpaper <file> [-scheme <scheme>] [-oled]")
 	p := map[string]any{}
 	for i := 0; i < len(args); i++ {
 		a := args[i]
@@ -161,8 +161,6 @@ func parseWallpaper(args []string) (map[string]any, error) {
 			p["scheme"] = args[i]
 		case "-oled", "--oled":
 			p["oled"] = true
-		case "-tint", "--tint":
-			p["tint"] = true
 		default:
 			if strings.HasPrefix(a, "-") {
 				return nil, fmt.Errorf("unknown flag %s", a)

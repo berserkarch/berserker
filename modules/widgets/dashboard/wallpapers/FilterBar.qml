@@ -167,26 +167,21 @@ FocusScope {
                 label: "GIF"
                 type: "gif"
             }
-            ListElement {
-                label: "Videos"
-                type: "video"
-            }
         }
 
         // Función para actualizar filtros dinámicamente
         function updateFilters() {
             console.log("Updating filters in FilterBar");
             // Limpiar filtros de subcarpetas existentes
-            // The standalone shell (feh, awww) shows images only: no GIF or
-            // video filters.
-            if (Platform.standalone) {
+            // Filters follow what the wallpaper tool shows: awww animates
+            // GIFs, feh doesn't, so the GIF filter is Hyprland's only.
+            if (!LocalWallpaper.showsGifs) {
                 for (var k = filterModel.count - 1; k >= 0; k--) {
-                    var t = filterModel.get(k).type;
-                    if (t === "gif" || t === "video")
+                    if (filterModel.get(k).type === "gif")
                         filterModel.remove(k);
                 }
             }
-            var fixedCount = Platform.isX11 ? 1 : 3;
+            var fixedCount = LocalWallpaper.showsGifs ? 2 : 1;
             for (var i = filterModel.count - 1; i >= fixedCount; i--) {
                 filterModel.remove(i);
             }
@@ -301,7 +296,7 @@ FocusScope {
 
                             Text {
                                 id: filterText
-                                text: type === "image" ? I18n.t("wallpapers.filter_images") : type === "video" ? I18n.t("wallpapers.filter_videos") : label
+                                text: type === "image" ? I18n.t("wallpapers.filter_images") : label
                                 font.family: Config.theme.font
                                 font.pixelSize: Config.theme.fontSize
                                 color: filterTag.item

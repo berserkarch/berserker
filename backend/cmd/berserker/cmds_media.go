@@ -48,46 +48,6 @@ func runInput(cmd *exec.Cmd, input []byte) ([]byte, error) {
 	return cmd.CombinedOutput()
 }
 
-// --- lockwall: extract first frame from video/GIF wallpaper ---
-
-func runLockWall(args []string) int {
-	if len(args) < 2 {
-		fmt.Fprintln(os.Stderr, "Usage: berserker lockwall <wallpaper_path> <data_path>")
-		return 1
-	}
-	wallpaperPath, dataPath := expandTilde(args[0]), args[1]
-	wallpaper, err := filepath.Abs(wallpaperPath)
-	if err != nil {
-		return 1
-	}
-	if _, err := os.Stat(wallpaper); err != nil {
-		fmt.Fprintf(os.Stderr, "ERROR: Wallpaper not found: %s\n", wallpaper)
-		return 1
-	}
-	ext := strings.ToLower(filepath.Ext(wallpaper))
-	if !mediaVideoExts[ext] && !strings.EqualFold(ext, ".gif") {
-		return 0
-	}
-
-	lockscreenDir := filepath.Join(dataPath, "lockscreen")
-	os.MkdirAll(lockscreenDir, 0o755)
-	entries, _ := os.ReadDir(lockscreenDir)
-	for _, e := range entries {
-		if !e.IsDir() {
-			os.Remove(filepath.Join(lockscreenDir, e.Name()))
-		}
-	}
-
-	output := filepath.Join(lockscreenDir, filepath.Base(wallpaper)+".jpg")
-	out, err := exec.Command("ffmpeg", "-y", "-i", wallpaper,
-		"-vframes", "1", "-q:v", "2", "-f", "image2", output).CombinedOutput()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Failed to extract frame: %s\n%s\n", err, out)
-		return 1
-	}
-	return 0
-}
-
 // --- thumbnail generation (shared by thumbs/dthumbs) ---
 
 type thumbWorker struct {
@@ -176,8 +136,7 @@ func walkFollowSymlinks(path string, visited map[devIno]bool, fn func(path strin
 func runThumbs(args []string, size int, recursive bool) int {
 	// args: <config_path> <cache_base_path> [fallback_wall_path]
 	if len(args) < 2 {
-		fmt.Fprintln(os.Stderr, "Usage: berserker thumbs <config_path> <cache_base_path> [fallback_wall_path]")
-		fmt.Fprintln(os.Stderr, "       berserker dthumbs <desktop_path> <cache_dir>")
+		fmt.Fprintln(os.Stderr, "Usage: berserker dthumbs <desktop_path> <cache_dir>")
 		return 1
 	}
 	configPath, cacheBase := expandTilde(args[0]), args[1]

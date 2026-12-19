@@ -39,7 +39,8 @@ Atomic design library for the Berserker shell. 26 QML components + 29 GLSL shade
 | `DiagonalStripePattern.qml` | Decorative pattern overlay |
 | `BgShadow.qml` / `Shadow.qml` | Drop shadow effects |
 | `Outline.qml` | Border outline effect |
-| `Tinted.qml` / `TintedWallpaper.qml` | Color tint overlays |
+| `Tinted.qml` | Color tint overlay |
+| `WallpaperImage.qml` | The wallpaper as a still image (lock screen, overview); feh/awww draw the real one |
 
 ### Utility & Core
 | Component | Role |

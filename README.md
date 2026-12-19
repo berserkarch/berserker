@@ -149,10 +149,11 @@ preset again in Settings.
   set with `feh` in fill/center/scale/tile mode, and re-applied when the
   shell starts. Berserker never draws the wallpaper itself.
 
-Left out on X11: animated and video wallpapers, wallpaper-based colour
-schemes, desktop icons, game mode, power profiles, OCR and QR, the colour
-picker, screen recording, the webcam mirror, the calculator action and the
-Compositor settings section.
+Left out on X11: animated GIF wallpapers (`feh` shows only their first
+frame; on Hyprland `awww` plays them), desktop icons, the calculator action
+and the Compositor settings section (i3's look comes from
+`berserk-config-i3wm`). Video wallpapers aren't offered anywhere: neither
+tool plays video.
 
 ## Wayland (Hyprland)
 

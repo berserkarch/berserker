@@ -10,7 +10,6 @@ import Quickshell.Io
 import qs.modules.bar
 import qs.modules.bar.workspaces
 import qs.modules.notifications
-import qs.modules.widgets.dashboard.wallpapers
 
 import qs.modules.notch
 import qs.modules.widgets.overview
@@ -35,21 +34,6 @@ ShellRoot {
         id: contextMenu
         screen: Quickshell.screens[0]
         Component.onCompleted: Visibilities.setContextMenu(contextMenu)
-    }
-
-    Variants {
-        model: Quickshell.screens
-
-        Loader {
-            id: wallpaperLoader
-            // Standalone (X11, Hyprland) a wallpaper tool draws the wallpaper
-            // (feh, awww), not the shell.
-            active: !Platform.standalone
-            required property ShellScreen modelData
-            sourceComponent: Wallpaper {
-                screen: wallpaperLoader.modelData
-            }
-        }
     }
 
     Variants {

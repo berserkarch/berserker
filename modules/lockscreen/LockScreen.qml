@@ -27,24 +27,19 @@ WlSessionLockSurface {
     color: "transparent"
 
     // Wallpaper background con Blur integrado
-    TintedWallpaper {
+    WallpaperImage {
         id: wallpaperBackground
         anchors.fill: parent
         z: 1
         radius: 0
-        tintEnabled: GlobalStates.wallpaperManager ? GlobalStates.wallpaperManager.tintEnabled : false
 
+        // Still frame: for a GIF wallpaper, its cached thumbnail.
         property string wallpaperPath: {
-            var wp = root.screen ? GlobalStates.wallpaperForScreen(root.screen.name) : GlobalStates.wallpaperManager;
-            return wp ? wp.effectiveWallpaper : "";
+            var wp = GlobalStates.wallpaperManager;
+            return wp ? wp.getLockscreenFramePath(wp.currentWallpaper) : "";
         }
 
         source: wallpaperPath ? "file://" + wallpaperPath : ""
-
-        onSourceChanged: {
-            if (startAnim)
-                root.syncLockscreenVideo();
-        }
 
         // Animación de opacidad (visibilidad)
         opacity: startAnim ? 1 : 0
@@ -81,50 +76,6 @@ WlSessionLockSurface {
                 duration: Config.animDuration * 2
                 easing.type: Easing.OutExpo
             }
-        }
-    }
-
-    function backgroundWallpaper() {
-        return root.screen ? GlobalStates.wallpaperForScreen(root.screen.name) : GlobalStates.wallpaperManager;
-    }
-
-    function syncLockscreenVideo() {
-        if (!wallpaperBackground.isVideo)
-            return;
-        var wp = backgroundWallpaper();
-        var targetPos = (wp && wp.activeVideo) ? wp.activeVideo.positionMs : 0;
-        wallpaperBackground.videoPlayAt(targetPos);
-    }
-
-    onStartAnimChanged: {
-        if (startAnim)
-            syncLockscreenVideo();
-    }
-
-    // Follow the background video while locked (seek to 0 on wallpaper sync)
-    Connections {
-        target: GlobalStates
-        function onVideoSyncTickChanged() {
-            if (!wallpaperBackground.isVideo)
-                return;
-            wallpaperBackground.videoSeek(0);
-            wallpaperBackground.videoPlay();
-        }
-    }
-
-    // Soft drift correction against the background video
-    Timer {
-        id: videoDriftTimer
-        interval: 15000
-        running: startAnim && wallpaperBackground.isVideo
-        repeat: true
-        onTriggered: {
-            var wp = backgroundWallpaper();
-            if (!wp || !wp.activeVideo || !wallpaperBackground.isVideo)
-                return;
-            var diff = Math.abs(wallpaperBackground.videoPosition - wp.activeVideo.positionMs);
-            if (diff > 1500)
-                wallpaperBackground.videoSeek(wp.activeVideo.positionMs);
         }
     }
 
