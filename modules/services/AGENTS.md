@@ -29,7 +29,7 @@ Backend singletons bridging Wayland protocols, X11 tools (nmcli, upower, wpctl, 
 | **Standalone: notifications** | `LocalNotifications.qml` | Takes over the notification bus from dunst/mako |
 | **Standalone: screenshots** | `LocalScreenshot.qml` | X11 `maim`, Hyprland `grim`; frozen-frame crops with ImageMagick |
 | **X11: previews** | `X11WindowPreviews.qml` | Overview window grabs |
-| **Standalone: wallpaper** | `LocalWallpaper.qml` | X11 `feh`, Hyprland `awww`; `theme.x11WallpaperDirs`; wallpaper colours with `matugen` when no preset is set |
+| **Standalone: wallpaper** | `LocalWallpaper.qml` | X11 `feh`, Hyprland `awww`; `theme.x11WallpaperDirs`; per-monitor wallpapers (`perScreenWallpapers`: feh's one-file-per-Xinerama-monitor, `awww img -o`); GIFs on Hyprland only; wallpaper colours with `matugen` when no preset is set |
 | **Standalone: recording** | `LocalRecorder.qml` | `gpu-screen-recorder`; X11 records the focused window where Wayland uses the portal |
 | **Standalone: OCR / QR** | `LocalOcr.qml` | `tesseract` and `zbarimg` on a region grabbed by `LocalScreenshot` |
 | **Standalone: power profiles** | `LocalPowerProfile.qml` | `powerprofilesctl` (optional `power-profiles-daemon`) |

@@ -86,6 +86,7 @@ Commands:
     wallpaper <file>                 Set the wallpaper
         -scheme <name>               Take the colours from it with this matugen scheme
         -oled                        OLED mode for this wallpaper
+        -monitor <name>              Only on this monitor (e.g. DP-1)
     preset [-l|"Name"]               List or apply a preset
     install <i3|hyprland>            Add Berserker's binds file to the window manager's config
     remove <i3|hyprland>             Take it out again

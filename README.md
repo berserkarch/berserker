@@ -100,7 +100,7 @@ More in `berserker --help`:
 | Command | What it does |
 |---------|--------------|
 | `berserker brightness 40` / `+5` / `-5` | Set or change brightness, with the OSD |
-| `berserker wallpaper <file> [-scheme <name>]` | Set the wallpaper (and take the colours from it) |
+| `berserker wallpaper <file> [-scheme <name>] [-monitor <name>]` | Set the wallpaper (and take the colours from it), or only one monitor's |
 | `berserker preset [-l\|"Name"]` | List or apply a preset |
 | `berserker install i3\|hyprland` | Add Berserker's binds file to the window manager's config (`remove` takes it out) |
 | `berserker suspend` | Suspend |
@@ -147,7 +147,9 @@ preset again in Settings.
   Docker), click to copy
 - Wallpaper picker in the dashboard: images from `theme.x11WallpaperDirs`,
   set with `feh` in fill/center/scale/tile mode, and re-applied when the
-  shell starts. Berserker never draws the wallpaper itself.
+  shell starts. With more than one monitor, the "this monitor" toggle gives
+  the focused monitor its own wallpaper (not in tile mode, which `feh`
+  spreads over all monitors). Berserker never draws the wallpaper itself.
 
 Left out on X11: animated GIF wallpapers (`feh` shows only their first
 frame; on Hyprland `awww` plays them), desktop icons, the calculator action

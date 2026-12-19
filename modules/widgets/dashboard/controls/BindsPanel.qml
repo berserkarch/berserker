@@ -23,43 +23,7 @@ Item {
     property string currentCategory: "berserker"
 
     // Re-check the i3 / Hyprland config (e.g. the include line was just added)
-    Component.onCompleted: {
-        if (Platform.standalone)
-            ShellKeybinds.refresh();
-    }
-
-    // Process for unbinding keybinds
-    Process {
-        id: unbindProcess
-    }
-
-    // Function to unbind a specific keybind (supports both old and new format)
-    function unbindKeybind(bind) {
-        // On X11 the i3 binds file is rewritten from binds.json instead
-        if (!bind || Platform.standalone)
-            return;
-
-        // Check if new format with keys[]
-        if (bind.keys && bind.keys.length > 0) {
-            for (let k = 0; k < bind.keys.length; k++) {
-                const keyObj = bind.keys[k];
-                const mods = keyObj.modifiers && keyObj.modifiers.length > 0 ? keyObj.modifiers.join(" ") : "";
-                const key = keyObj.key || "";
-                const command = `berserkerctl config unbind-key ${mods},${key}`;
-                console.log("BindsPanel: Unbinding keybind:", command);
-                unbindProcess.command = ["sh", "-c", command];
-                unbindProcess.running = true;
-            }
-        } else {
-            // Old format fallback
-            const mods = bind.modifiers && bind.modifiers.length > 0 ? bind.modifiers.join(" ") : "";
-            const key = bind.key || "";
-            const command = `berserkerctl config unbind-key ${mods},${key}`;
-            console.log("BindsPanel: Unbinding keybind:", command);
-            unbindProcess.command = ["sh", "-c", command];
-            unbindProcess.running = true;
-        }
-    }
+    Component.onCompleted: ShellKeybinds.refresh()
 
     // Edit mode state
     property bool editMode: false
@@ -82,10 +46,10 @@ Item {
     // Current action being edited (derived from editActions[currentActionPage])
     property string editActionId: editActions.length > currentActionPage ? (editActions[currentActionPage].id || "") : ""
     property var editActionArgs: editActions.length > currentActionPage ? (editActions[currentActionPage].args || {}) : ({})
-    property var editLayouts: editActions.length > currentActionPage ? (editActions[currentActionPage].layouts || []) : []
     readonly property var actionOptions: {
-        // i3 keeps window and workspace handling: offer shell actions only
-        const options = Platform.standalone ? KeybindActions.getShellActionOptions() : KeybindActions.getActionOptions();
+        // The window manager keeps window and workspace handling: offer
+        // shell actions only
+        const options = KeybindActions.getShellActionOptions();
         if (editActionId === "legacy.dispatcher") {
             return options.concat([{ id: "legacy.dispatcher", label: I18n.t("binds.legacy_dispatcher"), category: "Advanced" }]);
         }
@@ -94,7 +58,6 @@ Item {
     readonly property var editActionFields: KeybindActions.getActionFields(editActionId)
 
     readonly property var availableModifiers: ["SUPER", "SHIFT", "CTRL", "ALT"]
-    readonly property var availableLayouts: ["dwindle", "master", "scrolling"]
 
     // Helper to update current key in editKeys array
     function updateCurrentKey(modifiers, key) {
@@ -165,32 +128,6 @@ Item {
                 return actionOptions[i].label;
         }
         return "";
-    }
-
-    // Helper to check if a layout is selected for current action
-    function hasLayout(layout) {
-        const layouts = root.editLayouts;
-        if (!layouts || layouts.length === 0)
-            return false;
-        return layouts.indexOf(layout) !== -1;
-    }
-
-    // Helper to toggle a layout for current action
-    function toggleLayout(layout) {
-        if (root.editActions.length <= root.currentActionPage)
-            return;
-
-        const currentAction = root.editActions[root.currentActionPage];
-        let layouts = currentAction.layouts ? currentAction.layouts.slice() : [];
-
-        const idx = layouts.indexOf(layout);
-        if (idx !== -1) {
-            layouts.splice(idx, 1);
-        } else {
-            layouts.push(layout);
-        }
-
-        updateCurrentAction(currentAction.id || "", currentAction.args || {}, layouts);
     }
 
     // Add a new key page
@@ -479,15 +416,12 @@ Item {
             }
         }
 
-        // Screen recording isn't part of the X11 shell
-        if (Platform.standalone)
-            return binds.filter(b => KeybindActions.isX11Bind({action: b.bind.action || b.bind, key: b.bind.key}));
-        return binds;
+        return binds.filter(b => KeybindActions.isX11Bind({action: b.bind.action || b.bind, key: b.bind.key}));
     }
 
     // Why a bind isn't active on i3 / Hyprland, "" when it is; path as in ShellKeybinds
     function x11Issue(path) {
-        if (!Platform.standalone || !ShellKeybinds.enabled)
+        if (!ShellKeybinds.enabled)
             return "";
         const reason = ShellKeybinds.skippedByPath[path] ?? "";
         if (reason === "")
@@ -541,10 +475,6 @@ Item {
         const customBinds = Config.keybindsLoader.adapter.custom;
         if (!customBinds || index < 0 || index >= customBinds.length)
             return;
-
-        // Get the bind to delete and unbind it first
-        const bindToDelete = customBinds[index];
-        unbindKeybind(bindToDelete);
 
         let newBinds = [];
         for (let i = 0; i < customBinds.length; i++) {
@@ -738,7 +668,6 @@ Item {
             StyledRect {
                 id: i3Notice
                 variant: "internalbg"
-                visible: Platform.standalone
                 Layout.fillWidth: true
                 Layout.bottomMargin: 4
                 implicitHeight: i3NoticeColumn.implicitHeight + 24
@@ -825,29 +754,10 @@ Item {
                     readonly property string firstDispatcher: modelData.actions && modelData.actions.length > 0 ? KeybindActions.describeAction(modelData.actions[0]) : KeybindActions.describeAction(modelData)
                     readonly property string firstArgument: ""
 
-                    // Helper to get unique layouts from all actions
-                    function getUniqueLayouts() {
-                        if (!modelData.actions || modelData.actions.length === 0)
-                            return [];
-                        let allLayouts = [];
-                        for (let i = 0; i < modelData.actions.length; i++) {
-                            const action = modelData.actions[i];
-                            if (action.layouts) {
-                                for (let j = 0; j < action.layouts.length; j++) {
-                                    const layout = action.layouts[j];
-                                    if (allLayouts.indexOf(layout) === -1) {
-                                        allLayouts.push(layout);
-                                    }
-                                }
-                            }
-                        }
-                        return allLayouts;
-                    }
-
                     Layout.fillWidth: true
                     // Window management, lid switches and recording have no
                     // place in the X11 shell; the i3 config handles those
-                    visible: !Platform.standalone || KeybindActions.isX11Bind(modelData)
+                    visible: KeybindActions.isX11Bind(modelData)
                     issue: root.x11Issue("custom." + index)
                     customName: modelData.name || ""
                     bindName: firstDispatcher
@@ -856,8 +766,6 @@ Item {
                     argument: firstArgument
                     isEnabled: modelData.enabled !== false
                     isBerserker: false
-                    // Compositor layouts don't exist on i3
-                    layouts: Platform.standalone ? [] : getUniqueLayouts()
 
                     onToggleEnabled: {
                         const customBinds = Config.keybindsLoader.adapter.custom;
@@ -1774,114 +1682,6 @@ Item {
                                 }
                             }
 
-                            // =====================
-                            // LAYOUT SELECTOR (for BerserkerctlService; none on i3)
-                            // =====================
-                            Text {
-                                visible: !Platform.standalone
-                                text: I18n.t("binds.layouts_berserkerctl")
-                                font.family: Config.theme.font
-                                font.pixelSize: Styling.fontSize(-1)
-                                font.weight: Font.Medium
-                                color: Colors.overSurfaceVariant
-                                Layout.topMargin: 8
-                            }
-
-                            Text {
-                                visible: !Platform.standalone
-                                text: I18n.t("binds.layouts_hint")
-                                font.family: Config.theme.font
-                                font.pixelSize: Styling.fontSize(-2)
-                                color: Colors.overSurfaceVariant
-                                Layout.topMargin: -4
-                            }
-
-                            Flow {
-                                visible: !Platform.standalone
-                                Layout.fillWidth: true
-                                spacing: 8
-
-                                Repeater {
-                                    model: root.availableLayouts
-
-                                    delegate: StyledRect {
-                                        id: layoutTag
-                                        required property string modelData
-                                        required property int index
-
-                                        property bool isSelected: root.hasLayout(modelData)
-                                        property bool isHovered: false
-
-                                        variant: isSelected ? "primary" : (isHovered ? "focus" : "common")
-                                        width: layoutContent.width + 24 + (isSelected ? layoutCheckIcon.width + 4 : 0)
-                                        height: 36
-                                        radius: Styling.radius(-2)
-
-                                        Behavior on width {
-                                            enabled: (Config.animDuration ?? 0) > 0
-                                            NumberAnimation {
-                                                duration: (Config.animDuration ?? 0) / 3
-                                                easing.type: Easing.OutCubic
-                                            }
-                                        }
-
-                                        Row {
-                                            anchors.centerIn: parent
-                                            spacing: layoutTag.isSelected ? 4 : 0
-
-                                            Item {
-                                                width: layoutCheckIcon.visible ? layoutCheckIcon.width : 0
-                                                height: layoutCheckIcon.height
-                                                clip: true
-
-                                                Text {
-                                                    id: layoutCheckIcon
-                                                    text: Icons.accept
-                                                    font.family: Icons.font
-                                                    font.pixelSize: 14
-                                                    color: layoutTag.item
-                                                    visible: layoutTag.isSelected
-                                                    opacity: layoutTag.isSelected ? 1 : 0
-
-                                                    Behavior on opacity {
-                                                        enabled: (Config.animDuration ?? 0) > 0
-                                                        NumberAnimation {
-                                                            duration: (Config.animDuration ?? 0) / 3
-                                                            easing.type: Easing.OutCubic
-                                                        }
-                                                    }
-                                                }
-
-                                                Behavior on width {
-                                                    enabled: (Config.animDuration ?? 0) > 0
-                                                    NumberAnimation {
-                                                        duration: (Config.animDuration ?? 0) / 3
-                                                        easing.type: Easing.OutCubic
-                                                    }
-                                                }
-                                            }
-
-                                            Text {
-                                                id: layoutContent
-                                                text: layoutTag.modelData.charAt(0).toUpperCase() + layoutTag.modelData.slice(1)
-                                                font.family: Config.theme.font
-                                                font.pixelSize: Styling.fontSize(0)
-                                                font.weight: layoutTag.isSelected ? Font.Bold : Font.Normal
-                                                color: layoutTag.item
-                                            }
-                                        }
-
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onEntered: layoutTag.isHovered = true
-                                            onExited: layoutTag.isHovered = false
-                                            onClicked: root.toggleLayout(layoutTag.modelData)
-                                        }
-                                    }
-                                }
-                            }
                         }
                     }
                 }
@@ -1948,7 +1748,6 @@ Item {
         property bool isEnabled: true
         property bool isBerserker: true
         property bool isHovered: false
-        property var layouts: []  // Layouts this bind is restricted to (empty = all layouts)
         property string issue: ""  // Why the bind isn't active (X11), shown instead of the subtitle
 
         // Crawler properties
@@ -1959,8 +1758,6 @@ Item {
         readonly property bool hasCustomName: customName !== ""
         readonly property string displayName: hasCustomName ? customName : bindName
         readonly property string displaySubtitle: issue !== "" ? issue : hasCustomName ? "" : (argument || dispatcher)
-        readonly property bool hasLayoutRestriction: layouts && layouts.length > 0
-        readonly property var displayLayouts: hasLayoutRestriction ? layouts : ["dwindle", "master", "scrolling"]
 
         signal editRequested
         signal toggleEnabled
@@ -2069,49 +1866,6 @@ Item {
                         visible: text !== ""
                     }
 
-                    // Layout indicator (compositor layouts don't exist on X11)
-                    Row {
-                        visible: !bindItem.isBerserker && !Platform.standalone
-                        spacing: 4
-                        Layout.alignment: Qt.AlignVCenter
-
-                        Repeater {
-                            model: bindItem.displayLayouts
-
-                            delegate: Rectangle {
-                                id: layoutBadge
-                                required property string modelData
-                                property bool isHovered: false
-                                width: layoutBadgeText.width + 8
-                                height: 16
-                                radius: 4
-                                color: Styling.srItem("overprimary")
-                                opacity: isHovered ? 1.0 : 0.8
-
-                                Text {
-                                    id: layoutBadgeText
-                                    anchors.centerIn: parent
-                                    text: layoutBadge.modelData.charAt(0).toUpperCase()
-                                    font.family: Config.theme.font
-                                    font.pixelSize: Styling.fontSize(-3)
-                                    font.weight: Font.Bold
-                                    color: Styling.srItem("primary")
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    onEntered: layoutBadge.isHovered = true
-                                    onExited: layoutBadge.isHovered = false
-                                }
-
-                                StyledToolTip {
-                                    visible: layoutBadge.isHovered
-                                    tooltipText: layoutBadge.modelData.charAt(0).toUpperCase() + layoutBadge.modelData.slice(1) + " layout"
-                                }
-                            }
-                        }
-                    }
                 }
             }
 

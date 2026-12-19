@@ -256,7 +256,7 @@ Item {
                                 property string lockscreenFramePath: {
                                     if (!GlobalStates.wallpaperManager)
                                         return "";
-                                    return GlobalStates.wallpaperManager.getLockscreenFramePath(GlobalStates.wallpaperManager.currentWallpaper);
+                                    return GlobalStates.wallpaperManager.getLockscreenFramePath(GlobalStates.wallpaperManager.wallpaperFor(overviewRoot.monitor ? overviewRoot.monitor.name : ""));
                                 }
 
                                 source: lockscreenFramePath ? "file://" + lockscreenFramePath : ""

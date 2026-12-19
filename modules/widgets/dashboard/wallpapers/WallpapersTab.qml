@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Widgets
 import qs.modules.theme
 import qs.modules.components
@@ -22,6 +23,21 @@ FocusScope {
         selectedIndex = newIndex;
     }
 
+    readonly property string currentScreenName: BerserkerctlService.focusedMonitor ? BerserkerctlService.focusedMonitor.name : ""
+
+    // The focused monitor has its own wallpaper
+    readonly property bool isPerScreen: GlobalStates.wallpaperManager && currentScreenName !== "" ? GlobalStates.wallpaperManager.perScreenWallpapers[currentScreenName] !== undefined : false
+
+    function togglePerScreenMode() {
+        const manager = GlobalStates.wallpaperManager;
+        if (!manager || currentScreenName === "")
+            return;
+        if (isPerScreen)
+            manager.clearPerScreenWallpaper(currentScreenName);
+        else
+            manager.setWallpaper(manager.wallpaperFor(currentScreenName), currentScreenName);
+    }
+
     property var activeFilters: []  // Lista de tipos de archivo seleccionados para filtrar
 
     // Configuración interna del grid
@@ -31,6 +47,13 @@ FocusScope {
     // Array de elementos focusables para navegación cíclica
     property var focusableElements: {
         const all = [
+        {
+            id: "perScreenCheckbox",
+            focusFunc: function () {
+                perScreenCheckboxContainer.keyboardNavigationActive = true;
+                perScreenCheckbox.forceActiveFocus();
+            }
+        },
         {
             id: "schemeSelector",
             focusFunc: function () {
@@ -44,7 +67,7 @@ FocusScope {
             }
         }
         ];
-        return all;
+        return perScreenCheckboxContainer.visible ? all : all.filter(e => e.id !== "perScreenCheckbox");
     }
 
     property int currentFocusIndex: -1
@@ -119,7 +142,7 @@ FocusScope {
             return -1;
         }
 
-        let currentWallpaper = GlobalStates.wallpaperManager.currentWallpaper;
+        let currentWallpaper = GlobalStates.wallpaperManager.wallpaperFor(currentScreenName);
 
         if (!currentWallpaper) {
             return -1;
@@ -284,7 +307,153 @@ FocusScope {
                     if (selectedIndex >= 0 && selectedIndex < filteredWallpapers.length) {
                         let selectedWallpaper = filteredWallpapers[selectedIndex];
                         if (selectedWallpaper && GlobalStates.wallpaperManager) {
-                            GlobalStates.wallpaperManager.setWallpaper(selectedWallpaper);
+                            GlobalStates.wallpaperManager.setWallpaper(selectedWallpaper, isPerScreen ? currentScreenName : null);
+                        }
+                    }
+                }
+            }
+
+            // Per-Screen Monitor toggle
+            Item {
+                id: perScreenCheckboxContainer
+                // One wallpaper per monitor: feh takes one file per monitor
+                // (not in tile mode), awww one output per call.
+                visible: Quickshell.screens.length > 1 && LocalWallpaper.perScreenSupported
+                Layout.preferredWidth: 120
+                Layout.preferredHeight: 48
+
+                property bool keyboardNavigationActive: false
+
+                StyledRect {
+                    variant: perScreenCheckboxContainer.keyboardNavigationActive && perScreenCheckbox.activeFocus ? "focus" : "pane"
+                    anchors.fill: parent
+                    radius: Styling.radius(4)
+                    opacity: 1.0
+
+                    Behavior on opacity {
+                        enabled: Config.animDuration > 0
+                        NumberAnimation {
+                            duration: Config.animDuration / 2
+                            easing.type: Easing.OutQuart
+                        }
+                    }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 4
+                        spacing: 4
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            color: Colors.background
+                            radius: Styling.radius(0)
+
+                            Text {
+                                anchors.fill: parent
+                                text: currentScreenName
+                                color: Colors.overSurface
+                                font.family: Config.theme.font
+                                font.pixelSize: Config.theme.fontSize
+                                font.weight: Font.Medium
+                                verticalAlignment: Text.AlignVCenter
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                                
+                                Behavior on color {
+                                    enabled: Config.animDuration > 0
+                                    ColorAnimation {
+                                        duration: Config.animDuration / 2
+                                        easing.type: Easing.OutQuart
+                                    }
+                                }
+                            }
+                        }
+
+                        Item {
+                            id: perScreenCheckbox
+                            Layout.preferredWidth: 40
+                            Layout.preferredHeight: 40
+                            
+                            property bool checked: isPerScreen
+
+                            onActiveFocusChanged: {
+                                if (!activeFocus) {
+                                    perScreenCheckboxContainer.keyboardNavigationActive = false;
+                                }
+                            }
+
+                            Keys.onPressed: event => {
+                                if (event.key === Qt.Key_Tab) {
+                                    perScreenCheckboxContainer.keyboardNavigationActive = false;
+                                    if (event.modifiers & Qt.ShiftModifier) {
+                                        wallpapersTabRoot.focusPreviousElement();
+                                    } else {
+                                        wallpapersTabRoot.focusNextElement();
+                                    }
+                                    event.accepted = true;
+                                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                                    togglePerScreenMode();
+                                    event.accepted = true;
+                                } else if (event.key === Qt.Key_Escape) {
+                                    perScreenCheckboxContainer.keyboardNavigationActive = false;
+                                    focusSearch();
+                                    event.accepted = true;
+                                }
+                            }
+
+                            Item {
+                                anchors.fill: parent
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: Styling.radius(0)
+                                    color: Colors.background
+                                    visible: !perScreenCheckbox.checked
+                                }
+
+                                StyledRect {
+                                    variant: "primary"
+                                    anchors.fill: parent
+                                    radius: Styling.radius(0)
+                                    visible: perScreenCheckbox.checked
+                                    opacity: perScreenCheckbox.checked ? 1.0 : 0.0
+
+                                    Behavior on opacity {
+                                        enabled: Config.animDuration > 0
+                                        NumberAnimation {
+                                            duration: Config.animDuration / 2
+                                            easing.type: Easing.OutQuart
+                                        }
+                                    }
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: Icons.accept
+                                        color: Styling.srItem("primary")
+                                        font.family: Icons.font
+                                        font.pixelSize: 20
+                                        scale: perScreenCheckbox.checked ? 1.0 : 0.0
+
+                                        Behavior on scale {
+                                            enabled: Config.animDuration > 0
+                                            NumberAnimation {
+                                                duration: Config.animDuration / 2
+                                                easing.type: Easing.OutBack
+                                                easing.overshoot: 1.5
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    togglePerScreenMode();
+                                }
+                            }
                         }
                     }
                 }
@@ -571,7 +740,7 @@ FocusScope {
                                     if (!GlobalStates.wallpaperManager || wallpaperGrid.currentIndex < 0)
                                         return false;
                                         
-                                    let currentWall = GlobalStates.wallpaperManager.currentWallpaper;
+                                    let currentWall = GlobalStates.wallpaperManager.wallpaperFor(currentScreenName);
                                         
                                     return currentWall === filteredWallpapers[wallpaperGrid.currentIndex];
                                 }
@@ -681,7 +850,7 @@ FocusScope {
                         if (!GlobalStates.wallpaperManager)
                             return false;
                             
-                        let currentWall = GlobalStates.wallpaperManager.currentWallpaper;
+                        let currentWall = GlobalStates.wallpaperManager.wallpaperFor(currentScreenName);
                         return currentWall === modelData;
                     }
 
@@ -770,7 +939,7 @@ FocusScope {
                             if (wallpaperGrid.isScrolling)
                                 return;
                             if (GlobalStates.wallpaperManager) {
-                                GlobalStates.wallpaperManager.setWallpaper(modelData);
+                                GlobalStates.wallpaperManager.setWallpaper(modelData, isPerScreen ? currentScreenName : null);
                             }
                         }
                     }

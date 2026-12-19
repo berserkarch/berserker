@@ -36,7 +36,7 @@ WlSessionLockSurface {
         // Still frame: for a GIF wallpaper, its cached thumbnail.
         property string wallpaperPath: {
             var wp = GlobalStates.wallpaperManager;
-            return wp ? wp.getLockscreenFramePath(wp.currentWallpaper) : "";
+            return wp ? wp.getLockscreenFramePath(wp.wallpaperFor(root.screen ? root.screen.name : "")) : "";
         }
 
         source: wallpaperPath ? "file://" + wallpaperPath : ""

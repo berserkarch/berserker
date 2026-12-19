@@ -31,6 +31,12 @@ Singleton {
     property list<string> subfolderFilters: []
     property int thumbnailsVersion: 0
     property bool initialLoadCompleted: false
+    // Monitors with their own wallpaper (screen name -> path); the others
+    // show currentWallpaper.
+    property var perScreenWallpapers: ({})
+    readonly property bool hasPerScreen: Object.keys(root.perScreenWallpapers).length > 0
+    // feh sets one file per monitor in every mode but tile
+    readonly property bool perScreenSupported: Platform.isHyprland || root.mode !== "tile"
     property list<string> colorPresets: []
     readonly property string activeColorPreset: Config.theme.x11ColorPreset || ""
     property string currentMatugenScheme: "scheme-tonal-spot"
@@ -94,14 +100,38 @@ Singleton {
 
     // ---- setting the wallpaper ----
 
+    // With a screen name, sets that monitor's own wallpaper; without one,
+    // the wallpaper of every monitor that has none of its own (and the one
+    // the colours come from).
     function setWallpaper(path, targetScreen) {
         if (!path)
             return;
-        root.currentWallpaper = path;
+        if (targetScreen) {
+            const map = Object.assign({}, root.perScreenWallpapers);
+            map[targetScreen] = path;
+            root.perScreenWallpapers = map;
+        } else {
+            root.currentWallpaper = path;
+            root.runMatugen();
+        }
         root.initialLoadCompleted = true;
         root.apply();
-        root.runMatugen();
         root.saveState();
+    }
+
+    // That monitor goes back to the shared wallpaper.
+    function clearPerScreenWallpaper(screenName) {
+        if (root.perScreenWallpapers[screenName] === undefined)
+            return;
+        const map = Object.assign({}, root.perScreenWallpapers);
+        delete map[screenName];
+        root.perScreenWallpapers = map;
+        root.apply();
+        root.saveState();
+    }
+
+    function wallpaperFor(screenName) {
+        return (screenName && root.perScreenWallpapers[screenName]) || root.currentWallpaper;
     }
 
     function setWallpaperByIndex(index) {
@@ -134,24 +164,60 @@ Singleton {
             root.apply();
     }
 
-    // awww needs its daemon; start it if the session didn't.
+    // awww needs its daemon; start it if the session didn't. Arguments:
+    // <resize> <file> for every output, or <resize> then <output> <file>
+    // pairs.
     readonly property string awwwScript: `
+resize="$1"; shift
 awww query >/dev/null 2>&1 || {
     setsid -f awww-daemon >/dev/null 2>&1
     for i in $(seq 50); do sleep 0.1; awww query >/dev/null 2>&1 && break; done
 }
-exec awww img --resize "$1" "$2"
+[ $# -eq 1 ] && exec awww img --resize "$resize" "$1"
+while [ $# -ge 2 ]; do
+    awww img --resize "$resize" -o "$1" "$2"
+    shift 2
+done
+`
+
+    // feh gives the first file to Xinerama monitor 0, the second to 1, ...
+    // (the order of xrandr --listmonitors). Arguments: <mode> <default
+    // file> then <monitor>=<file> for the monitors with their own.
+    readonly property string fehScript: `
+mode="$1"; def="$2"; shift 2
+files=()
+while read -r name; do
+    f="$def"
+    for pair in "$@"; do
+        [ "\${pair%%=*}" = "$name" ] && f="\${pair#*=}"
+    done
+    files+=("$f")
+done < <(xrandr --listactivemonitors 2>/dev/null | awk 'NR > 1 {print $NF}')
+[ \${#files[@]} -gt 0 ] || files=("$def")
+exec feh --no-fehbg --bg-"$mode" "\${files[@]}"
 `
 
     function apply() {
         if (!Platform.standalone || !root.currentWallpaper)
             return;
+        const own = Object.keys(root.perScreenWallpapers);
         if (Platform.isHyprland) {
             const resize = ({fill: "crop", scale: "fit", center: "no"})[root.mode] || "crop";
-            Quickshell.execDetached(["sh", "-c", root.awwwScript, "sh", resize, root.currentWallpaper]);
+            let args = [root.currentWallpaper];
+            if (own.length > 0) {
+                args = [];
+                for (const screen of Quickshell.screens)
+                    args.push(screen.name, root.wallpaperFor(screen.name));
+            }
+            Quickshell.execDetached(["sh", "-c", root.awwwScript, "sh", resize].concat(args));
             return;
         }
-        Quickshell.execDetached(["feh", "--no-fehbg", "--bg-" + root.mode, root.currentWallpaper]);
+        if (own.length === 0 || !root.perScreenSupported) {
+            Quickshell.execDetached(["feh", "--no-fehbg", "--bg-" + root.mode, root.currentWallpaper]);
+            return;
+        }
+        const pairs = own.map(name => name + "=" + root.perScreenWallpapers[name]);
+        Quickshell.execDetached(["bash", "-c", root.fehScript, "bash", root.mode, root.currentWallpaper].concat(pairs));
     }
 
     // ---- colours ----
@@ -300,7 +366,7 @@ echo "#THUMBS"`
     property bool stateLoaded: false
 
     function saveState() {
-        stateView.setText(JSON.stringify({wallpaper: root.currentWallpaper, matugenScheme: root.currentMatugenScheme}));
+        stateView.setText(JSON.stringify({wallpaper: root.currentWallpaper, perScreen: root.perScreenWallpapers, matugenScheme: root.currentMatugenScheme}));
     }
 
     // Without a saved choice, show the wallpaper the session set at login
@@ -358,6 +424,8 @@ echo "#THUMBS"`
                 saved = data.wallpaper || "";
                 if (data.matugenScheme)
                     root.currentMatugenScheme = data.matugenScheme;
+                if (data.perScreen && typeof data.perScreen === "object")
+                    root.perScreenWallpapers = data.perScreen;
             } catch (e) {}
             root.stateLoaded = true;
             if (saved) {

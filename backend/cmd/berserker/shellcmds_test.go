@@ -50,7 +50,11 @@ func TestParseWallpaper(t *testing.T) {
 	if p["path"] != "~/a.png" || p["scheme"] != "scheme-rainbow" || p["oled"] != true || len(p) != 3 {
 		t.Fatalf("payload = %v", p)
 	}
-	for _, bad := range [][]string{nil, {"-oled"}, {"a.png", "b.png"}, {"a.png", "-scheme"}, {"a.png", "-scheme", "nope"}, {"a.png", "-x"}, {"a.png", "-tint"}} {
+	p, err = parseWallpaper([]string{"b.gif", "-monitor", "DP-2"})
+	if err != nil || p["path"] != "b.gif" || p["monitor"] != "DP-2" || len(p) != 2 {
+		t.Fatalf("monitor payload = %v, %v", p, err)
+	}
+	for _, bad := range [][]string{nil, {"-oled"}, {"a.png", "-monitor"}, {"a.png", "b.png"}, {"a.png", "-scheme"}, {"a.png", "-scheme", "nope"}, {"a.png", "-x"}, {"a.png", "-tint"}} {
 		if p, err := parseWallpaper(bad); err == nil {
 			t.Errorf("parseWallpaper(%q) = %v, want an error", bad, p)
 		}
