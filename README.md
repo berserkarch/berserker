@@ -7,8 +7,7 @@ The desktop shell of [Berserk Arch](https://berserkarch.org).
 </div>
 
 Berserker is the bar, dock, launcher, dashboard, notifications, OSD and lock
-screen of Berserk Arch's **i3 edition**, with **Hyprland** support on the
-way. It's a Quickshell shell: the `berserker` binary just starts Quickshell
+screen of Berserk Arch's **i3 edition** and **Hyprland edition**. It's a Quickshell shell: the `berserker` binary just starts Quickshell
 and passes commands to it, and the features wrap standard command-line
 tools (`feh` or `awww`, `maim` or `grim`, `xclip` or `wl-clipboard`, ...)
 instead of reimplementing them.
@@ -222,6 +221,14 @@ The Phosphor icon font has no repo package, so it's bundled in
 ## Development
 
 Read `AGENTS.md` first: it has the project's rules and a map of the code.
+
+Berserker is the default shell of both Berserk Arch editions, so changes must
+not break either one. Most code is shared between i3 and Hyprland: check a
+change on both sessions, keep users' config files loading after an upgrade
+(migrate, don't rename or drop keys), and keep the `berserker` commands, IPC
+targets and the binds files the editions load stable. Breaking changes need
+the maintainer's OK first; `AGENTS.md` (STABILITY) has the details and the
+checks to run.
 
 ```sh
 make run          # build the berserker binary and run the shell from this checkout

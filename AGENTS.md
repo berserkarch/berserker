@@ -39,8 +39,43 @@ reuse that name) and what follows for the shell.
   Check new dependencies with `pacman -Sp --print-format %r <pkg>` and list them in `packages.txt`.
 - Branding: About → https://berserkarch.org, Donate → https://thehackersbrain.dev.
 
+## STABILITY: BERSERKER SHIPS, DON'T BREAK IT
+
+Berserker is in daily use: it is the default shell of Berserk Arch's **i3
+edition** and **Hyprland edition** (both work as of 0.2.2, 2026-12-19). Every
+change must keep both working. Treat these as rules, not suggestions:
+
+- **Shared code affects both sessions.** `shell.qml`, `config/`, `LocalBackend`,
+  the `Local*` services, `BerserkerctlService`, `ShellKeybinds`, `Platform` and
+  most UI run on i3 *and* Hyprland. A change made for one session must be
+  checked on the other too. Put session-specific behaviour behind
+  `Platform.isX11` / `Platform.isHyprland`, never in the shared path.
+- **Users' files are a contract.** Config keys (`~/.config/berserker/config/*.json`),
+  presets, `binds.json`, `states.json`, `wallpaper.json`, notification history
+  and pinned apps must keep loading after an upgrade. Don't rename or remove
+  a key or change its meaning without reading the old form too (a migration);
+  new keys get defaults so old files keep working.
+- **The editions depend on these; keep them stable:** the `berserker` command
+  and its subcommands and flags, the IPC targets and functions (used in
+  users' keybinds), `~/.config/berserker/i3-binds.conf` and `hyprland.lua`
+  (paths and the include lines), `/usr/share/berserker/assets/i3/berserker.conf`,
+  and starting with plain `berserker`. Changing any of these also needs a
+  change in `berserk-config-i3wm` / `berserk-config-hyprland`.
+- **Dependencies:** adding, dropping or swapping a tool changes every user's
+  install. Keep the PKGBUILD and `packages.txt` in step and say so in the summary.
+- **A breaking change needs the maintainer's OK first.** If one is
+  unavoidable, ask before making it, say exactly what breaks and for whom,
+  add a migration where possible, and bump the version.
+- **Check before calling a change done:** `qmllint` on the changed QML (no
+  syntax errors in any file), `cd backend && go vet ./... && go test ./...`,
+  and the whole shell loaded from the checkout on the session you're on, in
+  a scratch `HOME` with stand-ins for tools that change the real desktop
+  (`feh`, `gammastep`, `xset`, `i3lock`, WM reloads). Open the panels you
+  touched through `qs ipc --pid <pid> call berserker run <panel>` and read
+  the log. Say plainly which session was *not* tested.
+
 ## OVERVIEW
-Berserker is a highly customizable desktop shell built with Quickshell, for X11 (i3) and Hyprland. It is plain Quickshell plus existing tools; Berserk Arch ships it with its i3 edition, and Hyprland support was first run in a real session on 2026-12-19 and mostly passes (`docs/hyprland-testing.md`, open items in `TODO.md`). It provides a unified panel (bar, dock, notch), dashboard, lockscreen, desktop widgets, and notification system, driven by a reactive JSON configuration system. Multi-monitor support via `Variants` on `Quickshell.screens`.
+Berserker is a highly customizable desktop shell built with Quickshell, for X11 (i3) and Hyprland. It is plain Quickshell plus existing tools; Berserk Arch ships it as the default shell of its i3 and Hyprland editions; both work (Hyprland since 2026-12-19, checklist in `docs/hyprland-testing.md`, open items in `TODO.md`), so read STABILITY above before changing anything. It provides a unified panel (bar, dock, notch), dashboard, lockscreen, desktop widgets, and notification system, driven by a reactive JSON configuration system. Multi-monitor support via `Variants` on `Quickshell.screens`.
 
 ## STRUCTURE
 ```
