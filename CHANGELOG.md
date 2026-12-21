@@ -3,6 +3,56 @@
 All notable changes to Berserker are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.3] - 2026-12-21
+
+Berserker runs on XFCE and is the default shell of Berserk Arch's XFCE
+edition (`berserk-config-xfce` 0.6.0), which starts it at every login in
+place of xfce4-panel and polybar. Tested on XFCE 4.20 in a VM; i3 and
+Hyprland were not run for this release.
+
+### Added
+
+- **XFCE support.** Berserker detects an XFCE session and uses XFCE's own
+  tools where it has them; the generic X11 code (workspaces, windows,
+  screenshots, clipboard, ...) runs as on i3:
+  - the wallpaper is set through xfdesktop (`xfconf-query`), on every
+    workspace of every monitor; feh's image would be hidden under
+    xfdesktop's window;
+  - shell shortcuts are written to XFCE's keyboard shortcuts (xfconf) and
+    work at once. Keys XFCE already binds are left out and listed in
+    Settings > Binds, and the brightness keys stay with
+    xfce4-power-manager;
+  - a tap of Super opens the launcher through `xcape`: a shortcut on Super
+    alone would block xfwm4's Super shortcuts;
+  - lock goes through `xflock4` (xfce4-screensaver); xfce4-power-manager
+    and xfce4-screensaver handle idle, screen blanking and suspend, and
+    Settings > System > Idle links to their settings;
+  - caffeine uses xfce4-power-manager's presentation mode, and logout goes
+    through `xfce4-session-logout`;
+  - Berserker takes notifications over from xfce4-notifyd as from dunst.
+- `berserker install xfce` takes xfce4-panel out of your XFCE session, and
+  `berserker remove xfce` brings it back. The XFCE edition runs it at login,
+  so edition users don't need to.
+- `docs/xfce-testing.md`, the XFCE test checklist, and
+  `docs/xfce-edition.md`, what the edition changed for Berserker.
+
+### Fixed
+
+On X11 window managers other than i3 (found on xfwm4):
+
+- After a panel closed, keyboard focus stayed on the shell, so typing went
+  nowhere until you clicked a window. Focus now returns to the last window
+  on the current workspace.
+- The bar showed 10 workspaces even when the window manager has fewer (5
+  on XFCE); it now shows no more than exist.
+- A bar or dock on the left or right side now reserves its space on xfwm4.
+
+### Changed
+
+- New dependency: `xcape` (Arch `extra`).
+- `berserker install` and `remove` pick XFCE when run in an XFCE session
+  without a window manager named.
+
 ## [0.2.2] - 2026-12-19
 
 Berserker is the default shell of Berserk Arch's Hyprland edition
