@@ -16,7 +16,8 @@ Extracted from the pacman cache into `~/Projects/berserk-config-xfce-0.5.8-1/`.
   `xfce4-desktop`, `xfce4-keyboard-shortcuts`, `xfce4-panel`,
   `xfce4-power-manager`, `xfce4-terminal`, `xfwm4`, `xsettings` (+ a `.bak`).
 - `/etc/lightdm/lightdm-gtk-greeter.conf.new` (copied over the real one by
-  `post_install`/`post_upgrade`) and `/etc/xdg/picom.conf.new`.
+  `post_install`/`post_upgrade`) and `/etc/xdg/picom.conf.new`, both from
+  Kali's themes, though the system uses SDDM and has no picom.
 - `xfce4-panel.xml`: one empty panel (no plugins), 16px, bottom, opacity 0;
   a placeholder so xfce4-panel, which xfce4-session starts, shows nothing.
 - `xfce4-desktop.xml`: `berserkarch.png`, `image-style` 5 (zoom), only for
@@ -62,6 +63,13 @@ Built and installed in the VM; not published. Needs `berserker` 0.2.3.
       (`handle-brightness-keys`); Berserker skips them while that is set.
 - [x] `post_install` text: no Openbox or polybar; says Berserker autostarts
       and how to undo it.
+- [x] LightDM and picom removed: the edition logs in through SDDM
+      (`berserk-sddm-theme`) and xfwm4 composites itself, so Kali's
+      `lightdm-gtk-greeter.conf` and `picom.conf` (downloaded at build
+      time) are gone, and so is `change_theme`. Upgrading from before 0.6.0
+      deletes the unowned `/etc/lightdm/lightdm-gtk-greeter.conf` the old
+      install wrote, unless `lightdm-gtk-greeter` is installed. The build
+      downloads nothing now.
 
 Not changed: the skel XML files start with a copyright comment before
 `<?xml ...?>` (xmllint rejects that, xfconf reads it); left as it was.
