@@ -243,7 +243,10 @@ belongs to this tool. (`berserker update` was removed in part for this reason.)
   `chaotic-aur`, which is enabled); anything packaged nowhere else is
   bundled in the repo, like the Phosphor icon font in `assets/fonts/phosphor`.
   `packages.txt` lists the dependencies.
-- **Packaging:** shipped as `berserker` in `berserkarch-core`; users get
+- **Packaging:** shipped as `berserker` in `berserkarch-core`, split by
+  session since 0.2.3-2: `berserker-x11` (i3, XFCE) and `berserker-wayland`
+  (Hyprland) carry only their session's tools, and each edition depends on
+  its half; users get
   updates through `pacman -Syu` when `pkgrel`/`pkgver` goes up. Package
   upgrades never touch `~/.config/berserker`, so changed defaults (in the
   Berserker Default preset) only reach new users.

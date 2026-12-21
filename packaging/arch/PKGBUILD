@@ -7,82 +7,22 @@
 # Every dependency is in the official Arch repos; none comes from the AUR.
 # Keep this list in step with packages.txt.
 
-pkgname=berserker
+pkgbase=berserker
+pkgname=(berserker berserker-x11 berserker-wayland)
 pkgver=0.2.3
-pkgrel=1
+pkgrel=2
 pkgdesc="Desktop shell for Berserk Arch, built on Quickshell (i3/X11 and Wayland)"
 arch=('x86_64')
 url="https://berserkarch.org"
 license=('AGPL-3.0-or-later' 'MIT')
-depends=(
-  # shell runtime
-  'quickshell' # quickshell-git (chaotic-aur) provides it too
-  'qt6-declarative'
-  'qt6-svg'
-  'qt6-multimedia'
-  'syntax-highlighting'
-  # fonts (the Phosphor icon font is bundled, MIT)
-  'ttf-roboto'
-  'ttf-iosevka-nerd'
-  'ttf-nerd-fonts-symbols-mono'
-  # X11 window manager integration
-  'xorg-xprop'
-  'xorg-xwininfo'
-  'xdotool'
-  'wmctrl'
-  'xorg-xset'
-  'xorg-xrandr'
-  # features
-  'xclip'
-  'clipnotify'
-  'maim'
-  'slop'
-  'imagemagick'
-  'feh'
-  'xprintidle'
-  'xcape'      # XFCE: a tap of Super opens the launcher
-  'brightnessctl'
-  'networkmanager'
-  'libpulse'
-  'gammastep'
-  'i3lock' # i3lock-color provides it and gets the themed lock
-  'playerctl'
-  'libnotify'
-  'dbus'
-  'xdg-utils'
-  'xdg-user-dirs'
-  'pacman-contrib'
-  'jq'
-  'gpu-screen-recorder'  # screen recording
-  'tesseract'            # OCR
-  'tesseract-data-eng'
-  'zbar'                 # QR and barcode scanning (zbarimg)
-  'matugen'              # colour scheme from the wallpaper
-  'xcolor'               # colour picker (X11)
-  # Hyprland integration (the standalone shell on Hyprland)
-  'grim'                 # screenshots
-  'wl-clipboard'         # clipboard history and copying (wl-paste, wl-copy)
-  'wtype'                # emoji typing
-  'awww'                 # sets the wallpaper picked in the Wallpapers tab
-  'hyprsunset'           # night light
-  'hyprpicker'           # colour picker
-  'snixembed'            # show legacy XEmbed tray icons in the tray
-  'bluez'                # Bluetooth panel
-  'bluez-utils'          # bluetoothctl, for the Bluetooth panel
-  'blueman'              # open manager" button in the Bluetooth panel
-  'nm-connection-editor' # open settings" button in the Wi-Fi panel
-  'pavucontrol'          # "open mixer" button in the audio panel
-  'easyeffects'          # audio effects presets in the audio panel
-  'ddcutil'              # brightness control for external monitors (DDC/CI)
-  'tmux'                 # tmux sessions tab in the launcher
-  'wireplumber'          # wpctl, for mic and volume keybind actions
-)
-optdepends=(
-  'power-profiles-daemon: power profile switcher (conflicts with tlp)'
-  'tesseract-data-spa: Spanish OCR, enabled by default in Settings > OCR'
-)
+# Split by session (2026-12-21): berserker holds the shell and the tools every
+# session uses; berserker-x11 and berserker-wayland only pull in the tools of
+# their session, so an i3 or XFCE install gets no Wayland tools and a
+# Hyprland one no X11 tools. The editions depend on their half
+# (berserk-config-i3wm and -xfce on berserker-x11, -hyprland on
+# berserker-wayland). Each tool's use is gated by session in the code
+# (Platform.isHyprland / the X11* services).
 makedepends=('go' 'git')
-install=berserker.install
 options=('!debug')
 
 prepare() {
@@ -108,8 +48,95 @@ check() {
   CGO_ENABLED=0 go test -mod=vendor ./...
 }
 
-package() {
+package_berserker() {
+  depends=(
+    # shell runtime
+    'quickshell' # quickshell-git (chaotic-aur) provides it too
+    'qt6-declarative'
+    'qt6-svg'
+    'qt6-multimedia'
+    'syntax-highlighting'
+    # fonts (the Phosphor icon font is bundled, MIT)
+    'ttf-roboto'
+    'ttf-iosevka-nerd'
+    'ttf-nerd-fonts-symbols-mono'
+    # features, every session
+    'imagemagick'            # screenshot cropping, wallpaper thumbnails
+    'brightnessctl'
+    'networkmanager'
+    'libpulse'
+    'playerctl'
+    'libnotify'
+    'dbus'
+    'xdg-utils'
+    'xdg-user-dirs'
+    'pacman-contrib'
+    'jq'
+    'gpu-screen-recorder'  # screen recording
+    'tesseract'            # OCR
+    'tesseract-data-eng'
+    'zbar'                 # QR and barcode scanning (zbarimg)
+    'matugen'              # colour scheme from the wallpaper
+    'snixembed'            # show legacy XEmbed tray icons in the tray
+    'bluez'                # Bluetooth panel
+    'bluez-utils'          # bluetoothctl, for the Bluetooth panel
+    'blueman'              # "open manager" button in the Bluetooth panel
+    'nm-connection-editor' # "open settings" button in the Wi-Fi panel
+    'pavucontrol'          # "open mixer" button in the audio panel
+    'easyeffects'          # audio effects presets in the audio panel
+    'ddcutil'              # brightness control for external monitors (DDC/CI)
+    'tmux'                 # tmux sessions tab in the launcher
+    'wireplumber'          # wpctl, for mic and volume keybind actions
+  )
+  optdepends=(
+    'berserker-x11: the tools for X11 sessions (i3, XFCE)'
+    'berserker-wayland: the tools for Hyprland'
+    'power-profiles-daemon: power profile switcher (conflicts with tlp)'
+    'tesseract-data-spa: Spanish OCR, enabled by default in Settings > OCR'
+  )
+  install=berserker.install
+
   cd "berserker-$pkgver"
   # uses the binary from build(); install only builds one if it's missing
   make DESTDIR="$pkgdir" PREFIX=/usr install
+}
+
+package_berserker-x11() {
+  pkgdesc="Berserker's tools for X11 sessions (i3, XFCE)"
+  arch=('any')
+  depends=(
+    "berserker=$pkgver-$pkgrel"
+    # window manager integration
+    'xorg-xprop'
+    'xorg-xwininfo'
+    'xdotool'
+    'wmctrl'
+    'xorg-xset'
+    'xorg-xrandr'
+    # features
+    'xclip'        # clipboard
+    'clipnotify'   # clipboard change events
+    'maim'         # screenshots
+    'slop'
+    'feh'          # wallpaper
+    'xprintidle'   # idle detection
+    'xcape'        # XFCE: a tap of Super opens the launcher
+    'gammastep'    # night light
+    'i3lock'       # i3lock-color provides it and gets the themed lock
+    'xcolor'       # colour picker
+  )
+}
+
+package_berserker-wayland() {
+  pkgdesc="Berserker's tools for Hyprland"
+  arch=('any')
+  depends=(
+    "berserker=$pkgver-$pkgrel"
+    'grim'         # screenshots
+    'wl-clipboard' # clipboard history and copying (wl-paste, wl-copy)
+    'wtype'        # emoji typing
+    'awww'         # sets the wallpaper picked in the Wallpapers tab
+    'hyprsunset'   # night light
+    'hyprpicker'   # colour picker
+  )
 }

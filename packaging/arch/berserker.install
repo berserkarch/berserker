@@ -23,4 +23,16 @@ post_upgrade() {
 ==>     exec --no-startup-id berserker
 EOF
     fi
+    # 0.2.3-2 split the session tools into berserker-x11 and
+    # berserker-wayland. The Berserk Arch editions pull in their half.
+    if [ "$(vercmp "$2" 0.2.3-2)" -lt 0 ]; then
+        cat <<'EOF'
+==> Berserker's session tools are now in their own packages: berserker-x11
+==> (i3, XFCE) and berserker-wayland (Hyprland). Berserk Arch's editions
+==> install the right one. If you use Berserker outside them, install it:
+==>     sudo pacman -S berserker-x11      # or berserker-wayland
+==> The other session's tools stay installed as orphans
+==> (pacman -Qdt lists them).
+EOF
+    fi
 }

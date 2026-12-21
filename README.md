@@ -83,7 +83,11 @@ Install the edition you want (it depends on Berserker):
 ```sh
 sudo pacman -S berserk-config-i3wm       # i3
 sudo pacman -S berserk-config-hyprland   # Hyprland
+sudo pacman -S berserk-config-xfce       # XFCE
 ```
+
+On your own setup, install `berserker-x11` (X11) or `berserker-wayland`
+(Hyprland); each pulls in `berserker` itself.
 
 - **i3**: the shared i3 config in `/usr/share/berserkarch/configs/i3/`
   starts Berserker and loads its shortcuts. A new user's
@@ -262,10 +266,13 @@ video) and desktop icons.
 
 ## Dependencies
 
-Every dependency is in the official Arch repos; none comes from the AUR. One
-package serves both editions, so i3 users also get the small Hyprland tools
-and the other way round. `packages.txt` lists each package and what it's
-for.
+Every dependency is in the official Arch repos; none comes from the AUR. The
+package is split by session: `berserker` has the shell and the tools every
+session uses, `berserker-x11` adds the X11 tools (i3, XFCE) and
+`berserker-wayland` the Hyprland ones, so neither session installs the
+other's. Install `berserker` plus the half for your session; the Berserk
+Arch editions do that for you. `packages.txt` lists each package, what it's
+for and which of the three pulls it in.
 
 - **Shell**: `quickshell` (or `quickshell-git` from chaotic-aur),
   `qt6-declarative`, `qt6-svg`, `qt6-multimedia`, `syntax-highlighting`
@@ -327,9 +334,10 @@ once and passes commands to it through Quickshell's IPC.
 
 ## Packaging
 
-Berserker is published as the `berserker` package in Berserk Arch's
-`berserkarch-core` repo (`packaging/arch/PKGBUILD`). `make pkg` builds it
-from the working tree into `dist/`; `make pkg-sign` does the same and signs
+Berserker is published as `berserker`, `berserker-x11` and
+`berserker-wayland` (one split PKGBUILD, `packaging/arch/PKGBUILD`; the
+last two only carry dependencies) in Berserk Arch's `berserkarch-core`
+repo. `make pkg` builds all three from the working tree into `dist/`; `make pkg-sign` does the same and signs
 it with the GPG key set in `makepkg.conf`. The PKGBUILD builds from that
 local tree, never from a download. A release with code changes raises the
 version (`version` and `pkgver`, with `pkgrel` back to 1); a packaging-only

@@ -75,6 +75,9 @@ change must keep both working. Treat these as rules, not suggestions:
   change in `berserk-config-i3wm` / `berserk-config-hyprland`.
 - **Dependencies:** adding, dropping or swapping a tool changes every user's
   install. Keep the PKGBUILD and `packages.txt` in step and say so in the summary.
+  A tool only one session uses goes in that session's split package
+  (`berserker-x11` or `berserker-wayland`), and its use stays gated by
+  session in the code; a tool every session uses goes in `berserker`.
 - **A breaking change needs the maintainer's OK first.** If one is
   unavoidable, ask before making it, say exactly what breaks and for whom,
   add a migration where possible, and bump the version.

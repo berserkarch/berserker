@@ -1,7 +1,10 @@
 # Berserker packages (Arch Linux names, checked with pacman -Si on 2026-12-17)
 #
 # Every package here is in the official Arch repos (core/extra); none comes
-# from the AUR. Install everything that isn't commented out with:
+# from the AUR. The Arch package is split by session (2026-12-21): the
+# sections below say which package pulls each one in (berserker,
+# berserker-x11 or berserker-wayland). Install everything that isn't
+# commented out with:
 #
 #   sudo pacman -S --needed $(sed 's/#.*//' packages.txt)
 #
@@ -12,19 +15,19 @@
 # include one. Packages from the "base" group (coreutils, gawk, procps-ng,
 # inetutils, sh) are assumed present and not listed.
 
-# --- Shell runtime ---------------------------------------------------------
+# --- Shell runtime (berserker) ---------------------------------------------
 quickshell                  # the shell itself (extra); quickshell-git (chaotic-aur) also works
 qt6-declarative             # QtQuick, Controls, Layouts, Effects, Dialogs
 qt6-svg                     # SVG icons and logos
 qt6-multimedia              # notification and timer sounds (QtMultimedia)
 syntax-highlighting         # KDE QML module used for code blocks
 
-# --- Fonts -----------------------------------------------------------------
+# --- Fonts (berserker) -----------------------------------------------------
 ttf-roboto                  # default UI font (Roboto Condensed)
 ttf-iosevka-nerd            # default monospace font (Iosevka Nerd Font Mono)
 ttf-nerd-fonts-symbols-mono # extra symbols (Symbols Nerd Font Mono)
 
-# --- X11 window manager integration ----------------------------------------
+# --- X11 (berserker-x11): window manager integration -----------------------
 xorg-xprop                  # read EWMH state: workspaces, windows, titles
 xorg-xwininfo               # window geometry for the overview
 xdotool                     # focus, workspace switching, window actions
@@ -32,20 +35,23 @@ wmctrl                      # closing windows and fullscreen on non-i3 WMs
 xorg-xset                   # caffeine (screen blanking / DPMS) and screen off
 xorg-xrandr                 # used by gammastep's randr method
 
-# --- Features --------------------------------------------------------------
+# --- X11 (berserker-x11): features -----------------------------------------
 xclip                       # clipboard history and copying
 clipnotify                  # clipboard change events (otherwise polls every second)
 maim                        # screenshots
 slop                        # region selection for maim
-imagemagick                 # cropping frozen screenshot frames, wallpaper thumbnails (magick)
 feh                         # sets the wallpaper picked in the Wallpapers tab
 xprintidle                  # idle detection for auto-lock and screen off
 xcape                       # XFCE: a tap of Super (or Alt) runs its bind; extra
+gammastep                   # night light
+i3lock                      # screen locker; i3lock-color (chaotic-aur, shipped by Berserk Arch) provides it and gets the themed lock
+xcolor                      # colour picker (X11)
+
+# --- Features, every session (berserker) -----------------------------------
+imagemagick                 # cropping frozen screenshot frames, wallpaper thumbnails (magick)
 brightnessctl               # brightness keys and OSD
 networkmanager              # network status and Wi-Fi panel (nmcli)
 libpulse                    # pactl: media playback keeps the session awake
-gammastep                   # night light
-i3lock                      # screen locker; i3lock-color (chaotic-aur, shipped by Berserk Arch) provides it and gets the themed lock
 playerctl                   # media keybind actions
 libnotify                   # notify-send
 dbus                        # dbus-send: detects another notification daemon
@@ -58,9 +64,8 @@ tesseract                   # OCR tool (text from a screen region)
 tesseract-data-eng          # OCR: English; add tesseract-data-* for the other languages in Settings
 zbar                        # QR and barcode tool (zbarimg)
 matugen                     # colour scheme from the wallpaper
-xcolor                      # colour picker (X11)
 
-# --- Hyprland integration --------------------------------------------------
+# --- Hyprland (berserker-wayland) ------------------------------------------
 grim                        # screenshots
 wl-clipboard                # clipboard history and copying (wl-paste, wl-copy)
 wtype                       # emoji typing
@@ -68,7 +73,7 @@ awww                        # sets the wallpaper picked in the Wallpapers tab
 hyprsunset                  # night light
 hyprpicker                  # colour picker
 
-# --- Optional --------------------------------------------------------------
+# --- Optional (berserker) -------------------------------------------------
 #opt snixembed              # show legacy XEmbed tray icons in the tray
 #opt yay                    # AUR updates in the bar's update list (paru works too)
 #opt bluez                  # Bluetooth daemon, for the Bluetooth panel

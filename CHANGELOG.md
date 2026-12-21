@@ -3,6 +3,21 @@
 All notable changes to Berserker are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.3-2] - 2026-12-21
+
+Packaging only; the shell is unchanged.
+
+### Changed
+
+- **The package is split by session.** `berserker` keeps the shell and the
+  tools every session uses; `berserker-x11` (i3, XFCE) and
+  `berserker-wayland` (Hyprland) only pull in their session's tools, so an
+  X11 install no longer gets grim, awww, hyprsunset and the rest, and a
+  Hyprland one no longer gets maim, feh, i3lock and the rest. The Berserk
+  Arch editions depend on their half. If you installed `berserker` on its
+  own, install the half for your session; the other session's tools stay
+  installed as orphans (`pacman -Qdt`).
+
 ## [0.2.3] - 2026-12-21
 
 Berserker runs on XFCE and is the default shell of Berserk Arch's XFCE
