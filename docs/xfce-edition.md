@@ -1,8 +1,8 @@
 # XFCE edition: changes `berserk-config-xfce` needs for Berserker
 
-Record of what the XFCE edition has to change once Berserker's XFCE support
-is tested (in the maintainer's VM). Nothing here is applied yet; the edition
-is changed in one go at the end, like the i3 and Hyprland editions were.
+Record of what the XFCE edition changed for Berserker. Tested in the
+maintainer's VM and published as `berserk-config-xfce` 0.6.0-1 with
+`berserker` 0.2.3-1 (2026-12-21).
 
 ## What the edition ships today (0.5.8-1, checked 2026-12-21)
 
@@ -29,15 +29,16 @@ Extracted from the pacman cache into `~/Projects/berserk-config-xfce-0.5.8-1/`.
 - `post_install` text still says "overwrite your existing Openbox
   configuration" and tells users to copy kitty and polybar configs.
 
-## Changes made in 0.6.0-1 (2026-12-21, source in `~/Projects/berserk-config-xfce`)
+## Changes made in 0.6.0-1 (2026-12-21, source: `berserk-config-xfce/` in the `berserk-core-src` repo)
 
-Built and installed in the VM; not published. Needs `berserker` 0.2.3.
+Tested in the VM and published. Needs `berserker` 0.2.3.
 
 - [x] Depends on `berserker>=0.2.3` and the XFCE pieces Berserker wraps
       (`xfce4-session xfwm4 xfdesktop xfce4-settings xfconf
       xfce4-power-manager xfce4-screensaver`, all in `extra`).
-      `berserk-polybar` dropped: `conflicts`/`replaces` it, so pacman offers
-      to swap it out on upgrade (only this edition used it; seen live,
+      `berserk-polybar` dropped: `conflicts` with it, so pacman offers to
+      remove it on upgrade (not `replaces`, which would offer the edition
+      to every system with polybar installed) (only this edition used it; seen live,
       polybar ran under Berserker's bar and reserved 34px).
 - [x] Berserker starts with every XFCE login, existing users included:
       `/etc/xdg/autostart/berserker.desktop` (`OnlyShowIn=XFCE;`) runs
@@ -45,8 +46,22 @@ Built and installed in the VM; not published. Needs `berserker` 0.2.3.
       `berserker install xfce` (takes xfce4-panel out of the user's
       Failsafe session with a user-level xfconf value; idempotent), quits
       this login's xfce4-panel and execs `berserker`. No manual step.
-- [x] New accounts: skel `xfce4-session.xml` is the Failsafe session
-      without xfce4-panel; the empty placeholder `xfce4-panel.xml` is gone.
+- [x] New accounts: the Failsafe session without xfce4-panel comes from
+      the vendor `xfce4-session.xml` (below); the empty placeholder
+      `xfce4-panel.xml` is gone.
+- [x] OTA layout: the xfconf defaults
+      live in `/etc/xdg/xdg-berserkarch/xfce4/xfconf/` instead of skel, and
+      `/etc/profile.d/berserkarch-xfce.sh` puts that directory first in
+      `XDG_CONFIG_DIRS` in XFCE sessions (Xubuntu's layout). xfconf merges
+      every config directory per property, first wins, user values win
+      over all. At the first login after the upgrade,
+      `berserker-xfce-start` resets every setting still equal to 0.5.8's
+      default (list in `/usr/share/berserkarch/xfce/`), once, so those
+      users follow the package too and Super+D/T/Tab go to Berserker.
+- [x] SDDM preselected "Xfce Session (Wayland)" on a fresh install (no
+      remembered session, Wayland sessions listed first): black screen.
+      The edition's `post_install` now writes the X11 session into
+      `/var/lib/sddm/state.conf` while none is remembered.
 - [x] Notifications: nothing in the edition. Berserker takes
       `org.freedesktop.Notifications` over at start (stopping xfce4-notifyd
       or dunst); the package can't hide xfce4-notifyd's own autostart file.

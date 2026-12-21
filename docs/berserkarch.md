@@ -202,13 +202,14 @@ reasons.
 
 ### The XFCE edition (`berserk-config-xfce`)
 
-0.5.8-1 (checked 2026-12-21) ships xfconf skel files, a LightDM greeter
-config and a picom config, depends only on `berserk-polybar` and runs
-polybar with an empty placeholder xfce4-panel. Berserker's XFCE support is
-being built and tested in a VM. Edition 0.6.0 (built locally, not
-published) depends on `berserker>=0.2.3`, autostarts it for every XFCE
-login and drops polybar and the panel; details in `docs/xfce-edition.md`,
-the test checklist is `docs/xfce-testing.md`.
+Since 0.6.0-1 (2026-12-21) the edition runs Berserker: it depends on
+`berserker>=0.2.3`, autostarts it for every XFCE login
+(`/etc/xdg/autostart/berserker.desktop`) and drops polybar, xfce4-panel,
+LightDM's greeter config and picom. Its xfconf defaults live in
+`/etc/xdg/xdg-berserkarch` (first in `XDG_CONFIG_DIRS` in XFCE sessions,
+via `/etc/profile.d/berserkarch-xfce.sh`), not in skel, so updates reach
+installed systems. Details in `docs/xfce-edition.md`, the test checklist is
+`docs/xfce-testing.md`.
 
 ## The `berserk` tool manager
 

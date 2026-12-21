@@ -14,15 +14,14 @@ editions, what `berserk-config-i3wm` ships, the `berserk` tool manager (don't
 reuse that name) and what follows for the shell.
 
 - Wayland-only features need an X11 path or must be hidden on X11 (`Platform.isX11`).
-- **XFCE (X11) is in progress** (since 2026-12-21, tested in a VM, not shipped
-  yet): `Platform.isXfce` is X11 plus `XDG_CURRENT_DESKTOP` containing XFCE,
+- **XFCE (X11)** is the third shipped session (since 0.2.3, 2026-12-21): `Platform.isXfce` is X11 plus `XDG_CURRENT_DESKTOP` containing XFCE,
   so `isX11` stays true there and the generic X11 code runs. Where XFCE has
   its own tool, wrap it instead of the i3 one: xfdesktop (wallpaper via
   `xfconf-query`), xfconf `xfce4-keyboard-shortcuts` (binds), `xflock4`,
   xfce4-power-manager/xfce4-screensaver (idle, caffeine), `xfce4-session-logout`.
   Berserker replaces xfce4-panel, polybar and xfce4-notifyd. The edition
-  `berserk-config-xfce` 0.6.0 (source in `~/Projects/berserk-config-xfce`,
-  not published yet) depends on `berserker>=0.2.3` and starts it from
+  `berserk-config-xfce` 0.6.0 (source: `berserk-config-xfce/` in the
+  `berserk-core-src` repo, GitLab `berserkarch/berserk-packages/berserk-core-src`) depends on `berserker>=0.2.3` and starts it from
   `/etc/xdg/autostart/berserker.desktop`, whose script runs `berserker
   install xfce` (panel out of the session) first. Checklist in
   `docs/xfce-testing.md`, edition notes in `docs/xfce-edition.md`.
@@ -54,7 +53,8 @@ reuse that name) and what follows for the shell.
 ## STABILITY: BERSERKER SHIPS, DON'T BREAK IT
 
 Berserker is in daily use: it is the default shell of Berserk Arch's **i3
-edition** and **Hyprland edition** (both work as of 0.2.2, 2026-12-19). Every
+edition**, **Hyprland edition** (both since 0.2.2, 2026-12-19) and **XFCE
+edition** (since 0.2.3, 2026-12-21). Every
 change must keep both working. Treat these as rules, not suggestions:
 
 - **Shared code affects both sessions.** `shell.qml`, `config/`, `LocalBackend`,
