@@ -322,6 +322,12 @@ Singleton {
         // honours states.caffeine itself.
         if (Platform.isHyprland)
             return;
+        // XFCE: xfce4-power-manager's presentation mode turns DPMS off and
+        // inhibits xfce4-screensaver; plain xset would be undone by xfpm.
+        if (Platform.isXfce) {
+            Quickshell.execDetached(["xfconf-query", "-c", "xfce4-power-manager", "-p", "/xfce4-power-manager/presentation-mode", "-n", "-t", "bool", "-s", on ? "true" : "false"]);
+            return;
+        }
         if (on)
             Quickshell.execDetached(["sh", "-c", "xset s off; xset -dpms"]);
         else
@@ -590,7 +596,8 @@ Singleton {
     Process {
         id: sleepInhibitor
         command: Platform.tiedToShell(["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=Berserker", "--why=Lock the screen before sleep", "sleep", "infinity"])
-        running: Platform.standalone && root.hasSubscriber("sleep") && !root.sleepPending
+        // XFCE: xfce4-screensaver / xfce4-power-manager lock before sleep
+        running: Platform.standalone && !Platform.isXfce && root.hasSubscriber("sleep") && !root.sleepPending
     }
 
     // Time for the locker to grab the screen before suspend goes ahead

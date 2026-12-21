@@ -28,17 +28,26 @@ Singleton {
         });
     }
 
+    // XFCE's own daemons handle idle: xfce4-power-manager dims, blanks and
+    // suspends, xfce4-screensaver locks (also before sleep). Berserker's
+    // idle steps and sleep commands stay off there, so nothing runs twice;
+    // a lock request still goes to XFCE's locker (LockscreenService).
+    readonly property bool sessionHandlesIdle: Platform.isXfce
+
     function handleSleepEvent(service, data) {
         if (service !== "sleep" || !data) return;
         const event = data.event;
         // The configured commands run here, mapped to tools by x11Command
         if (event === "SUSPEND") {
-            root.lockBeforeSleep();
+            if (!root.sessionHandlesIdle)
+                root.lockBeforeSleep();
             SuspendManager.onPrepareForSleep();
-            root.executeCommand(root.beforeSleepCmd);
+            if (!root.sessionHandlesIdle)
+                root.executeCommand(root.beforeSleepCmd);
         } else if (event === "WAKE") {
             SuspendManager.onWakingUp();
-            root.executeCommand(root.afterSleepCmd);
+            if (!root.sessionHandlesIdle)
+                root.executeCommand(root.afterSleepCmd);
         } else if (event === "LOCK") {
             root.executeCommand(root.lockCmd);
         }
@@ -56,6 +65,7 @@ Singleton {
     // Master Monitor: Detects "absence of activity" almost immediately
     property var masterMonitor: IdleMonitor {
         id: masterMonitor
+        enabled: !root.sessionHandlesIdle
         timeout: 1 // 1 second threshold to consider the session "idle"
         respectInhibitors: true
 

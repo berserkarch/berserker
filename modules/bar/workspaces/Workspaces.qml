@@ -23,10 +23,13 @@ Item {
     // there. Forced on regardless of the persisted config value.
     readonly property bool dynamicMode: Config.workspaces.dynamic || BerserkerctlService.compositorName === "niri"
 
-    readonly property int workspaceGroup: Math.floor(((monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : undefined) - 1 || 0) / Config.workspaces.shown)
+    // Config.workspaces.shown, capped at the window manager's fixed number
+    // of workspaces (xfwm4, ...)
+    readonly property int shownCount: BerserkerctlService.workspacesShown(Config.workspaces.shown)
+    readonly property int workspaceGroup: Math.floor(((monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : undefined) - 1 || 0) / shownCount)
     property var workspaceOccupied: []
     property var dynamicWorkspaceIds: []
-    property int effectiveWorkspaceCount: dynamicMode ? Math.max(dynamicWorkspaceIds.length, workspaceIndexInGroup + 1) : Config.workspaces.shown
+    property int effectiveWorkspaceCount: dynamicMode ? Math.max(dynamicWorkspaceIds.length, workspaceIndexInGroup + 1) : shownCount
     property int widgetPadding: 4
     property real radius: Styling.radius(0)
     property real startRadius: radius
@@ -47,7 +50,7 @@ Item {
     // drag the stretchy highlight to an out-of-bounds slot first.
     property int workspaceIndexInGroup: {
         if (!dynamicMode) {
-            return ((monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : undefined) - 1 || 0) % Config.workspaces.shown;
+            return ((monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : undefined) - 1 || 0) % shownCount;
         }
         const idx = dynamicWorkspaceIds.indexOf(activeWorkspaceId);
         if (idx >= 0) {
@@ -68,14 +71,14 @@ Item {
     function updateWorkspaceOccupied() {
         if (dynamicMode) {
             // Get occupied workspace IDs using the precomputed occupation map, sorted and limited by 'shown'
-            const occupiedIds = BerserkerctlService.workspaces.values.filter(ws => CompositorData.workspaceOccupationMap[ws.id]).map(ws => ws.id).sort((a, b) => a - b).slice(0, Config.workspaces.shown);
+            const occupiedIds = BerserkerctlService.workspaces.values.filter(ws => CompositorData.workspaceOccupationMap[ws.id]).map(ws => ws.id).sort((a, b) => a - b).slice(0, shownCount);
 
             // Always include active workspace, even if empty
             const activeId = (monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : undefined) || 1;
             if (!occupiedIds.includes(activeId)) {
                 occupiedIds.push(activeId);
                 occupiedIds.sort((a, b) => a - b);
-                if (occupiedIds.length > Config.workspaces.shown) {
+                if (occupiedIds.length > shownCount) {
                     occupiedIds.pop();
                 }
             }
@@ -86,9 +89,9 @@ Item {
             }, (_, i) => CompositorData.workspaceOccupationMap[dynamicWorkspaceIds[i]]);
         } else {
             workspaceOccupied = Array.from({
-                length: Config.workspaces.shown
+                length: shownCount
             }, (_, i) => {
-                const wsId = workspaceGroup * Config.workspaces.shown + i + 1;
+                const wsId = workspaceGroup * shownCount + i + 1;
                 return CompositorData.workspaceOccupationMap[wsId];
             });
         }
@@ -142,7 +145,7 @@ Item {
             }
             return dynamicWorkspaceIds[index] || 1;
         }
-        return workspaceGroup * Config.workspaces.shown + index + 1;
+        return workspaceGroup * shownCount + index + 1;
     }
 
     Timer {

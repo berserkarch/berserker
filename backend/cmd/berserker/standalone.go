@@ -43,6 +43,26 @@ func isX11Session() bool {
 	return os.Getenv("DISPLAY") != ""
 }
 
+// isXfceSession reports whether this X11 session runs XFCE (xfwm4,
+// xfce4-session, ...): XDG_CURRENT_DESKTOP is a colon-separated list.
+func isXfceSession() bool {
+	if !isX11Session() {
+		return false
+	}
+	return desktopListHas(os.Getenv("XDG_CURRENT_DESKTOP"), "XFCE")
+}
+
+// desktopListHas reports whether a colon-separated XDG_CURRENT_DESKTOP
+// value names desktop, case ignored.
+func desktopListHas(list, desktop string) bool {
+	for _, d := range strings.Split(list, ":") {
+		if strings.EqualFold(strings.TrimSpace(d), desktop) {
+			return true
+		}
+	}
+	return false
+}
+
 func qsBinary() string {
 	if bin := os.Getenv("BERSERKER_QS"); bin != "" {
 		return bin

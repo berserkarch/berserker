@@ -73,7 +73,10 @@ ActionGrid {
                 root.itemSelected();
                 return;
             }
-            actionProcess.command = ["sh", "-c", X11Wm.isI3 ? "i3-msg exit" : 'loginctl terminate-session "$XDG_SESSION_ID"'];
+            // XFCE: through xfce4-session (no dialog), which saves the session
+            // as the user set it and stops its clients cleanly
+            actionProcess.command = Platform.isXfce ? ["xfce4-session-logout", "--logout"]
+                : ["sh", "-c", X11Wm.isI3 ? "i3-msg exit" : 'loginctl terminate-session "$XDG_SESSION_ID"'];
             actionProcess.running = true;
             root.itemSelected();
             return;

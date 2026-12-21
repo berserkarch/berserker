@@ -8,7 +8,7 @@ import qs.config
 import qs.modules.globals
 import "../../config/KeybindActions.js" as KeybindActions
 
-// Shell keybinds on i3 and Hyprland.
+// Shell keybinds on i3, Hyprland and XFCE.
 //
 // The shell's own binds from binds.json (Berserker UI, media, audio,
 // brightness, lock, user commands) are written as a config file that the
@@ -20,12 +20,19 @@ import "../../config/KeybindActions.js" as KeybindActions
 // wins) and listed in `skipped` for the Binds panel: i3 treats a key bound
 // twice as a config error, and Hyprland would run both binds. i3's binds
 // come from its config (i3-msg get_config), Hyprland's from `hyprctl binds`.
+//
+// XFCE has no config file to include: each bind is an xfconf entry
+// `/commands/custom/<accel>` in xfce4-keyboard-shortcuts, which xfsettingsd
+// applies at once. Entries Berserker writes run `sh -c '<cmd>' berserker-bind`;
+// that last word marks them as ours, so only those are ever changed or
+// removed. Keys xfwm4 or the user already bind there are left out.
 Singleton {
     id: root
 
     readonly property bool hyprland: Platform.isHyprland
-    readonly property bool enabled: (Platform.isX11 && X11Wm.isI3) || root.hyprland
-    readonly property string wmName: root.hyprland ? "Hyprland" : "i3"
+    readonly property bool xfce: Platform.isXfce
+    readonly property bool enabled: (Platform.isX11 && X11Wm.isI3) || root.hyprland || root.xfce
+    readonly property string wmName: root.hyprland ? "Hyprland" : root.xfce ? "XFCE" : "i3"
     readonly property string bindsFile: Platform.configHome + "/berserker/" + (root.hyprland ? "hyprland.lua" : "i3-binds.conf")
     // pcall: a missing or broken file never stops Hyprland's config loading
     readonly property string includeLine: root.hyprland ? "pcall(dofile, \"" + root.bindsFile + "\")" : "include " + root.bindsFile
@@ -37,8 +44,9 @@ Singleton {
     property string hyprlandLook: ""
     onHyprlandLookChanged: root.refresh()
 
-    // Whether the i3 config includes bindsFile (else binds can't apply)
-    property bool included: false
+    // Whether the i3 config includes bindsFile (else binds can't apply);
+    // always on XFCE, where the binds go straight into xfconf
+    property bool included: root.xfce
     // Reload i3 after the pending write of bindsFile
     property bool reloadPending: false
     // Binds left out: [{ name, path, keys, reason }]; path as in
@@ -182,6 +190,97 @@ Singleton {
         return {combo: mods.concat([k.key]).join(" + "), id: mask + "|" + String(k.key).toLowerCase(), release: k.release};
     }
 
+    // XFCE: marker word after the sh -c script of every entry we write
+    readonly property string xfceMarker: "berserker-bind"
+    readonly property string xfceChannel: "xfce4-keyboard-shortcuts"
+    readonly property var xfceModNames: ({"Mod4": "<Super>", "Ctrl": "<Primary>", "Mod1": "<Alt>", "Shift": "<Shift>"})
+    // GTK accelerator modifier names -> the i3 names comboId uses
+    readonly property var xfceModParse: ({"super": "Mod4", "mod4": "Mod4", "primary": "Ctrl", "control": "Ctrl", "ctrl": "Ctrl", "alt": "Mod1", "mod1": "Mod1", "shift": "Shift"})
+
+    // XFCE: the key xcape sends for a lone tap of a modifier. XF86Launch5-9
+    // are in every evdev keymap and on almost no keyboard.
+    readonly property var xfceTapKeys: ({
+            "Super_L": "XF86Launch5",
+            "Super_R": "XF86Launch6",
+            "Alt_L": "XF86Launch7",
+            "Alt_R": "XF86Launch8",
+            "Control_L": "XF86Launch9"
+        })
+    // XFCE: xcape's -e mapping for the taps in use ("Super_L=XF86Launch5;...")
+    property string xcapeMap: ""
+    property bool xcapeFound: false
+    onXcapeFoundChanged: root.refresh()
+
+    Process {
+        id: xcapeCheck
+        running: root.xfce
+        command: ["sh", "-c", "command -v xcape"]
+        onExited: code => root.xcapeFound = code === 0
+    }
+
+    // Runs while a tap is bound; restarted when the mapping changes
+    // (command first, then running, so the old command never starts)
+    Process {
+        id: xcapeProc
+    }
+    onXcapeMapChanged: {
+        xcapeProc.running = false;
+        if (!root.xfce || root.xcapeMap === "")
+            return;
+        // -d keeps xcape in the foreground, tied to the shell
+        xcapeProc.command = Platform.tiedToShell(["sh", "-c", 'exec xcape -d -e "$1" >/dev/null 2>&1', "sh", root.xcapeMap]);
+        Qt.callLater(() => xcapeProc.running = true);
+    }
+
+    // XFCE: GTK accelerator ("<Primary><Alt>l", "Super_L") for a key
+    function xfceKey(k) {
+        const order = ["Ctrl", "Mod1", "Shift", "Mod4"];
+        // a modifier tap (release) is the bare keysym, e.g. Super_L
+        const mods = k.release ? [] : k.mods.slice().sort((a, b) => order.indexOf(a) - order.indexOf(b));
+        return {combo: mods.map(m => root.xfceModNames[m]).join("") + k.key, id: k.id, mods: k.mods, key: k.key};
+    }
+
+    // XFCE: the command xfsettingsd runs (it splits it like a shell, but
+    // doesn't run a shell: wrap it so `;` and quotes work)
+    function xfceCommand(commands) {
+        return "sh -c " + root.shellQuote(commands.join("; ")) + " " + root.xfceMarker;
+    }
+
+    // XFCE: `xfconf-query -l -v` lines -> { bound: id -> where, ours: accel -> command }
+    function parseXfceBinds(text) {
+        const bound = {};
+        const ours = {};
+        for (const line of String(text).split("\n")) {
+            const m = line.match(/^\/(commands|xfwm4)\/custom\/(\S+)\s*(.*)$/);
+            if (!m || m[2] === "override" || m[2].indexOf("/") !== -1)
+                continue;
+            const accel = m[2];
+            const value = m[3].trim();
+            if (m[1] === "commands" && value.endsWith(" " + root.xfceMarker)) {
+                ours[accel] = value;
+                continue;
+            }
+            const mods = [];
+            const re = /<([^>]+)>/g;
+            let mm;
+            while ((mm = re.exec(accel)) !== null) {
+                const mod = root.xfceModParse[mm[1].toLowerCase()];
+                if (mod)
+                    mods.push(mod);
+            }
+            const key = accel.replace(/<[^>]+>/g, "");
+            if (key === "")
+                continue;
+            bound[root.comboId(mods, key)] = (m[1] === "xfwm4" ? "xfwm4's shortcuts (" : "XFCE's keyboard shortcuts (") + (value || accel) + ")";
+        }
+        // xfce4-power-manager grabs the brightness keys itself unless told not to
+        if (/^--XFPM-BRIGHTNESS-- true\s*$/m.test(String(text))) {
+            for (const key of ["XF86MonBrightnessUp", "XF86MonBrightnessDown"])
+                bound[root.comboId([], key)] = "xfce4-power-manager (handle-brightness-keys)";
+        }
+        return {bound: bound, ours: ours};
+    }
+
     // i3 quoted string: only \ and " are escaped
     function i3Exec(cmd) {
         return "exec --no-startup-id \"" + cmd.replace(/\\/g, "\\\\").replace(/"/g, "\\\"") + "\"";
@@ -195,6 +294,22 @@ Singleton {
         if (/^(mouse|switch:)/i.test(rawKey))
             return {error: "mouse and switch binds aren't supported on " + root.wmName};
         const modKey = root.modifierKeys[rawKey.toUpperCase()];
+        // XFCE: a bare modifier shortcut (Super_L) grabs the key, and
+        // xfwm4's own Super+<key> shortcuts stop working (seen on 4.20).
+        // xcape turns a lone tap of it into a spare key instead, which the
+        // shortcut is bound to (xfceTapKeys).
+        if (modKey && root.xfce) {
+            const proxy = root.xfceTapKeys[modKey[0]];
+            if (!proxy)
+                return {error: "a tap of " + modKey[0] + " can't be bound on XFCE"};
+            if (!root.xcapeFound)
+                return {error: "a tap of " + modKey[0] + " needs xcape on XFCE"};
+            for (const mod of (keyObj.modifiers ?? [])) {
+                if (root.modMap[String(mod).toUpperCase()] !== modKey[1])
+                    return {error: "a modifier key with other modifiers isn't supported on " + root.wmName};
+            }
+            return {combo: proxy, id: root.comboId([], proxy), mods: [], key: proxy, tap: modKey[0]};
+        }
         if (modKey) {
             // Tap of the modifier itself; other modifiers held can't apply
             for (const mod of (keyObj.modifiers ?? [])) {
@@ -202,7 +317,7 @@ Singleton {
                     return {error: "a modifier key with other modifiers isn't supported on " + root.wmName};
             }
             const tap = {combo: modKey[0], id: root.comboId([], modKey[0]), release: true, mods: [modKey[1]], key: modKey[0]};
-            return root.hyprland ? root.hyprKey(tap) : tap;
+            return root.hyprland ? root.hyprKey(tap) : root.xfce ? root.xfceKey(tap) : tap;
         }
 
         const mods = [];
@@ -226,7 +341,7 @@ Singleton {
         }
         const combo = mods.concat([key]).join("+");
         const result = {combo: combo, id: root.comboId(mods, key), mods: mods, key: key};
-        return root.hyprland ? root.hyprKey(result) : result;
+        return root.hyprland ? root.hyprKey(result) : root.xfce ? root.xfceKey(result) : result;
     }
 
     // Comparable identity of a key combination, as i3 sees duplicates
@@ -313,6 +428,9 @@ Singleton {
         const lines = [comment + "Generated by Berserker from binds.json. Don't edit: change", comment + "shortcuts in Berserker's Settings > Binds instead.", ""];
         const skipped = [];
         const used = {};
+        // XFCE: accel -> command, and xcape mappings for modifier taps
+        const xfceBinds = {};
+        const xfceTaps = [];
         const keyLabel = k => ((k.modifiers ?? []).concat([k.key ?? ""])).join(" + ");
 
         for (const bind of root.collectBinds()) {
@@ -345,6 +463,8 @@ Singleton {
                     release = true;
                 if (root.hyprland)
                     commands.push(t.lua || "hl.dsp.exec_cmd(" + root.luaString(t.cmd) + ")");
+                else if (root.xfce)
+                    commands.push(t.cmd);
                 else
                     commands.push(root.i3Exec(t.cmd));
             }
@@ -375,6 +495,10 @@ Singleton {
                     if (release || k.release)
                         opts.push("release = true");
                     lines.push("hl.bind(" + root.luaString(k.combo) + ", " + action + ", { " + opts.join(", ") + " })");
+                } else if (root.xfce) {
+                    xfceBinds[k.combo] = root.xfceCommand(commands);
+                    if (k.tap)
+                        xfceTaps.push(k.tap + "=" + k.combo);
                 } else {
                     lines.push("bindsym " + (release || k.release ? "--release " : "") + k.combo + " " + commands.join("; "));
                 }
@@ -395,7 +519,7 @@ Singleton {
             for (const s of skipped)
                 lines.push(comment + "  " + (s.name ? s.name + " " : "") + "(" + s.keys + "): " + s.reason);
         }
-        return {text: lines.join("\n") + "\n", skipped: skipped};
+        return {text: lines.join("\n") + "\n", skipped: skipped, xfce: xfceBinds, xcape: xfceTaps.join(";")};
     }
 
     // ---- applying ----
@@ -408,6 +532,8 @@ Singleton {
                 return;
             if (root.hyprland)
                 hyprReader.running = true;
+            else if (root.xfce)
+                xfceReader.running = true;
             else
                 configReader.running = true;
         }
@@ -470,6 +596,46 @@ Singleton {
         }
     }
 
+    // XFCE: every shortcut set there, ours included
+    Process {
+        id: xfceReader
+        // then whether xfce4-power-manager handles the brightness keys
+        // (its default when unset)
+        command: ["sh", "-c", 'xfconf-query -c "$1" -l -v; echo "--XFPM-BRIGHTNESS-- $(xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/handle-brightness-keys 2>/dev/null || echo true)"', "sh", root.xfceChannel]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const current = root.parseXfceBinds(this.text);
+                const result = root.generate(current.bound);
+                root.skipped = result.skipped;
+                root.xcapeMap = result.xcape;
+                // set <accel> <command> / rm <accel>, for xfceWriteScript
+                const ops = [];
+                for (const accel in result.xfce) {
+                    if (current.ours[accel] !== result.xfce[accel])
+                        ops.push("set", accel, result.xfce[accel]);
+                }
+                for (const accel in current.ours) {
+                    if (result.xfce[accel] === undefined)
+                        ops.push("rm", accel);
+                }
+                if (ops.length === 0)
+                    return;
+                Quickshell.execDetached(["sh", "-c", root.xfceWriteScript, "sh", root.xfceChannel].concat(ops));
+                root.written++;
+            }
+        }
+    }
+
+    readonly property string xfceWriteScript: `
+ch="$1"; shift
+while [ $# -gt 0 ]; do
+    case "$1" in
+    set) xfconf-query -c "$ch" -p "/commands/custom/$2" -n -t string -s "$3"; shift 3;;
+    rm) xfconf-query -c "$ch" -p "/commands/custom/$2" -r; shift 2;;
+    *) shift;;
+    esac
+done`
+
     // Writes the file if it changed; the window manager is reloaded once
     // it is on disk (bindsView.onSaved)
     function applyResult(result) {
@@ -483,7 +649,7 @@ Singleton {
 
     FileView {
         id: bindsView
-        path: root.enabled ? root.bindsFile : ""
+        path: root.enabled && !root.xfce ? root.bindsFile : ""
         blockLoading: true
         atomicWrites: true
         printErrors: false

@@ -88,8 +88,9 @@ Commands:
         -oled                        OLED mode for this wallpaper
         -monitor <name>              Only on this monitor (e.g. DP-1)
     preset [-l|"Name"]               List or apply a preset
-    install [i3|hyprland]            Add Berserker's binds file to the window manager's config (default: this session's)
-    remove [i3|hyprland]             Take it out again
+    install [i3|hyprland|xfce]       Add Berserker's binds file to the window manager's config (default: this session's);
+                                     on XFCE, take xfce4-panel out of the session (the XFCE edition does it at login)
+    remove [i3|hyprland|xfce]        Take it out again
     dthumbs <dir> <cache>            Generate desktop thumbnails (64x64)
     help                             Show this help message
     version, -v, --version           Show the Berserker version

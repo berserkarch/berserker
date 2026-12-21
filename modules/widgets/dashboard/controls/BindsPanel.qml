@@ -684,7 +684,8 @@ Item {
                     Text {
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
-                        text: !ShellKeybinds.enabled ? "Shortcuts are applied through i3; another X11 window manager has to bind them itself."
+                        text: !ShellKeybinds.enabled ? "Shortcuts are applied through i3 or XFCE; another X11 window manager has to bind them itself."
+                            : ShellKeybinds.xfce ? "Shortcuts are applied through XFCE's keyboard shortcuts. Window and workspace keys stay in xfwm4's settings."
                             : ShellKeybinds.included ? "Shortcuts are applied through " + ShellKeybinds.wmName + ". Window and workspace keys stay in your " + ShellKeybinds.wmName + " config."
                             : ShellKeybinds.hyprland ? "Shortcuts aren't active yet. Add this line at the end of ~/.config/hypr/hyprland.lua, then reload Hyprland (hyprctl reload):"
                             : "Shortcuts aren't active yet. Add this line to your i3 config, then reload i3:"

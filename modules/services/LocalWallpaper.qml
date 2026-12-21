@@ -9,8 +9,10 @@ import qs.modules.globals
 
 // Wallpaper manager for the standalone shell (X11, Hyprland): lists the
 // images in the configured folders for the dashboard's Wallpapers tab, and
-// sets the chosen one with feh on X11 or awww on Hyprland. Berserker never
-// draws a wallpaper itself.
+// sets the chosen one with feh on X11, xfdesktop (through xfconf) on XFCE,
+// or awww on Hyprland. Berserker never draws a wallpaper itself. On XFCE
+// xfdesktop's desktop window covers the root window, so feh's image would
+// never be seen there.
 //
 // The choice is saved in Berserker's state and re-applied on startup, so it
 // survives a restart or login (Berserker starts after the window manager's
@@ -35,8 +37,9 @@ Singleton {
     // show currentWallpaper.
     property var perScreenWallpapers: ({})
     readonly property bool hasPerScreen: Object.keys(root.perScreenWallpapers).length > 0
-    // feh sets one file per monitor in every mode but tile
-    readonly property bool perScreenSupported: Platform.isHyprland || root.mode !== "tile"
+    // feh sets one file per monitor in every mode but tile; xfdesktop has
+    // a setting per monitor in every mode
+    readonly property bool perScreenSupported: Platform.isHyprland || Platform.isXfce || root.mode !== "tile"
     property list<string> colorPresets: []
     readonly property string activeColorPreset: Config.theme.x11ColorPreset || ""
     property string currentMatugenScheme: "scheme-tonal-spot"
@@ -197,6 +200,35 @@ done < <(xrandr --listactivemonitors 2>/dev/null | awk 'NR > 1 {print $NF}')
 exec feh --no-fehbg --bg-"$mode" "\${files[@]}"
 `
 
+    // xfdesktop's image-style for each mode: zoomed (fill and crop),
+    // centered, scaled, tiled.
+    readonly property var xfdesktopStyles: ({fill: 5, center: 1, scale: 4, tile: 2})
+
+    // xfdesktop keeps a wallpaper per monitor (named as xrandr names it)
+    // and per workspace, so set it on every workspace of every active
+    // monitor; xfdesktop shows the change right away. Arguments:
+    // <image-style> <default file> then <monitor>=<file> for the monitors
+    // with their own.
+    readonly property string xfdesktopScript: `
+style="$1"; def="$2"; shift 2
+n=$(xprop -root -notype _NET_NUMBER_OF_DESKTOPS 2>/dev/null | awk '{print $NF}')
+case "$n" in ''|*[!0-9]*) n=1;; esac
+monitors=$(xrandr --listactivemonitors 2>/dev/null | awk 'NR > 1 {print $NF}')
+for name in $monitors; do
+    f="$def"
+    for pair in "$@"; do
+        [ "\${pair%%=*}" = "$name" ] && f="\${pair#*=}"
+    done
+    i=0
+    while [ "$i" -lt "$n" ]; do
+        base="/backdrop/screen0/monitor$name/workspace$i"
+        xfconf-query -c xfce4-desktop -p "$base/image-style" -n -t int -s "$style"
+        xfconf-query -c xfce4-desktop -p "$base/last-image" -n -t string -s "$f"
+        i=$((i + 1))
+    done
+done
+`
+
     function apply() {
         if (!Platform.standalone || !root.currentWallpaper)
             return;
@@ -210,6 +242,11 @@ exec feh --no-fehbg --bg-"$mode" "\${files[@]}"
                     args.push(screen.name, root.wallpaperFor(screen.name));
             }
             Quickshell.execDetached(["sh", "-c", root.awwwScript, "sh", resize].concat(args));
+            return;
+        }
+        if (Platform.isXfce) {
+            const pairs = own.map(name => name + "=" + root.perScreenWallpapers[name]);
+            Quickshell.execDetached(["sh", "-c", root.xfdesktopScript, "sh", String(root.xfdesktopStyles[root.mode] ?? 5), root.currentWallpaper].concat(pairs));
             return;
         }
         if (own.length === 0 || !root.perScreenSupported) {

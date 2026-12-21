@@ -40,6 +40,7 @@ slop                        # region selection for maim
 imagemagick                 # cropping frozen screenshot frames, wallpaper thumbnails (magick)
 feh                         # sets the wallpaper picked in the Wallpapers tab
 xprintidle                  # idle detection for auto-lock and screen off
+xcape                       # XFCE: a tap of Super (or Alt) runs its bind; extra
 brightnessctl               # brightness keys and OSD
 networkmanager              # network status and Wi-Fi panel (nmcli)
 libpulse                    # pactl: media playback keeps the session awake

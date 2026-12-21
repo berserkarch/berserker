@@ -17,6 +17,7 @@ Singleton {
 
     property string wmName: ""
     readonly property bool isI3: root.wmName.toLowerCase() === "i3"
+    readonly property bool isXfwm: root.wmName.toLowerCase().startsWith("xfwm")
 
     property int currentDesktop: -1
     // [{ index, name, number, viewport: [x, y] }]

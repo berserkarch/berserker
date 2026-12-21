@@ -185,18 +185,39 @@ func TestIpcError(t *testing.T) {
 
 func TestWMName(t *testing.T) {
 	cases := []struct {
-		arg           string
-		hyprland, x11 bool
-		want          string
+		arg                 string
+		hyprland, xfce, x11 bool
+		want                string
 	}{
-		{"i3", true, false, "i3"},
-		{"", true, false, "hyprland"},
-		{"", false, true, "i3"},
-		{"", false, false, ""},
+		{"i3", true, false, false, "i3"},
+		{"i3", false, true, true, "i3"},
+		{"", true, false, false, "hyprland"},
+		{"", false, true, true, "xfce"},
+		{"", false, false, true, "i3"},
+		{"", false, false, false, ""},
 	}
 	for _, c := range cases {
-		if got := wmName(c.arg, c.hyprland, c.x11); got != c.want {
-			t.Errorf("wmName(%q, %v, %v) = %q, want %q", c.arg, c.hyprland, c.x11, got, c.want)
+		if got := wmName(c.arg, c.hyprland, c.xfce, c.x11); got != c.want {
+			t.Errorf("wmName(%q, %v, %v, %v) = %q, want %q", c.arg, c.hyprland, c.xfce, c.x11, got, c.want)
+		}
+	}
+}
+
+func TestDesktopListHas(t *testing.T) {
+	cases := []struct {
+		list string
+		want bool
+	}{
+		{"XFCE", true},
+		{"xfce", true},
+		{"X-Generic:XFCE", true},
+		{"i3", false},
+		{"", false},
+		{"XFCEX", false},
+	}
+	for _, c := range cases {
+		if got := desktopListHas(c.list, "XFCE"); got != c.want {
+			t.Errorf("desktopListHas(%q) = %v, want %v", c.list, got, c.want)
 		}
 	}
 }

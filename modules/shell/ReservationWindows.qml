@@ -32,8 +32,9 @@ Item {
     // i3 (X11) has no side docks: reserve left/right space with i3's own
     // gaps. Gaps apply to every workspace, so only the first screen's
     // reservation drives them; changes are applied as deltas so the user's
-    // configured outer gaps are kept. Other X11 window managers have no
-    // i3-msg, so they get no side reservation.
+    // configured outer gaps are kept. xfwm4 takes side docks' struts
+    // (the left/right windows below); other X11 window managers get no
+    // side reservation.
     readonly property bool manageI3Gaps: Platform.isX11 && X11Wm.isI3 && Quickshell.screens.length > 0 && root.screen === Quickshell.screens[0]
     property var appliedI3Gaps: ({ left: 0, right: 0 })
 
@@ -168,8 +169,9 @@ Item {
         id: leftWindow
         screen: root.screen
         // i3 only docks at the top and bottom; a full-height side dock would
-        // take the whole screen. On X11 the zone goes to i3 gaps instead.
-        visible: !Platform.isX11
+        // take the whole screen. On i3 the zone goes to i3 gaps instead;
+        // xfwm4 honours a side dock's strut like a top or bottom one.
+        visible: !Platform.isX11 || (X11Wm.isXfwm && exclusiveZone > 0)
         implicitWidth: Math.max(1, exclusiveZone)
         color: "transparent"
         anchors {
@@ -209,8 +211,9 @@ Item {
         id: rightWindow
         screen: root.screen
         // i3 only docks at the top and bottom; a full-height side dock would
-        // take the whole screen. On X11 the zone goes to i3 gaps instead.
-        visible: !Platform.isX11
+        // take the whole screen. On i3 the zone goes to i3 gaps instead;
+        // xfwm4 honours a side dock's strut like a top or bottom one.
+        visible: !Platform.isX11 || (X11Wm.isXfwm && exclusiveZone > 0)
         implicitWidth: Math.max(1, exclusiveZone)
         color: "transparent"
         anchors {

@@ -14,6 +14,18 @@ editions, what `berserk-config-i3wm` ships, the `berserk` tool manager (don't
 reuse that name) and what follows for the shell.
 
 - Wayland-only features need an X11 path or must be hidden on X11 (`Platform.isX11`).
+- **XFCE (X11) is in progress** (since 2026-12-21, tested in a VM, not shipped
+  yet): `Platform.isXfce` is X11 plus `XDG_CURRENT_DESKTOP` containing XFCE,
+  so `isX11` stays true there and the generic X11 code runs. Where XFCE has
+  its own tool, wrap it instead of the i3 one: xfdesktop (wallpaper via
+  `xfconf-query`), xfconf `xfce4-keyboard-shortcuts` (binds), `xflock4`,
+  xfce4-power-manager/xfce4-screensaver (idle, caffeine), `xfce4-session-logout`.
+  Berserker replaces xfce4-panel, polybar and xfce4-notifyd. The edition
+  `berserk-config-xfce` 0.6.0 (source in `~/Projects/berserk-config-xfce`,
+  not published yet) depends on `berserker>=0.2.3` and starts it from
+  `/etc/xdg/autostart/berserker.desktop`, whose script runs `berserker
+  install xfce` (panel out of the session) first. Checklist in
+  `docs/xfce-testing.md`, edition notes in `docs/xfce-edition.md`.
 - Prefer tools the distro already ships: `i3lock-color`, `brightnessctl`, `maim`,
   `xdotool`, `nmcli`, `playerctl`, `feh`, `xclip`, `xprintidle`. Berserker is the
   notification server (no dunst) and the locker (no xss-lock).
@@ -130,7 +142,7 @@ Berserker is a highly customizable desktop shell built with Quickshell, for X11 
 | **Overview** | `modules/widgets/overview/` | Mission Control workspace view |
 | **Lockscreen** | `modules/lockscreen/LockScreen.qml` (Wayland), `modules/services/LockscreenService.qml` (X11) | Wayland: PAM + `WlSessionLockSurface`. X11: `x11LockCommand()` builds the `i3lock-color` command from theme colours |
 | **Idle / sleep** | `modules/services/IdleService.qml`, `LocalBackend.qml` | X11: `xprintidle` steps, logind sleep inhibitor and `Lock` signal |
-| **i3 / Hyprland binds** | `modules/services/ShellKeybinds.qml`, `config/KeybindActions.js` | Writes `~/.config/berserker/i3-binds.conf` or `hyprland.lua` (`hl.bind`), skips keys the WM already binds |
+| **i3 / Hyprland / XFCE binds** | `modules/services/ShellKeybinds.qml`, `config/KeybindActions.js` | Writes `~/.config/berserker/i3-binds.conf` or `hyprland.lua` (`hl.bind`), or on XFCE xfconf `/commands/custom/*` entries marked `berserker-bind`; skips keys the WM already binds |
 | **First-run config** | `config/Config.qml` (`presetDir`) | Copies `assets/presets/Berserker Default/` into the user's config |
 | **Notifications** | `modules/notifications/` | Popup system + delegate + history |
 | **Adding Config** | `config/defaults/*.js` + `Config.qml` | Always update both when adding keys |

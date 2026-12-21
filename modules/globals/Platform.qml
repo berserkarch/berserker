@@ -6,7 +6,7 @@ import Quickshell
 // Display-server detection.
 //
 // Berserker targets Wayland compositors but also runs on X11 window managers
-// (i3). Some Quickshell features only exist on one platform: the
+// (i3, XFCE). Some Quickshell features only exist on one platform: the
 // `WlrLayershell` attached object can't be created on X11 (declaring it
 // aborts the window's setup), and on X11 every PanelWindow is mapped as a
 // dock unless X11WindowHelper says otherwise. Code that touches those
@@ -19,6 +19,11 @@ Singleton {
     readonly property bool isX11: pluginName === "xcb"
     // Hyprland, from the variable it sets for its clients.
     readonly property bool isHyprland: root.isWayland && (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || "") !== ""
+    // XFCE on X11 (xfwm4, xfdesktop, xfce4-session, ...), from the desktop
+    // list the session sets. isX11 stays true there: the generic X11 code
+    // keeps working, and isXfce picks XFCE's own tools where it has them
+    // (xfdesktop for the wallpaper, xfconf for keybinds, xflock4, ...).
+    readonly property bool isXfce: root.isX11 && (Quickshell.env("XDG_CURRENT_DESKTOP") || "").split(":").some(d => d.trim().toUpperCase() === "XFCE")
 
     // The sessions Berserker supports, both run as plain Quickshell: X11 and
     // Hyprland. Backend calls go to LocalBackend and Quickshell's own

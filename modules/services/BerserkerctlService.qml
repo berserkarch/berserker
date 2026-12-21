@@ -22,6 +22,15 @@ Singleton {
     // "hyprland", or the X11 window manager's name ("i3", ...).
     property string compositorName: ""
 
+    // How many workspaces exist when the window manager has a fixed set
+    // (xfwm4 and other EWMH window managers: _NET_NUMBER_OF_DESKTOPS), or
+    // 0 when it makes them on demand (i3, Hyprland). The bar shows no more
+    // workspaces than this, since switching to a missing one does nothing.
+    readonly property int fixedWorkspaceCount: Platform.isX11 && X11Wm.wmName !== "" && !X11Wm.isI3 ? X11Wm.desktops.length : 0
+    function workspacesShown(configured) {
+        return root.fixedWorkspaceCount > 0 ? Math.min(configured, root.fixedWorkspaceCount) : configured;
+    }
+
     property int focusHistoryCounter: 0
 
     property QtObject clients: QtObject {

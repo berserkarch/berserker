@@ -8,7 +8,7 @@
 # Keep this list in step with packages.txt.
 
 pkgname=berserker
-pkgver=0.2.2
+pkgver=0.2.3
 pkgrel=1
 pkgdesc="Desktop shell for Berserk Arch, built on Quickshell (i3/X11 and Wayland)"
 arch=('x86_64')
@@ -40,6 +40,7 @@ depends=(
   'imagemagick'
   'feh'
   'xprintidle'
+  'xcape'      # XFCE: a tap of Super opens the launcher
   'brightnessctl'
   'networkmanager'
   'libpulse'

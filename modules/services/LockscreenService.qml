@@ -47,6 +47,12 @@ QtObject {
         const custom = Config.lockscreen?.x11Command ?? "";
         if (!root.isDefaultX11Command(custom))
             return ["sh", "-c", custom];
+        // XFCE: its own locker (xflock4 -> xfce4-screensaver). xflock4
+        // returns once the screen is locked, so wait while it stays locked:
+        // the process runs for as long as the session is locked, as i3lock
+        // --nofork does.
+        if (Platform.isXfce)
+            return ["sh", "-c", root.xfceLockScript];
 
         // Mirrors Berserk Arch's stock i3 lock (berserk-config-i3wm,
         // ~/.config/i3/lock.sh): solid background and no blur, so it's
@@ -108,6 +114,9 @@ QtObject {
         const script = 'bg="$1"; shift; i3lock --nofork "$@" || exec i3lock --nofork --color="$bg"';
         return ["sh", "-c", script, "berserker-lock", bg].concat(args);
     }
+
+    readonly property string xfceLockScript: 'xflock4 || exit 1; sleep 1; '
+        + 'while xfce4-screensaver-command -q 2>/dev/null | grep -q "is active"; do sleep 1; done'
 
     property IpcHandler ipc: IpcHandler {
         target: "lockscreen"

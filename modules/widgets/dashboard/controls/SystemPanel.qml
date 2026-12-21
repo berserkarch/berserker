@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Quickshell
 import qs.modules.theme
 import qs.modules.components
 import qs.modules.globals
@@ -749,186 +750,236 @@ Item {
                             Layout.bottomMargin: -4
                         }
 
-                        TextInputRow {
-                            label: I18n.t("idle.lock_cmd_label")
-                            value: Config.system.idle.general.lock_cmd ?? ""
-                            placeholder: I18n.t("idle.lock_cmd")
-                            onValueEdited: newValue => {
-                                if (newValue !== Config.system.idle.general.lock_cmd) {
-                                    GlobalStates.markShellChanged();
-                                    Config.system.idle.general.lock_cmd = newValue;
-                                }
-                            }
-                        }
-
-                        TextInputRow {
-                            label: I18n.t("idle.before_sleep_label")
-                            value: Config.system.idle.general.before_sleep_cmd ?? ""
-                            placeholder: I18n.t("idle.before_sleep")
-                            onValueEdited: newValue => {
-                                if (newValue !== Config.system.idle.general.before_sleep_cmd) {
-                                    GlobalStates.markShellChanged();
-                                    Config.system.idle.general.before_sleep_cmd = newValue;
-                                }
-                            }
-                        }
-
-                        TextInputRow {
-                            label: I18n.t("idle.after_sleep_label")
-                            value: Config.system.idle.general.after_sleep_cmd ?? ""
-                            placeholder: I18n.t("idle.after_sleep")
-                            onValueEdited: newValue => {
-                                if (newValue !== Config.system.idle.general.after_sleep_cmd) {
-                                    GlobalStates.markShellChanged();
-                                    Config.system.idle.general.after_sleep_cmd = newValue;
-                                }
-                            }
-                        }
-
+                        // XFCE: xfce4-power-manager and xfce4-screensaver handle idle
+                        // (IdleService.sessionHandlesIdle); point to their settings.
                         Text {
-                            text: I18n.t("idle.listeners")
+                            visible: IdleService.sessionHandlesIdle
+                            text: I18n.t("idle.xfce_note")
                             font.family: Config.theme.font
-                            font.pixelSize: Styling.fontSize(0)
-                            color: Colors.overBackground
-                            Layout.topMargin: 8
+                            font.pixelSize: Styling.fontSize(-2)
+                            color: Colors.overSurfaceVariant
+                            opacity: 0.7
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
                         }
 
                         Repeater {
-                            model: Config.system.idle.listeners
+                            model: IdleService.sessionHandlesIdle ? [
+                                {label: I18n.t("idle.xfce_power"), command: ["xfce4-power-manager-settings"]},
+                                {label: I18n.t("idle.xfce_screensaver"), command: ["xfce4-screensaver-preferences"]}
+                            ] : []
 
-                            delegate: ColumnLayout {
+                            delegate: StyledRect {
+                                id: xfceSettingsBtn
                                 required property var modelData
-                                required property int index
-
+                                variant: "common"
                                 Layout.fillWidth: true
-                                spacing: 4
-                                Layout.bottomMargin: 8
+                                Layout.preferredHeight: 32
+                                radius: Styling.radius(-2)
 
-                                Rectangle {
-                                    Layout.fillWidth: true
-                                    height: 1
-                                    color: Colors.surfaceBright
-                                    visible: index > 0
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: xfceSettingsBtn.modelData.label
+                                    font.family: Config.theme.font
+                                    font.pixelSize: Styling.fontSize(0)
+                                    font.bold: true
+                                    color: xfceSettingsBtn.item
                                 }
 
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    Text {
-                                        text: I18n.t("idle.listener_n").replace("%1", index + 1)
-                                        font.family: Config.theme.font
-                                        font.pixelSize: Styling.fontSize(-1)
-                                        font.bold: true
-                                        color: Styling.srItem("overprimary")
-                                    }
-                                    Item {
-                                        Layout.fillWidth: true
-                                    }
-
-                                    StyledRect {
-                                        id: deleteListenerBtn
-                                        variant: "error"
-                                        Layout.preferredWidth: 24
-                                        Layout.preferredHeight: 24
-                                        radius: Styling.radius(-2)
-
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: Icons.trash
-                                            font.family: Icons.font
-                                            color: deleteListenerBtn.item
-                                        }
-
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: {
-                                                // Create a copy of the list to ensure change detection
-                                                var list = [];
-                                                for (var i = 0; i < Config.system.idle.listeners.length; i++)
-                                                    list.push(Config.system.idle.listeners[i]);
-                                                list.splice(index, 1);
-                                                Config.system.idle.listeners = list;
-                                                GlobalStates.markShellChanged();
-                                            }
-                                        }
-                                    }
-                                }
-
-                                NumberInputRow {
-                                    label: I18n.t("idle.timeout")
-                                    value: modelData.timeout || 0
-                                    minValue: 1
-                                    maxValue: 7200
-                                    onValueEdited: val => {
-                                        var list = [];
-                                        for (var i = 0; i < Config.system.idle.listeners.length; i++)
-                                            list.push(Config.system.idle.listeners[i]);
-                                        list[index].timeout = val;
-                                        Config.system.idle.listeners = list;
-                                        GlobalStates.markShellChanged();
-                                    }
-                                }
-
-                                TextInputRow {
-                                    label: I18n.t("idle.on_timeout")
-                                    value: modelData.onTimeout || ""
-                                    onValueEdited: val => {
-                                        var list = [];
-                                        for (var i = 0; i < Config.system.idle.listeners.length; i++)
-                                            list.push(Config.system.idle.listeners[i]);
-                                        list[index].onTimeout = val;
-                                        Config.system.idle.listeners = list;
-                                        GlobalStates.markShellChanged();
-                                    }
-                                }
-
-                                TextInputRow {
-                                    label: I18n.t("idle.on_resume")
-                                    value: modelData.onResume || ""
-                                    onValueEdited: val => {
-                                        var list = [];
-                                        for (var i = 0; i < Config.system.idle.listeners.length; i++)
-                                            list.push(Config.system.idle.listeners[i]);
-                                        list[index].onResume = val;
-                                        Config.system.idle.listeners = list;
-                                        GlobalStates.markShellChanged();
-                                    }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: Quickshell.execDetached(xfceSettingsBtn.modelData.command)
                                 }
                             }
                         }
 
-                        StyledRect {
-                            id: addListenerBtn
-                            variant: "common"
+                        ColumnLayout {
+                            visible: !IdleService.sessionHandlesIdle
                             Layout.fillWidth: true
-                            Layout.preferredHeight: 32
-                            radius: Styling.radius(-2)
+                            spacing: 8
 
-                            Text {
-                                anchors.centerIn: parent
-                                text: I18n.t("idle.add_listener")
-                                font.family: Config.theme.font
-                                font.pixelSize: Styling.fontSize(0)
-                                font.bold: true
-                                color: addListenerBtn.item
+                            TextInputRow {
+                                label: I18n.t("idle.lock_cmd_label")
+                                value: Config.system.idle.general.lock_cmd ?? ""
+                                placeholder: I18n.t("idle.lock_cmd")
+                                onValueEdited: newValue => {
+                                    if (newValue !== Config.system.idle.general.lock_cmd) {
+                                        GlobalStates.markShellChanged();
+                                        Config.system.idle.general.lock_cmd = newValue;
+                                    }
+                                }
                             }
 
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    var list = [];
-                                    if (Config.system.idle.listeners) {
-                                        for (var i = 0; i < Config.system.idle.listeners.length; i++)
-                                            list.push(Config.system.idle.listeners[i]);
+                            TextInputRow {
+                                label: I18n.t("idle.before_sleep_label")
+                                value: Config.system.idle.general.before_sleep_cmd ?? ""
+                                placeholder: I18n.t("idle.before_sleep")
+                                onValueEdited: newValue => {
+                                    if (newValue !== Config.system.idle.general.before_sleep_cmd) {
+                                        GlobalStates.markShellChanged();
+                                        Config.system.idle.general.before_sleep_cmd = newValue;
                                     }
-                                    list.push({
-                                        "timeout": 60,
-                                        "onTimeout": "",
-                                        "onResume": ""
-                                    });
-                                    Config.system.idle.listeners = list;
-                                    GlobalStates.markShellChanged();
+                                }
+                            }
+
+                            TextInputRow {
+                                label: I18n.t("idle.after_sleep_label")
+                                value: Config.system.idle.general.after_sleep_cmd ?? ""
+                                placeholder: I18n.t("idle.after_sleep")
+                                onValueEdited: newValue => {
+                                    if (newValue !== Config.system.idle.general.after_sleep_cmd) {
+                                        GlobalStates.markShellChanged();
+                                        Config.system.idle.general.after_sleep_cmd = newValue;
+                                    }
+                                }
+                            }
+
+                            Text {
+                                text: I18n.t("idle.listeners")
+                                font.family: Config.theme.font
+                                font.pixelSize: Styling.fontSize(0)
+                                color: Colors.overBackground
+                                Layout.topMargin: 8
+                            }
+
+                            Repeater {
+                                model: Config.system.idle.listeners
+
+                                delegate: ColumnLayout {
+                                    required property var modelData
+                                    required property int index
+
+                                    Layout.fillWidth: true
+                                    spacing: 4
+                                    Layout.bottomMargin: 8
+
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        height: 1
+                                        color: Colors.surfaceBright
+                                        visible: index > 0
+                                    }
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        Text {
+                                            text: I18n.t("idle.listener_n").replace("%1", index + 1)
+                                            font.family: Config.theme.font
+                                            font.pixelSize: Styling.fontSize(-1)
+                                            font.bold: true
+                                            color: Styling.srItem("overprimary")
+                                        }
+                                        Item {
+                                            Layout.fillWidth: true
+                                        }
+
+                                        StyledRect {
+                                            id: deleteListenerBtn
+                                            variant: "error"
+                                            Layout.preferredWidth: 24
+                                            Layout.preferredHeight: 24
+                                            radius: Styling.radius(-2)
+
+                                            Text {
+                                                anchors.centerIn: parent
+                                                text: Icons.trash
+                                                font.family: Icons.font
+                                                color: deleteListenerBtn.item
+                                            }
+
+                                            MouseArea {
+                                                anchors.fill: parent
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: {
+                                                    // Create a copy of the list to ensure change detection
+                                                    var list = [];
+                                                    for (var i = 0; i < Config.system.idle.listeners.length; i++)
+                                                        list.push(Config.system.idle.listeners[i]);
+                                                    list.splice(index, 1);
+                                                    Config.system.idle.listeners = list;
+                                                    GlobalStates.markShellChanged();
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    NumberInputRow {
+                                        label: I18n.t("idle.timeout")
+                                        value: modelData.timeout || 0
+                                        minValue: 1
+                                        maxValue: 7200
+                                        onValueEdited: val => {
+                                            var list = [];
+                                            for (var i = 0; i < Config.system.idle.listeners.length; i++)
+                                                list.push(Config.system.idle.listeners[i]);
+                                            list[index].timeout = val;
+                                            Config.system.idle.listeners = list;
+                                            GlobalStates.markShellChanged();
+                                        }
+                                    }
+
+                                    TextInputRow {
+                                        label: I18n.t("idle.on_timeout")
+                                        value: modelData.onTimeout || ""
+                                        onValueEdited: val => {
+                                            var list = [];
+                                            for (var i = 0; i < Config.system.idle.listeners.length; i++)
+                                                list.push(Config.system.idle.listeners[i]);
+                                            list[index].onTimeout = val;
+                                            Config.system.idle.listeners = list;
+                                            GlobalStates.markShellChanged();
+                                        }
+                                    }
+
+                                    TextInputRow {
+                                        label: I18n.t("idle.on_resume")
+                                        value: modelData.onResume || ""
+                                        onValueEdited: val => {
+                                            var list = [];
+                                            for (var i = 0; i < Config.system.idle.listeners.length; i++)
+                                                list.push(Config.system.idle.listeners[i]);
+                                            list[index].onResume = val;
+                                            Config.system.idle.listeners = list;
+                                            GlobalStates.markShellChanged();
+                                        }
+                                    }
+                                }
+                            }
+
+                            StyledRect {
+                                id: addListenerBtn
+                                variant: "common"
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 32
+                                radius: Styling.radius(-2)
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: I18n.t("idle.add_listener")
+                                    font.family: Config.theme.font
+                                    font.pixelSize: Styling.fontSize(0)
+                                    font.bold: true
+                                    color: addListenerBtn.item
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        var list = [];
+                                        if (Config.system.idle.listeners) {
+                                            for (var i = 0; i < Config.system.idle.listeners.length; i++)
+                                                list.push(Config.system.idle.listeners[i]);
+                                        }
+                                        list.push({
+                                            "timeout": 60,
+                                            "onTimeout": "",
+                                            "onResume": ""
+                                        });
+                                        Config.system.idle.listeners = list;
+                                        GlobalStates.markShellChanged();
+                                    }
                                 }
                             }
                         }

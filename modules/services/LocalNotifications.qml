@@ -265,6 +265,11 @@ case "$comm" in qs|quickshell)
     done
     echo "kept $comm"; exit 0;;
 esac
+# XFCE's daemon may run as a user unit: stop that too, so systemd doesn't
+# count it as failed or start it again.
+case "$comm" in xfce4-notifyd)
+    systemctl --user stop xfce4-notifyd.service 2>/dev/null;;
+esac
 kill "$pid" 2>/dev/null
 for i in $(seq 30); do
     [ -z "$(owner)" ] && { echo "took $comm"; exit 0; }

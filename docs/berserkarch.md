@@ -200,6 +200,16 @@ reasons.
   tools with no key. The edition should free some of these keys or give
   them to Berserker (open item in `TODO.md`).
 
+### The XFCE edition (`berserk-config-xfce`)
+
+0.5.8-1 (checked 2026-12-21) ships xfconf skel files, a LightDM greeter
+config and a picom config, depends only on `berserk-polybar` and runs
+polybar with an empty placeholder xfce4-panel. Berserker's XFCE support is
+being built and tested in a VM. Edition 0.6.0 (built locally, not
+published) depends on `berserker>=0.2.3`, autostarts it for every XFCE
+login and drops polybar and the panel; details in `docs/xfce-edition.md`,
+the test checklist is `docs/xfce-testing.md`.
+
 ## The `berserk` tool manager
 
 `berserk` (in `berserkarch-core`, source `github.com/thehackersbrain/berserk`)

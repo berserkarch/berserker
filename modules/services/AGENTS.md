@@ -24,19 +24,19 @@ Backend singletons bridging Wayland protocols, X11 tools (nmcli, upower, wpctl, 
 | **Weather** | `WeatherService.qml` | Forecast, sunrise/sunset, day/night detection |
 | **Keybinds** | `GlobalShortcuts.qml` | Compositor-level keybind management |
 | **X11: windows** | `X11Wm.qml`, `X11Stacking.qml` | EWMH state and actions for i3 and other X11 WMs |
-| **Shell binds** | `ShellKeybinds.qml` | Writes `~/.config/berserker/i3-binds.conf` (i3) or `hyprland.lua` (Hyprland), reloads the WM after the save |
+| **Shell binds** | `ShellKeybinds.qml` | Writes `~/.config/berserker/i3-binds.conf` (i3) or `hyprland.lua` (Hyprland), reloads the WM after the save; on XFCE sets xfconf shortcuts (`sh -c '...' berserker-bind`), never a bare `Super_L` (it blocks xfwm4's Super keys): a tap runs through `xcape` (Super_L -> `XF86Launch5`) |
 | **Standalone: clipboard** | `LocalClipboard.qml` | History; X11 `xclip` + `clipnotify`, Hyprland `wl-paste --watch` + `wl-copy` |
 | **Standalone: notifications** | `LocalNotifications.qml` | Takes over the notification bus from dunst/mako; leaves another Quickshell alone, but waits up to 3 s for a restarting one to let go |
 | **Standalone: screenshots** | `LocalScreenshot.qml` | X11 `maim`, Hyprland `grim`; frozen-frame crops with ImageMagick |
 | **X11: previews** | `X11WindowPreviews.qml` | Overview window grabs |
-| **Standalone: wallpaper** | `LocalWallpaper.qml` | X11 `feh`, Hyprland `awww`; `theme.x11WallpaperDirs`; per-monitor wallpapers (`perScreenWallpapers`: feh's one-file-per-Xinerama-monitor, `awww img -o`); GIFs on Hyprland only; wallpaper colours with `matugen` when no preset is set |
+| **Standalone: wallpaper** | `LocalWallpaper.qml` | X11 `feh`, XFCE xfdesktop (`xfconf-query -c xfce4-desktop`), Hyprland `awww`; `theme.x11WallpaperDirs`; per-monitor wallpapers (`perScreenWallpapers`: feh's one-file-per-Xinerama-monitor, `awww img -o`); GIFs on Hyprland only; wallpaper colours with `matugen` when no preset is set |
 | **Standalone: recording** | `LocalRecorder.qml` | `gpu-screen-recorder` (`-fallback-cpu-encoding yes` without VA-API); X11 records the focused window where Wayland uses the portal |
 | **Standalone: OCR / QR** | `LocalOcr.qml` | `tesseract` and `zbarimg` on a region grabbed by `LocalScreenshot` |
 | **Standalone: power profiles** | `LocalPowerProfile.qml` | `powerprofilesctl` (optional `power-profiles-daemon`) |
 | **Standalone: game mode** | `LocalGameMode.qml` | State in `states.json`; on Hyprland `CompositorConfig` writes the plain look |
 | **Standalone: link previews** | `LocalLinkPreview.qml` | oEmbed for YouTube and X, OpenGraph tags (`LinkPreviewParse.js`) otherwise |
 | **Standalone: backend** | `LocalBackend.qml` | Answers BackendService calls: routes `<prefix>.*` to the `Local*` services above (`routes`), and runs weather, night light, caffeine, network, the colour picker (`xcolor` / `hyprpicker`), the sleep inhibitor and logind `Lock` itself |
-| **Lock / idle** | `LockscreenService.qml`, `IdleService.qml`, `IdleMonitor.qml` | X11: `i3lock-color`, `xprintidle`. Hyprland: `WlSessionLock`, Quickshell's `IdleMonitor` |
+| **Lock / idle** | `LockscreenService.qml`, `IdleService.qml`, `IdleMonitor.qml` | X11: `i3lock-color`, `xprintidle`. XFCE: `xflock4`; idle left to xfce4-power-manager/xfce4-screensaver (`IdleService.sessionHandlesIdle`). Hyprland: `WlSessionLock`, Quickshell's `IdleMonitor` |
 
 ## CONVENTIONS
 - **Singleton pattern**: `pragma Singleton` + `Singleton { id: root }` root component.

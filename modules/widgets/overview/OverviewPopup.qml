@@ -212,7 +212,7 @@ PanelWindow {
                         if (searchInput.text.length === 0) {
                             const current = BerserkerctlService.focusedWorkspace?.id || 1;
                             const next = current + 1;
-                            if (next > Config.workspaces.shown) {
+                            if (next > BerserkerctlService.workspacesShown(Config.workspaces.shown)) {
                                 BerserkerctlService.dispatch("workspace 1");
                             } else {
                                 BerserkerctlService.dispatch("workspace r+1");
@@ -227,7 +227,7 @@ PanelWindow {
                             const current = BerserkerctlService.focusedWorkspace?.id || 1;
                             const prev = current - 1;
                             if (prev < 1) {
-                                BerserkerctlService.dispatch("workspace " + Config.workspaces.shown);
+                                BerserkerctlService.dispatch("workspace " + BerserkerctlService.workspacesShown(Config.workspaces.shown));
                             } else {
                                 BerserkerctlService.dispatch("workspace r-1");
                             }
@@ -264,7 +264,7 @@ PanelWindow {
                             const current = BerserkerctlService.focusedWorkspace?.id || 1;
                             const prev = current - 1;
                             if (prev < 1) {
-                                BerserkerctlService.dispatch("workspace " + Config.workspaces.shown);
+                                BerserkerctlService.dispatch("workspace " + BerserkerctlService.workspacesShown(Config.workspaces.shown));
                             } else {
                                 BerserkerctlService.dispatch("workspace r-1");
                             }
@@ -277,7 +277,7 @@ PanelWindow {
                         if (searchInput.text.length === 0) {
                             const current = BerserkerctlService.focusedWorkspace?.id || 1;
                             const next = current + 1;
-                            if (next > Config.workspaces.shown) {
+                            if (next > BerserkerctlService.workspacesShown(Config.workspaces.shown)) {
                                 BerserkerctlService.dispatch("workspace 1");
                             } else {
                                 BerserkerctlService.dispatch("workspace r+1");

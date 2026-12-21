@@ -84,8 +84,17 @@ Item {
         } else if (root.holdingFocus) {
             root.holdingFocus = false;
             win.flags = win.flags | Qt.WindowDoesNotAcceptFocus;
-            // Give focus back to the window i3 considers active.
-            Quickshell.execDetached(["sh", "-c", "w=$(xdotool getactivewindow 2>/dev/null) && xdotool windowfocus \"$w\""]);
+            // Give focus back to the window the window manager considers
+            // active. xfwm4 (and others) clear _NET_ACTIVE_WINDOW once an
+            // override-redirect window takes focus; then activate the last
+            // window that had focus instead, if it is on this desktop (else
+            // activating it would switch desktops). i3 keeps the hint, and
+            // with none set (an empty workspace) focus stays where it is.
+            const onThisDesktop = w => !w.hidden && (w.desktop === -1 || w.desktop === X11Wm.currentDesktop);
+            const last = X11Wm.isI3 ? "" : X11Wm.focusOrder.find(id => X11Wm.windows.some(w => w.id === id && onThisDesktop(w))) || "";
+            Quickshell.execDetached(["sh", "-c", 'w=$(xdotool getactivewindow 2>/dev/null); '
+                + 'if [ -n "$w" ] && [ "$w" != 0 ]; then xdotool windowfocus "$w"; '
+                + 'elif [ -n "$1" ]; then xdotool windowactivate "$1"; fi', "sh", last]);
         }
     }
 
