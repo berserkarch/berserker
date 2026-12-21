@@ -77,8 +77,8 @@ small user file that overrides them:
 
 qt5ct/qt6ct, `~/.gtkrc-2.0` and nwg-look can't layer and stay plain copies
 in `/etc/skel` (reasons in `HARD-COPIES.md`). `/etc/skel` only reaches new
-accounts; existing users keep their files until a tool (planned: `btweak`)
-updates them.
+accounts; existing users keep their files until berserk's migrations
+(planned, `OTA-REPORT.md` in the workspace) update them.
 
 The i3 parts in `conf.d/`: `00-base`, `10-autostart` (feh, `dex` for
 picom and nm-applet, xsettingsd, polkit agent, libinput-gestures),
