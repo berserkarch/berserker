@@ -30,7 +30,7 @@ it disagrees with the installed system, the system wins.
 |------|--------|----------|
 | `core`, `extra`, `multilib` | Arch mirrors | Arch itself |
 | `berserkarch-core` | `/etc/pacman.d/berserk-mirrorlist` | Distro packages: `berserk`, `berserker`, `falconia` (the installer), configs, themes, keyring |
-| `berserkarch-extra` | same mirrorlist | Optional extras: tool bundles, polybar, conky, GTK theme, lazyvim |
+| `berserkarch-extra` | same mirrorlist | Optional extras: tool bundles, conky, GTK theme, lazyvim |
 | `berserkarch-aur` | same mirrorlist | Rebuilt AUR packages (currently only `caido-desktop`) |
 | `berserkarch-kernel` | `https://kernels.berserkarch.org/$arch/` | `berserk-kernel`, `berserk-kernel-headers` |
 | `blackarch` | blackarch.org | Security tools (~5000 packages) |
@@ -96,9 +96,9 @@ xsettingsd only falls back to `/etc/xdg` when `XDG_CONFIG_DIRS` is set, so
 the autostart runs it as `env XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS:-/etc/xdg}"
 xsettingsd`. On X11, xsettingsd wins over GTK's `settings.ini`.
 
-Other stock pieces on the i3 edition: kitty terminal, rofi/dmenu (launch
-scripts in `/usr/share/berserkarch/scripts`: `rlaunch`, `slaunch`, `claunch`,
-`plaunch`), feh wallpaper `/usr/share/backgrounds/berserkarch/berserkarch.png`,
+Other stock pieces on the i3 edition: kitty terminal, dmenu (rofi and its
+`rlaunch`/`slaunch`/`claunch`/`plaunch` scripts are dwm-only since
+2026-12-21; Berserker's launcher and menus replace them), feh wallpaper `/usr/share/backgrounds/berserkarch/berserkarch.png`,
 NetworkManager with `nm-applet`, PipeWire with WirePlumber, `brightnessctl`,
 `playerctl`, `maim`, `imagemagick`, `dex`, SDDM with
 `berserk-sddm-theme`, Plymouth and GRUB themes.
