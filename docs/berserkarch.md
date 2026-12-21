@@ -14,7 +14,7 @@ it disagrees with the installed system, the system wins.
 - `/etc/os-release`: `NAME="Berserk Arch"`, `ID=berserkarch`, `ID_LIKE=arch`,
   `BUILD_ID=rolling`, logo `berserkarch-logo`.
 - Website: https://berserkarch.org (os-release `HOME_URL`). Wiki:
-  https://wiki.berserkarch.org. Support/issues/privacy pages are under
+  https://berserkarch.org/wiki (it was wiki.berserkarch.org, which no longer resolves). Support/issues/privacy pages are under
   berserkarch.org. Older articles cite `berserkarch.xyz`, which is outdated.
 - Source: https://github.com/berserkarch and https://gitlab.com/berserkarch.
   The author's site is https://thehackersbrain.dev (GitHub `thehackersbrain`).
@@ -36,9 +36,10 @@ it disagrees with the installed system, the system wins.
 | `blackarch` | blackarch.org | Security tools (~5000 packages) |
 | `chaotic-aur` | chaotic mirrorlist | Prebuilt AUR packages (e.g. `quickshell-git`) |
 
-The Berserk mirrorlist serves raw files from git:
-`https://gitlab.com/berserkarch/berserk-packages/$repo/-/raw/main/$arch` and
-`https://raw.github.com/berserkarch/$repo/main/$arch`. Packages are signed with
+The Berserk mirrorlist (`berserk-mirrorlist` 0.2.0+) lists the Cloudflare R2
+mirror first, `https://packages.berserkarch.org/$repo/$arch`, then raw files
+from git: `https://gitlab.com/berserkarch/berserk-packages/$repo/-/raw/main/$arch`
+and `https://raw.github.com/berserkarch/$repo/main/$arch`. Packages are signed with
 `berserk-keyring`. Berserker is published in `berserkarch-core` (built and
 signed locally with `make pkg-sign`).
 
