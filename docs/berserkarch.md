@@ -24,7 +24,10 @@ it disagrees with the installed system, the system wins.
 - Releases are dated ISOs, for example 2026.03.01 (Notebookcheck, Mar 2026).
   ISOs are on SourceForge (`sourceforge.net/projects/berserkarch`).
 
-## Package repositories (`/etc/pacman.conf`)
+## Package repositories
+
+Arch's own are in `/etc/pacman.conf`; ours, BlackArch and Chaotic-AUR are in
+`/etc/pacman.d/berserkarch.conf` (from `berserk-mirrorlist` 0.3.0+), which it includes.
 
 | Repo | Source | Contents |
 |------|--------|----------|
@@ -75,10 +78,10 @@ small user file that overrides them:
 | xsettingsd | `/etc/xdg/xsettingsd/xsettingsd.conf` | optional, replaces it completely |
 | dconf | system db `local` (`/etc/dconf/db/local.d/`) | the user db |
 
-qt5ct/qt6ct, `~/.gtkrc-2.0` and nwg-look can't layer and stay plain copies
+qt5ct/qt6ct, from `berserk-config-wm-common`, can't layer and stay plain copies
 in `/etc/skel` (reasons in `HARD-COPIES.md`). `/etc/skel` only reaches new
-accounts; existing users keep their files until berserk's migrations
-(planned, `OTA-REPORT.md` in the workspace) update them.
+accounts. berserk 0.4.0 and newer refresh the qt5ct/qt6ct copies at login, unless
+the user has edited them (`berserk refresh-configs`).
 
 The i3 parts in `conf.d/`: `00-base`, `10-autostart` (feh, `dex` for
 picom and nm-applet, xsettingsd, polkit agent, libinput-gestures),
@@ -113,19 +116,17 @@ the overview (Super+Tab), lock (Super+L) and settings (Super+Shift+C) keys.
 ### The Hyprland edition (`berserk-config-hyprland`)
 
 Source: https://github.com/thehackersbrain/berserk-config-hyprland
-(0.3.0-1, 2026-12-19). Hyprland 0.57 or newer, configured in Lua.
-Dependencies: `hyprland>=0.57 sddm berserker>=0.2.1 rofi awww xclip wl-clipboard
-xdotool qt5ct qt6ct qt5-wayland qt6-wayland kvantum xdg-desktop-portal-gtk
-xdg-desktop-portal-hyprland plasma-integration hyprland-qt-support
-hyprqt6engine hyprpolkitagent xsettingsd kitty thunar jq
-pacman-contrib python libnotify berserk-rofi pavucontrol wireplumber
-brightnessctl playerctl`. It conflicts with the other `berserk-config-*`
-packages, which ship the same shared desktop files.
+is the old location; it now lives in the `berserk-config-hyprland` folder of
+`berserk-core-src` (0.4.0-1, 2026-12-22). Hyprland 0.57 or newer, configured in
+Lua. It depends on `berserker-wayland` and `berserk-config-wm-common` (GTK, Qt
+and dconf theming), doesn't use rofi, and installs next to the other
+window-manager editions.
 
 The Hyprland config layers like the i3 one: `~/.config/hypr/hyprland.lua`
 (from `/etc/skel`, the user's) does `require("berserk")`, which loads
 `/usr/share/berserkarch/configs/hyprland/berserk/init.lua` (the package's).
-`init.lua` loads `berserk.vm` (VM detection: software cursor, blur and
+A user with no `hyprland.lua` gets `/etc/xdg/hypr/hyprland.lua`, which loads the same
+defaults; the package never writes to homes. `init.lua` loads `berserk.vm` (VM detection: software cursor, blur and
 shadows off, guest agents, software GL for kitty under vmwgfx) and, at the
 end, `berserk.extra`. Settings below the `require` line in the user file
 win.
@@ -134,8 +135,7 @@ What it starts at login: `awww-daemon` (plus `awww img` with the default
 wallpaper while Berserker has no saved one) and `berserker` (`init.lua`);
 `clipsync` if present and `hyprpolkitagent` (`extra.lua`). At the end of
 `init.lua` it loads `~/.config/berserker/hyprland.lua` (Berserker's binds
-and look) unless the user's own `hyprland.lua` already does. It also ships
-a keybind cheat sheet on `SUPER+/` (rofi). Before 0.3.0 it started waybar,
+and look) unless the user's own `hyprland.lua` already does. Before 0.3.0 it started waybar,
 dunst and two `cliphist` watchers, and shipped `hyprlock.conf`, waybar and
 dunst configs.
 
