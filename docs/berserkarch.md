@@ -212,15 +212,16 @@ via `/etc/profile.d/berserkarch-xfce.sh`), not in skel, so updates reach
 installed systems. Details in `docs/xfce-edition.md`, the test checklist is
 `docs/xfce-testing.md`.
 
-## The `berserk` tool manager
+## The `berserk` package manager
 
 `berserk` (in `berserkarch-core`, source `github.com/thehackersbrain/berserk`)
-is a curated offensive-security tool manager. It is not a pacman replacement.
+is Berserk Arch's default package manager. It works on top of pacman: a curated
+catalog of security tools, then pacman's repos, then the AUR.
 It installs tools from their original sources through Go, Cargo, pip/pipx, npm,
 gem, pacman, GitHub releases and Docker. The catalog, with profiles, tools and
 containers as YAML, lives in `github.com/berserkarch/berserk-repo`.
 
-Commands: `doctor install list remove run search self-update sync update`. For
+Commands: `doctor fix install list remove run search self-update sync update`. For
 example `berserk install --profile ad-attacks` or `berserk run kali-cli`.
 
 Berserker never uses the bare name `berserk`, and should keep it that way: it

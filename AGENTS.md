@@ -10,7 +10,7 @@ Berserker is the desktop shell for **Berserk Arch** (https://berserkarch.org), t
 maintainer's own security-focused, Arch-based distro. Its **i3 (X11)** edition is a
 first-class target, not only Wayland. Before changing defaults, dependencies,
 links or packaging, read `docs/berserkarch.md`. It covers the repos, desktop
-editions, what `berserk-config-i3wm` ships, the `berserk` tool manager (don't
+editions, what `berserk-config-i3wm` ships, the `berserk` package manager (don't
 reuse that name) and what follows for the shell.
 
 - Wayland-only features need an X11 path or must be hidden on X11 (`Platform.isX11`).
