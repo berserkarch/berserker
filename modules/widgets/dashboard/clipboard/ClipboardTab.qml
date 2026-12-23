@@ -2439,7 +2439,9 @@ Item {
     Component.onCompleted: {
         refreshClipboardHistory();
         Qt.callLater(() => {
-            focusSearchInput();
+            // Not when the launcher preloads this tab hidden
+            if (root.visible)
+                focusSearchInput();
         });
     }
 }

@@ -44,6 +44,11 @@ Rectangle {
         }
     }
 
+    onVisibleChanged: {
+        if (visible)
+            focusSearchInput();
+    }
+
     // Force focus on start and tab change
     Timer {
         id: focusRetryTimer
@@ -52,6 +57,12 @@ Rectangle {
         running: false
         property int retries: 0
         onTriggered: {
+            // Preloaded but not shown: a focused field would blink its cursor,
+            // and redraw the panel, all the time. onVisibleChanged asks again.
+            if (!root.visible) {
+                running = false;
+                return;
+            }
             if (retries > 10) {
                 running = false;
                 return;

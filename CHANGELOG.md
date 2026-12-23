@@ -3,6 +3,18 @@
 All notable changes to Berserker are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.4] - 2026-12-24
+
+### Fixed
+
+- **High CPU use while idle without 3D graphics**, as in most VMs: about 83%
+  of a core on the i3 edition. The bar's CPU, RAM and storage gauges glided to
+  every new reading, and each step redrew the shadow of the whole panel. They
+  now jump to the new value, in whole percents.
+- The launcher, preloaded in the background after login, no longer takes the
+  keyboard focus while it's hidden, which kept a cursor blinking and the panel
+  redrawing.
+
 ## [0.2.3-2] - 2026-12-21
 
 Packaging only; the shell is unchanged.

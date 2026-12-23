@@ -15,6 +15,9 @@ Item {
     required property var bar
     // 0-100
     property real value: 0
+    // What the ring shows. Whole percents, and no animation between them: each
+    // redraw also redraws the shadow of the whole panel, which is slow without 3D.
+    readonly property int percent: Math.max(0, Math.min(100, Math.round(value)))
     property string icon: ""
     property string tooltipText: ""
 
@@ -28,7 +31,7 @@ Item {
 
     // Green when low, red when high.
     function usageColor() {
-        const pct = Math.max(0, Math.min(100, root.value));
+        const pct = root.percent;
         if (pct <= 15)
             return Colors.green;
         if (pct >= 85)
@@ -82,7 +85,7 @@ Item {
             height: 32
 
             property real gapAngle: 45
-            property real angle: (Math.max(0, Math.min(100, root.value)) / 100) * (360 - 2 * gapAngle)
+            property real angle: (root.percent / 100) * (360 - 2 * gapAngle)
 
             Canvas {
                 id: canvas
@@ -127,14 +130,6 @@ Item {
                     function onLoaded() {
                         canvas.requestPaint();
                     }
-                }
-            }
-
-            Behavior on angle {
-                enabled: Config.animDuration > 0
-                NumberAnimation {
-                    duration: 400
-                    easing.type: Easing.OutCubic
                 }
             }
         }
