@@ -378,11 +378,13 @@ Rectangle {
 
         function clearSearch() {
             GlobalStates.clearLauncherState();
-            searchInput.focusInput();
+            focusSearchInput();
         }
 
+        // Not while hidden, see focusRetryTimer
         function focusSearchInput() {
-            searchInput.focusInput();
+            if (root.visible)
+                searchInput.focusInput();
         }
 
         function adjustScrollForExpandedItem(index) {
