@@ -100,13 +100,13 @@ done`
     Process {
         id: readProc
         property var callback: null
-        property bool exited: false
+        property bool hasExited: false
         property var output: null
 
         // The output and the exit come in either order, and the next read
         // can only start after both.
         function finish() {
-            if (!exited || output === null)
+            if (!hasExited || output === null)
                 return;
             const cb = callback;
             const files = root.parseFiles(output);
@@ -122,7 +122,7 @@ done`
             }
         }
         onExited: {
-            readProc.exited = true;
+            readProc.hasExited = true;
             readProc.finish();
         }
     }
@@ -131,7 +131,7 @@ done`
     // couldn't be read (nothing must be decided on a half-written file).
     function readFiles(presetPath, callback) {
         readProc.callback = callback;
-        readProc.exited = false;
+        readProc.hasExited = false;
         readProc.output = null;
         readProc.command = ["sh", "-c", root.readScript, "sh", root.liveDir, root.baseDir, presetPath].concat(PresetSync.MODULES);
         readProc.running = true;

@@ -3,7 +3,7 @@
 All notable changes to Berserker are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.4.0] - Unreleased
+## [0.4.0] - 2026-12-24
 
 ### Added
 
@@ -28,7 +28,9 @@ All notable changes to Berserker are listed here. The format follows
 - Preset names with quotes and other special characters work, and creating or
   renaming a preset no longer overwrites one with the same name.
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-24
+
+In the testing channel only; released to everyone as part of 0.4.0.
 
 ### Added
 
