@@ -268,6 +268,7 @@ Rectangle {
                                 radius: avatarContainer.radius
 
                                 Behavior on opacity {
+                                    enabled: Config.animDuration > 0
                                     NumberAnimation {
                                         duration: 150
                                     }

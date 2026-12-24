@@ -473,7 +473,7 @@ StyledRect {
             transitions: Transition {
                 NumberAnimation {
                     properties: "radius"
-                    duration: 300
+                    duration: Config.animDuration > 0 ? 300 : 0
                     easing.type: Easing.OutBack
                 }
             }
@@ -635,6 +635,7 @@ StyledRect {
         color: mouseArea.containsMouse ? Colors.primary : Colors.overBackground
 
         Behavior on color {
+            enabled: Config.animDuration > 0
             ColorAnimation {
                 duration: 150
             }

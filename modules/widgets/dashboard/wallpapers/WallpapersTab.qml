@@ -787,13 +787,14 @@ FocusScope {
                                         onNeedsScrollChanged: {
                                             if (needsScroll) {
                                                 x = 4;
-                                                scrollAnimation.restart();
+                                                if (!Config.hackMode)
+                                                    scrollAnimation.restart();
                                             }
                                         }
 
                                         SequentialAnimation {
                                             id: scrollAnimation
-                                            running: labelText.needsScroll && labelText.parent && labelText.parent.parent.visible && !labelText.parent.parent.isCurrentWallpaper
+                                            running: !Config.hackMode && labelText.needsScroll && labelText.parent && labelText.parent.parent.visible && !labelText.parent.parent.isCurrentWallpaper
                                             loops: Animation.Infinite
 
                                             PauseAnimation {

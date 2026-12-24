@@ -46,8 +46,8 @@ Item {
     // Handle Animation
     property real animatedHandleOffset: isDragging ? 9 : 6
     property real animatedHandleWidth: isDragging ? lineWidth * 0.5 : lineWidth
-    Behavior on animatedHandleOffset { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-    Behavior on animatedHandleWidth { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Behavior on animatedHandleOffset { enabled: Config.animDuration > 0; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Behavior on animatedHandleWidth { enabled: Config.animDuration > 0; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
     // Dash Configuration (Matches CarouselProgress logic)
     property real dotSize: lineWidth
