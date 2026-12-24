@@ -218,7 +218,7 @@ Open **Settings** with Super+Shift+C, from the dashboard or with
 
 | Path | Holds |
 |------|-------|
-| `~/.config/berserker/` | Settings (`config/*.json`), and the generated `i3-binds.conf` or `hyprland.lua` |
+| `~/.config/berserker/` | Settings (`config/*.json`), your presets (`presets/`), and the generated `i3-binds.conf` or `hyprland.lua` |
 | `~/.local/share/berserker/` | Data such as clipboard history |
 | `~/.local/share/berserker-notes/` | Notes |
 | `~/.local/state/berserker/` | Session state, such as the current wallpaper |
@@ -227,10 +227,13 @@ Open **Settings** with Super+Shift+C, from the dashboard or with
 
 Two presets ship with the shell: **Berserker Default** (solid bar and dock at
 the bottom, 24-hour clock, square screen corners, Tokyo Night) and **Liquid
-Glass**. On a user's first start, Berserker Default is copied into
-`~/.config/berserker/config/`, and from then on the files are the user's own.
-A changed default therefore only reaches new users, or users who apply the
-preset again in Settings.
+Glass**. The shipped presets are never changed. The first time you change a
+setting they hold, Berserker creates a preset of your own, such as "Berserker
+Default (Custom)", and saves every later change into it. You can go back to a
+shipped preset at any time without losing yours. While you're on a shipped
+preset, you also get its updates; your own presets stay as you made them.
+Creating a preset switches to it, and like any preset of yours it then follows
+your changes. The wallpaper folders and scaling aren't part of a preset.
 
 Weather locates you by IP (ip-api.com) unless you set `weather.location` to
 a city or "lat,lon".

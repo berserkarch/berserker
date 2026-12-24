@@ -249,8 +249,9 @@ belongs to this tool. (`berserker update` was removed in part for this reason.)
   (Hyprland) carry only their session's tools, and each edition depends on
   its half; users get
   updates through `pacman -Syu` when `pkgrel`/`pkgver` goes up. Package
-  upgrades never touch `~/.config/berserker`, so changed defaults (in the
-  Berserker Default preset) only reach new users.
+  upgrades never touch `~/.config/berserker`; the shell itself applies a
+  changed shipped preset at its next start, for users who are on it and
+  changed nothing. Users with their own preset keep it.
 - **Branding and links:** About → https://berserkarch.org, Donate →
   https://thehackersbrain.dev. There is no update channel for the shell beyond
   pacman.

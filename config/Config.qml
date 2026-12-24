@@ -142,7 +142,9 @@ Singleton {
                 });
             }
         }
+        onSaved: root.presetModuleChanged()
         onFileChanged: {
+            root.presetModuleChanged();
             root.pauseAutoSave = true;
             reload();
             root.pauseAutoSave = false;
@@ -544,7 +546,9 @@ Singleton {
                 });
             }
         }
+        onSaved: root.presetModuleChanged()
         onFileChanged: {
+            root.presetModuleChanged();
             root.pauseAutoSave = true;
             reload();
             root.pauseAutoSave = false;
@@ -604,7 +608,9 @@ Singleton {
                 });
             }
         }
+        onSaved: root.presetModuleChanged()
         onFileChanged: {
+            root.presetModuleChanged();
             root.pauseAutoSave = true;
             reload();
             root.pauseAutoSave = false;
@@ -647,7 +653,9 @@ Singleton {
                 });
             }
         }
+        onSaved: root.presetModuleChanged()
         onFileChanged: {
+            root.presetModuleChanged();
             root.pauseAutoSave = true;
             reload();
             root.pauseAutoSave = false;
@@ -689,7 +697,9 @@ Singleton {
                 });
             }
         }
+        onSaved: root.presetModuleChanged()
         onFileChanged: {
+            root.presetModuleChanged();
             root.pauseAutoSave = true;
             reload();
             root.pauseAutoSave = false;
@@ -735,7 +745,9 @@ Singleton {
                 });
             }
         }
+        onSaved: root.presetModuleChanged()
         onFileChanged: {
+            root.presetModuleChanged();
             root.pauseAutoSave = true;
             reload();
             root.pauseAutoSave = false;
@@ -817,7 +829,9 @@ Singleton {
                 });
             }
         }
+        onSaved: root.presetModuleChanged()
         onFileChanged: {
+            root.presetModuleChanged();
             root.pauseAutoSave = true;
             reload();
             root.pauseAutoSave = false;
@@ -903,7 +917,9 @@ Singleton {
                 });
             }
         }
+        onSaved: root.presetModuleChanged()
         onFileChanged: {
+            root.presetModuleChanged();
             root.pauseAutoSave = true;
             reload();
             root.pauseAutoSave = false;
@@ -946,7 +962,9 @@ Singleton {
                 });
             }
         }
+        onSaved: root.presetModuleChanged()
         onFileChanged: {
+            root.presetModuleChanged();
             root.pauseAutoSave = true;
             reload();
             root.pauseAutoSave = false;
@@ -1117,7 +1135,9 @@ Singleton {
                 });
             }
         }
+        onSaved: root.presetModuleChanged()
         onFileChanged: {
+            root.presetModuleChanged();
             root.pauseAutoSave = true;
             reload();
             root.pauseAutoSave = false;
@@ -3459,6 +3479,28 @@ Singleton {
                 }
             ]
         }
+    }
+
+    // A config file that presets hold was written (PresetsService compares it
+    // with the active preset)
+    signal presetModuleChanged()
+
+    readonly property var presetModuleDefaults: ({
+            theme: ThemeDefaults.data,
+            bar: BarDefaults.data,
+            workspaces: WorkspacesDefaults.data,
+            overview: OverviewDefaults.data,
+            notch: NotchDefaults.data,
+            compositor: CompositorDefaults.data,
+            performance: PerformanceDefaults.data,
+            desktop: DesktopDefaults.data,
+            lockscreen: LockscreenDefaults.data,
+            dock: DockDefaults.data
+        })
+
+    // A preset file's settings, complete and valid, as this version reads them
+    function normalizePresetModule(name, data) {
+        return ConfigValidator.validate(data, root.presetModuleDefaults[name]);
     }
 
     // Validation helper

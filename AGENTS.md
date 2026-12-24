@@ -210,7 +210,7 @@ make pkg
 ```
 
 ## NOTES
-- **Defaults live in the preset.** On first start `Config.qml` copies `assets/presets/Berserker Default/*.json` into `~/.config/berserker/config/`; `config/defaults/*.js` only fills in missing keys. To change a default, change the preset (and keep `defaults/*.js` in step). Package upgrades never touch existing user configs.
+- **Defaults live in the preset.** On first start `Config.qml` copies `assets/presets/Berserker Default/*.json` into `~/.config/berserker/config/`; `config/defaults/*.js` only fills in missing keys. To change a default, change the preset (and keep `defaults/*.js` in step). **Presets and updates:** `PresetsService` compares the live config with `~/.local/state/berserker/preset-base/` (the config as last applied) after every save and at startup; the decisions are in `PresetSync.js`. A change on a shipped preset creates "<name> (Custom)", later ones are saved into it, and a changed shipped preset is applied at startup to users who are on it unmodified. A new key in a preset-held config file must be in the adapter and in `config/defaults/*.js`, or changes to it go unnoticed.
 - A running shell writes its in-memory config back to disk: edit a user's config files only while no old shell is running, or the edit can be overwritten.
 - `Config.qml` is >3100 lines. Modify with care; use `pauseAutoSave` for bulk edits.
 - Large files (>1000 lines): `ClipboardTab`, `NotesTab`, `TmuxTab`, `BindsPanel`, `ShellPanel`, `PresetsTab`, `ThemePanel`, `LauncherView`.

@@ -3,6 +3,31 @@
 All notable changes to Berserker are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - Unreleased
+
+### Added
+
+- **Your changes get a preset of their own.** The first change on a shipped
+  preset creates one, such as "Berserker Default (Custom)", and later changes
+  are saved into it. Switching presets no longer loses your changes, and the
+  shipped presets are always there to go back to.
+- **Updates to a shipped preset now reach you** if you're on it and changed
+  nothing. They are applied when the shell starts.
+
+### Changed
+
+- Every preset of yours follows your changes while it's active, including ones
+  you saved earlier. The first time, if your settings differ from the active
+  preset, they go into a new "(Custom)" preset instead of overwriting it.
+- Creating a preset switches to it.
+- Applying a preset resets the settings it doesn't mention to their defaults,
+  such as the colour scheme. The wallpaper folders and scaling are kept.
+
+### Fixed
+
+- Preset names with quotes and other special characters work, and creating or
+  renaming a preset no longer overwrites one with the same name.
+
 ## [0.3.0] - Unreleased
 
 ### Added
