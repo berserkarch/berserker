@@ -119,13 +119,6 @@ QtObject {
             return;
         }
 
-        // While game mode is on, its plain look stays; the edited values
-        // apply when it is turned off.
-        if (GameModeClient.toggled) {
-            ShellKeybinds.hyprlandLook = gameModeExpression();
-            return;
-        }
-
         const c = Config.compositor;
 
         // Determine border colors in Lua-ready form. Sync forces
@@ -204,49 +197,26 @@ QtObject {
             },
         };
 
+        // Hack mode: the configured look without the parts that cost the most
+        // to draw. Gaps, borders and rounding stay.
+        if (Config.hackMode) {
+            hlConfig.animations = { enabled: false };
+            hlConfig.decoration.shadow.enabled = false;
+            hlConfig.decoration.blur.enabled = false;
+            hlConfig.decoration.active_opacity = 1.0;
+            hlConfig.decoration.inactive_opacity = 1.0;
+            hlConfig.decoration.fullscreen_opacity = 1.0;
+        }
+
         // Written with the binds into ~/.config/berserker/hyprland.lua and
         // applied by a Hyprland reload.
         ShellKeybinds.hyprlandLook = "hl.config(" + luaLiteral(hlConfig) + ")";
     }
 
-    // Game mode on Hyprland: its plain look is written in place of the
-    // configured one. On X11 game mode only stops the shell's animations.
-    function applyGameModeLive() {
-        if (Platform.isHyprland)
-            ShellKeybinds.hyprlandLook = gameModeExpression();
-    }
-
-    // The game mode look: no animations, blur, shadows, gaps or rounding.
-    function gameModeExpression() {
-        return "hl.config(" + luaLiteral({
-            animations: {
-                enabled: false,
-            },
-            decoration: {
-                shadow: { enabled: false },
-                blur: { enabled: false },
-                active_opacity: 1.0,
-                inactive_opacity: 1.0,
-                fullscreen_opacity: 1.0,
-                rounding: 0,
-            },
-            general: {
-                gaps_in: 0,
-                gaps_out: 0,
-                border_size: 1,
-            },
-        }) + ")";
-    }
-
-    property Connections gameModeConnections: Connections {
-        target: GameModeClient
-        function onToggledChanged() {
-            if (GameModeClient.toggled) {
-                applyGameModeLive();
-            } else {
-                // Back to the configured look
-                applyCompositorConfig();
-            }
+    property Connections hackModeConnections: Connections {
+        target: Config
+        function onHackModeChanged() {
+            applyCompositorConfig();
         }
     }
 

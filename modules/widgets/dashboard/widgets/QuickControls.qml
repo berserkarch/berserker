@@ -119,10 +119,10 @@ StyledRect {
                 ControlButton {
                     Layout.preferredWidth: 48
                     Layout.preferredHeight: 48
-                    iconName: Icons.gameMode
-                    isActive: GameModeClient.toggled
-                    tooltipText: GameModeClient.toggled ? I18n.t("controls.game_mode_on") : I18n.t("controls.game_mode_off")
-                    onClicked: GameModeClient.toggle()
+                    iconName: Icons.hackMode
+                    isActive: HackModeClient.toggled
+                    tooltipText: !HackModeClient.toggled ? I18n.t("controls.hack_mode_off") : HackModeClient.automatic ? I18n.t("controls.hack_mode_on_vm") : I18n.t("controls.hack_mode_on")
+                    onClicked: HackModeClient.toggle()
                 }
             }
         }

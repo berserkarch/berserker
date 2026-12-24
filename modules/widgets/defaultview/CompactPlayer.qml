@@ -208,7 +208,7 @@ Item {
             anchors.leftMargin: (compactPlayer.player !== null || compactPlayer.notchHovered) ? 4 : 0
             anchors.rightMargin: (compactPlayer.player !== null || compactPlayer.notchHovered) ? 4 : 0
             spacing: (compactPlayer.player !== null && compactPlayer.notchHovered) ? 4 : 0
-            layer.enabled: true
+            layer.enabled: !Config.hackMode
             layer.effect: BgShadow {}
             opacity: (compactPlayer.notchHovered && compactPlayer.player) ? 1.0 : 0.0
             visible: opacity > 0
@@ -287,7 +287,7 @@ Item {
                         font.family: Icons.font
                         opacity: (compactPlayer.player?.canPause ?? false) && compactPlayer.notchHovered ? 1.0 : 0.0
                         scale: 1.0
-                        layer.enabled: true
+                        layer.enabled: !Config.hackMode
                         layer.effect: BgShadow {}
                         visible: opacity > 0
                         Behavior on opacity {

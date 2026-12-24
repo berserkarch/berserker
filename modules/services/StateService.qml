@@ -9,7 +9,7 @@ import Quickshell.Io
  * Centralized state management service.
  * Handles persistent state storage for all services.
  * Writes go through LocalBackend (config.stateSet), the one writer of
- * states.json, so they can't race with LocalGameMode writing the same file.
+ * states.json, so they can't race with LocalHackMode writing the same file.
  *
  * Consumers should restore persisted values via `initializedChanged`
  * (and a `Component.onCompleted` defensive check), NOT via one-shot

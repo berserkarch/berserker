@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.theme
+import qs.config
 
 Canvas {
     id: root
@@ -22,7 +23,7 @@ Canvas {
     // =========================================================================
     // Rendering
     // =========================================================================
-    readonly property bool shouldAnimate: running && animationsEnabled && 
+    readonly property bool shouldAnimate: running && animationsEnabled && !Config.hackMode &&
                                           visible && width > 0 && opacity > 0
 
     onPaint: {

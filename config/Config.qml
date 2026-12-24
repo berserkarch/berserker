@@ -3553,7 +3553,9 @@ Singleton {
 
     property int roundness: theme.roundness
     property string defaultFont: theme.font
-    property int animDuration: Services.GameModeClient.toggled ? 0 : theme.animDuration
+    // Hack mode: a lighter shell, without animations and shadows
+    readonly property bool hackMode: Services.HackModeClient.toggled
+    property int animDuration: hackMode ? 0 : theme.animDuration
     property bool tintIcons: theme.tintIcons
 
     // Handle lightMode changes

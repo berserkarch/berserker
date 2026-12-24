@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // Display-server detection.
 //
@@ -31,6 +32,21 @@ Singleton {
     // that wraps one platform's tools (xprop, maim, feh / Quickshell.Hyprland,
     // grim, awww), and standalone for "a supported session".
     readonly property bool standalone: root.isX11 || root.isHyprland
+
+    // Running in a virtual machine (containers don't count). Asked once, in the
+    // background: false until systemd-detect-virt answers, and if it can't.
+    property bool isVm: false
+
+    Process {
+        command: ["systemd-detect-virt", "--vm"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const virt = this.text.trim();
+                root.isVm = virt !== "" && virt !== "none";
+            }
+        }
+    }
 
     // Where the shell keeps its files: the usual per-user XDG folders
     // (~/.config/berserker, ~/.local/share/berserker, ~/.local/state/berserker,

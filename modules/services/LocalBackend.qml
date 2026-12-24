@@ -23,7 +23,7 @@ Singleton {
             ocr: LocalOcr,
             recorder: LocalRecorder,
             powerprofile: LocalPowerProfile,
-            gamemode: LocalGameMode,
+            hackmode: LocalHackMode,
             linkpreview: LocalLinkPreview
         })
 
@@ -436,6 +436,7 @@ Singleton {
             root.applyNightLight(nl);
         if (root.states.caffeine === true)
             root.applyCaffeine(true);
+        LocalHackMode.publish();
     }
 
     function saveStates() {

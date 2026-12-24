@@ -311,7 +311,7 @@ ShellRoot {
         running: true
         onTriggered: {
             let _ = NightLightClient.active;
-            _ = GameModeClient.toggled;
+            _ = HackModeClient.toggled;
         }
     }
 }

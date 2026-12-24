@@ -93,7 +93,7 @@ the checklist below is enough.
 | Mirror | Tools menu mirror shows the webcam | `MirrorWindow.qml` (QtMultimedia) |
 | Wallpaper colours | Picking a scheme in the Wallpapers tab recolours the shell from the wallpaper; picking a preset switches back | `LocalWallpaper.qml` (`matugen`) |
 | Power profiles | With `power-profiles-daemon` running, the profile switcher lists and sets profiles | `LocalPowerProfile.qml` (`powerprofilesctl`) |
-| Game mode | Turning it on drops animations, blur, shadows, gaps and rounding after the reload; off restores the look | `LocalGameMode.qml`, `CompositorConfig.gameModeExpression` |
+| Hack mode | On by default in a VM. On drops animations, blur and shadows after the reload and keeps gaps and rounding; off restores the look and stays off after logging back in | `LocalHackMode.qml`, `CompositorConfig.qml` |
 | Link previews | Copying a web link shows its preview in the clipboard history | `LocalLinkPreview.qml`, `LinkPreviewParse.js` |
 
 ## Results of the first live run
@@ -109,7 +109,7 @@ pointer-injection tool without root).
   cleared on one monitor), GIF wallpaper, Night light, Lock (lock and
   unlock over IPC), Look, Screen recording (screen, region, audio), OCR
   and QR, Wallpaper colours, Power profiles (hidden without the daemon),
-  Game mode, Link previews, Screen off, `berserker wallpaper -monitor`,
+  Game mode (now hack mode), Link previews, Screen off, `berserker wallpaper -monitor`,
   the Lua window move used by the overview drag (one monitor).
 - **Fixed in 0.2.1:** focused monitor and window empty at startup (no
   module opened), overview previews (window geometry read as 0x0), night

@@ -3,6 +3,30 @@
 All notable changes to Berserker are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - Unreleased
+
+### Added
+
+- **Hack mode**, a lighter shell for heavy work, in place of game mode. It
+  turns off the shell's shadows and most of its animations, and the bar's
+  gauges update every 5 seconds instead of 2. On Hyprland it also turns off
+  window animations, blur, shadows and transparency.
+- **Hack mode is on by default in virtual machines**, including existing
+  installs after this update. To turn it off, use its button in the dashboard's
+  quick controls or `berserker run hackmode`; your choice is remembered. On
+  hardware it stays off until you turn it on.
+- `berserker run hackmode` switches it, so it can be bound to a key.
+
+### Changed
+
+- Hack mode keeps window gaps, borders and rounding on Hyprland, which game mode
+  removed.
+
+### Removed
+
+- Game mode. Its saved setting isn't carried over: hack mode starts from the
+  default above.
+
 ## [0.2.4] - 2026-12-24
 
 ### Fixed

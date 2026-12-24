@@ -60,7 +60,10 @@ Singleton {
     // preserving the original resource-saving behaviour (no dGPU polling).
     // Bar gauges (ResourceIndicator) currently shown; they keep sampling on.
     property int barConsumers: 0
-    readonly property bool monitoringActive: ((GlobalStates.dashboardOpen && GlobalStates.dashboardCurrentTab === 2) || root.barConsumers > 0) && root.validDisks.length > 0
+    // Hack mode samples less often, unless the Metrics tab is open.
+    readonly property bool metricsOpen: GlobalStates.dashboardOpen && GlobalStates.dashboardCurrentTab === 2
+    readonly property bool slowSampling: Config.hackMode && !root.metricsOpen
+    readonly property bool monitoringActive: (root.metricsOpen || root.barConsumers > 0) && root.validDisks.length > 0
 
     onMonitoringActiveChanged: {
         if (monitoringActive) activateMonitor();
@@ -97,7 +100,7 @@ Singleton {
 
     Timer {
         id: x11Timer
-        interval: Math.max(500, root.updateInterval)
+        interval: Math.max(root.slowSampling ? 5000 : 500, root.updateInterval)
         repeat: true
         onTriggered: root.x11Sample()
     }

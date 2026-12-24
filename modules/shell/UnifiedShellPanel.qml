@@ -189,7 +189,7 @@ PanelWindow {
         id: visualContent
         anchors.fill: parent
 
-        layer.enabled: true
+        layer.enabled: !Config.hackMode
         layer.effect: Shadow {}
 
         ScreenFrameContent {

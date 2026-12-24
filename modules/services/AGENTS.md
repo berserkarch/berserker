@@ -33,7 +33,7 @@ Backend singletons bridging Wayland protocols, X11 tools (nmcli, upower, wpctl, 
 | **Standalone: recording** | `LocalRecorder.qml` | `gpu-screen-recorder` (`-fallback-cpu-encoding yes` without VA-API); X11 records the focused window where Wayland uses the portal |
 | **Standalone: OCR / QR** | `LocalOcr.qml` | `tesseract` and `zbarimg` on a region grabbed by `LocalScreenshot` |
 | **Standalone: power profiles** | `LocalPowerProfile.qml` | `powerprofilesctl` (optional `power-profiles-daemon`) |
-| **Standalone: game mode** | `LocalGameMode.qml` | State in `states.json`; on Hyprland `CompositorConfig` writes the plain look |
+| **Standalone: hack mode** | `LocalHackMode.qml` | On by default in VMs (`Platform.isVm`); the user's choice is `hackMode` in `states.json` and wins. UI reads `Config.hackMode`; new shadows and looping animations must turn off with it. On Hyprland `CompositorConfig` drops animations, blur and shadows |
 | **Standalone: link previews** | `LocalLinkPreview.qml` | oEmbed for YouTube and X, OpenGraph tags (`LinkPreviewParse.js`) otherwise |
 | **Standalone: backend** | `LocalBackend.qml` | Answers BackendService calls: routes `<prefix>.*` to the `Local*` services above (`routes`), and runs weather, night light, caffeine, network, the colour picker (`xcolor` / `hyprpicker`), the sleep inhibitor and logind `Lock` itself |
 | **Lock / idle** | `LockscreenService.qml`, `IdleService.qml`, `IdleMonitor.qml` | X11: `i3lock-color`, `xprintidle`. XFCE: `xflock4`; idle left to xfce4-power-manager/xfce4-screensaver (`IdleService.sessionHandlesIdle`). Hyprland: `WlSessionLock`, Quickshell's `IdleMonitor` |

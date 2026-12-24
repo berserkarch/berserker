@@ -80,7 +80,8 @@ Item {
         target: Notifications
         function onPopupListChanged() {
             if (Notifications.popupList.length > previousNotifCount) {
-                shakeAnimation.restart();
+                if (Config.animDuration > 0)
+                    shakeAnimation.restart();
             }
             previousNotifCount = Notifications.popupList.length;
         }

@@ -272,7 +272,7 @@ StyledRect {
                     }
                 }
 
-                property bool shouldRotate: Config.performance.rotateCoverArt
+                property bool shouldRotate: Config.performance.rotateCoverArt && !Config.hackMode
                 onShouldRotateChanged: {
                     if (shouldRotate) {
                         if (player.isPlaying && player.visible) {

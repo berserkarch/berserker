@@ -138,7 +138,7 @@ PanelWindow {
             height: 80
             radius: Styling.radius(24)
 
-            layer.enabled: true
+            layer.enabled: !Config.hackMode
             layer.effect: Shadow {}
 
             RowLayout {
@@ -306,7 +306,7 @@ PanelWindow {
                 anchors.fill: parent
                 radius: Styling.radius(20)
 
-                layer.enabled: true
+                layer.enabled: !Config.hackMode
                 layer.effect: Shadow {}
             }
 
@@ -334,7 +334,7 @@ PanelWindow {
             height: Math.max(overviewContainer.height * 0.6, 200)
             radius: Styling.radius(0)
 
-            layer.enabled: true
+            layer.enabled: !Config.hackMode
             layer.effect: Shadow {}
 
             MouseArea {

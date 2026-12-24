@@ -61,7 +61,8 @@ On both i3 and Hyprland:
 - **Wallpapers** per monitor, with the colour scheme taken from the
   wallpaper (`matugen`) or from a colour preset. Berserker sets wallpapers
   with `feh` or `awww` and never draws them itself.
-- **Night light**, power profiles and game mode
+- **Night light**, power profiles and hack mode (a lighter shell, on by default in
+  virtual machines; `berserker run hackmode` switches it)
 - **Weather** in the bar clock and its popup (Open-Meteo)
 - **Package updates** in the bar (repos via `checkupdates`, AUR via
   `yay`/`paru`), with the list in a popup and an "Update in terminal" button

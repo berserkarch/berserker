@@ -171,7 +171,7 @@ WlSessionLockSurface {
                     y: hoursText.slideOffset
                 }
 
-                layer.enabled: true
+                layer.enabled: !Config.hackMode
                 layer.effect: BgShadow {}
 
                 Behavior on opacity {
@@ -209,7 +209,7 @@ WlSessionLockSurface {
                     y: minutesText.slideOffset
                 }
 
-                layer.enabled: true
+                layer.enabled: !Config.hackMode
                 layer.effect: BgShadow {}
 
                 Behavior on opacity {
@@ -247,7 +247,7 @@ WlSessionLockSurface {
                     y: amPmText.slideOffset
                 }
 
-                layer.enabled: true
+                layer.enabled: !Config.hackMode
                 layer.effect: BgShadow {}
 
                 Behavior on opacity {

@@ -63,6 +63,7 @@ QtObject {
             case "powermenu": toggleSimpleModule("powermenu"); break;
             case "nightlight": NightLightClient.toggle(); break;
             case "caffeine": CaffeineClient.toggle(); break;
+            case "hackmode": HackModeClient.toggle(); break;
             case "wallpaper-next": if (GlobalStates.wallpaperManager) GlobalStates.wallpaperManager.nextWallpaper(); break;
             case "wallpaper-prev": if (GlobalStates.wallpaperManager) GlobalStates.wallpaperManager.previousWallpaper(); break;
             case "tools": toggleSimpleModule("tools"); break;

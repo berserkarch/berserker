@@ -353,7 +353,7 @@ Item {
                 }
             }
 
-            layer.enabled: true
+            layer.enabled: !Config.hackMode
             layer.effect: Shadow {}
 
             property bool popupHovered: false

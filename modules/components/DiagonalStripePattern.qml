@@ -32,7 +32,7 @@ ClippingRectangle {
                 to: root.stripeSpacing
                 duration: root.animationDuration
                 loops: Animation.Infinite
-                running: root.animationRunning
+                running: root.animationRunning && !Config.hackMode
             }
         }
     }

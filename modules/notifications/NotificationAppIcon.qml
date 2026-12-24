@@ -48,6 +48,7 @@ Item {
             visible: (root.image == "" && root.appIcon == "") || (appIconLoader.active && appIconLoader.item && appIconLoader.item.status === Image.Error)
 
             Text {
+                id: fallbackIcon
                 anchors.centerIn: parent
                 text: {
                     if (root.urgency == NotificationUrgency.Critical) return Icons.alert;
@@ -59,7 +60,8 @@ Item {
                 color: root.urgency == NotificationUrgency.Critical ? Colors.criticalText : Styling.srItem("overprimary")
 
                 SequentialAnimation on opacity {
-                    running: root.urgency == NotificationUrgency.Critical
+                    running: root.urgency == NotificationUrgency.Critical && !Config.hackMode
+                    onStopped: fallbackIcon.opacity = 1
                     loops: Animation.Infinite
                     NumberAnimation {
                         from: 1.0

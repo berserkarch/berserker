@@ -203,7 +203,7 @@ ClippingRectangle {
     }
 
     // Shadow effect
-    layer.enabled: enableShadow
+    layer.enabled: enableShadow && !Config.hackMode
     layer.effect: Shadow {}
 
     // Border overlay to avoid ClippingRectangle artifacts
