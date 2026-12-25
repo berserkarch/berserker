@@ -3,7 +3,7 @@
 All notable changes to Berserker are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.5.1] - Unreleased
+## [0.5.1] - 2026-12-26
 
 ### Removed
 
@@ -18,12 +18,12 @@ All notable changes to Berserker are listed here. The format follows
 
 - X11: with many windows open, switching between them takes less work. Berserker
   reads only the two windows involved instead of all of them.
-- Shadows take far less work, mostly noticeable without 3D and with hack mode
-  off. The bar, notch, dock and popups each have one light shadow. Before, the
+- Shadows take far less work. Without 3D and with hack mode off, Berserker now
+  uses about half the CPU it did in 0.4.0. The bar, notch, dock and popups each have one light shadow. Before, the
   whole screen was blurred again on every change, and the buttons in the bar had
   shadows of their own on top. Those buttons look a little flatter now, and the
   screen frame no longer has a shadow. The shadow settings still apply.
-- Hack mode frees the dashboard's memory once it has been closed for 2 minutes.
+- In hack mode, the dashboard is unloaded once it has been closed for 2 minutes.
   The next time, it takes a moment longer to open.
 
 ### Security
