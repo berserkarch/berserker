@@ -21,6 +21,9 @@ Item {
     property Component toolsMenuViewComponent
     property Component notificationViewComponent
     property var stackView: stackViewInternal
+    // For its shadow: the notch without its outer corners, and what draws it
+    readonly property Item surfaceRect: notchRect
+    readonly property StyledRect surface: Config.notchTheme === "island" ? notchIslandBg : notchFullBackground
     property bool isExpanded: stackViewInternal.depth > 1
     property bool parentHovered: false
     property bool isHovered: false

@@ -30,6 +30,13 @@ Item {
     // This margin (4px) should only exist when bar is floating (!effectiveContainBar)
     readonly property int outerMargin: !effectiveContainBar ? 4 : 0
 
+    BoxShadow {
+        anchors.fill: parent
+        radius: barBackground.radius
+        strength: root.bgOpacity
+        visible: !Config.hackMode && Config.showBackground && (!root.effectiveContainBar || Config.bar.keepBarShadow)
+    }
+
     // StyledRect expanded that covers bar + corners
     StyledRect {
         id: barBackground

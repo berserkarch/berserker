@@ -17,7 +17,6 @@ Button {
     property bool iconFullTint: false
     property var iconTintColor: undefined
     property int iconSize: 18
-    property bool enableShadow: true
     // Radius handling
     property real radius: 0
     property bool vertical: false // Set by parent if needed, or inferred? ToggleButton doesn't know orientation usually.
@@ -34,7 +33,6 @@ Button {
     background: StyledRect {
         id: bg
         variant: "bg"
-        enableShadow: root.enableShadow && Config.showBackground
 
         // Map start/end to corners based on vertical property
         topLeftRadius: root.vertical ? root.startRadius : root.startRadius

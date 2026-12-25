@@ -37,7 +37,8 @@ Atomic design library for the Berserker shell. 26 QML components + 29 GLSL shade
 | `CircularWavyProgress.qml` | Circular animated progress indicator |
 | `CarouselProgress.qml` | Step-based progress dots |
 | `DiagonalStripePattern.qml` | Decorative pattern overlay |
-| `BgShadow.qml` / `Shadow.qml` | Drop shadow effects |
+| `BoxShadow.qml` | The theme's shadow for a rounded box, placed behind the surface. Cheap: use it for surfaces |
+| `BgShadow.qml` / `Shadow.qml` | Shadow as a layer effect: blurs a copy of the item on every change. Only for small things that aren't boxes, never around a panel |
 | `Outline.qml` | Border outline effect |
 | `Tinted.qml` | Color tint overlay |
 | `WallpaperImage.qml` | The wallpaper as a still image (lock screen); feh/awww draw the real one |

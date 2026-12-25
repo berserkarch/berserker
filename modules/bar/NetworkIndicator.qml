@@ -19,7 +19,6 @@ Item {
 
     property bool vertical: bar.orientation === "vertical"
     property bool isHovered: false
-    property bool layerEnabled: true
 
     property real radius: 0
     property real startRadius: radius
@@ -177,7 +176,6 @@ echo`
         id: buttonBg
         variant: root.popupOpen ? "primary" : "bg"
         anchors.fill: parent
-        enableShadow: root.layerEnabled
 
         topLeftRadius: root.startRadius
         topRightRadius: root.vertical ? root.startRadius : root.endRadius

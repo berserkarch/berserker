@@ -19,6 +19,9 @@ Item {
 
     required property ShellScreen screen
     property bool unifiedEffectActive: false
+    // Where the shadow goes: under the bar, which can share an edge with the
+    // dock. Same place and size as this item.
+    property Item shadowLayer: root
     
     // Pass pinned state from parent or config
     readonly property bool keepHidden: Config.dock?.keepHidden ?? false
@@ -133,6 +136,22 @@ Item {
         id: dockContent
         implicitWidth: root.isVertical ? root.dockSize : dockLayoutHorizontal.implicitWidth + 16
         implicitHeight: root.isVertical ? dockLayoutVertical.implicitHeight + 16 : root.dockSize
+    }
+
+    // The dock without the default theme's outer corners
+    BoxShadow {
+        readonly property StyledRect surface: root.isFloating ? dockBackgroundFloating : dockBackground
+        parent: root.shadowLayer
+        visible: !Config.hackMode && root.visible && opacity > 0 && (root.isDefault || root.isFloating)
+        x: dockMouseArea.x + dockContainer.x + dockSlide.x + (root.isBottom ? dockContainer.cornerSize : 0)
+        y: dockMouseArea.y + dockContainer.y + dockSlide.y + (root.isBottom ? 0 : dockContainer.cornerSize)
+        width: dockContent.implicitWidth
+        height: dockContent.implicitHeight
+        strength: surface.rectOpacity * dockContainer.opacity
+        topLeftRadius: surface.topLeftRadius
+        topRightRadius: surface.topRightRadius
+        bottomLeftRadius: surface.bottomLeftRadius
+        bottomRightRadius: surface.bottomRightRadius
     }
 
     MouseArea {
@@ -252,6 +271,7 @@ Item {
 
             // Slide animation
             transform: Translate {
+                id: dockSlide
                 x: root.isVertical ? (root.reveal ? 0 : (root.isLeft ? -(dockContainer.width + root.edgeSideMargin) : (dockContainer.width + root.edgeSideMargin))) : 0
                 y: root.isBottom ? (root.reveal ? 0 : (dockContainer.height + root.edgeSideMargin)) : 0
                 Behavior on x {
@@ -282,7 +302,6 @@ Item {
                     anchors.fill: parent
 
                     variant: "bg"
-                    // enableShadow: true
                     enableBorder: false
 
                     readonly property int fullRadius: Styling.radius(4)
@@ -394,7 +413,6 @@ Item {
                 visible: root.isFloating
                 anchors.fill: parent
                 variant: "bg"
-                // enableShadow: true
                 radius: Styling.radius(4)
                 enableBorder: !root.unifiedEffectActive
             }

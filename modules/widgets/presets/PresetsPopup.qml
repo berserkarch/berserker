@@ -135,15 +135,18 @@ PanelWindow {
             width: presetsLoader.item ? presetsLoader.item.implicitWidth + 48 : 400
             height: presetsLoader.item ? presetsLoader.item.implicitHeight + 48 : 300
 
+            BoxShadow {
+                anchors.fill: presetsBackground
+                radius: presetsBackground.radius
+                strength: presetsBackground.rectOpacity
+            }
+
             // Background panel
             StyledRect {
                 id: presetsBackground
                 variant: "bg"
                 anchors.fill: parent
                 radius: Styling.radius(20)
-
-                layer.enabled: !Config.hackMode
-                layer.effect: Shadow {}
             }
 
             // Loader for PresetsTab
@@ -154,6 +157,13 @@ PanelWindow {
 
                 sourceComponent: PresetsTab {}
             }
+        }
+
+        BoxShadow {
+            anchors.fill: scrollbarContainer
+            radius: scrollbarContainer.radius
+            strength: scrollbarContainer.rectOpacity
+            visible: !Config.hackMode && scrollbarContainer.visible
         }
 
         // External scrollbar (if needed)
@@ -167,9 +177,6 @@ PanelWindow {
             width: 32
             height: Math.max(presetsContainer.height * 0.6, 200)
             radius: Styling.radius(0)
-
-            layer.enabled: !Config.hackMode
-            layer.effect: Shadow {}
 
             MouseArea {
                 anchors.fill: parent

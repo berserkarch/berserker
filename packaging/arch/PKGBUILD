@@ -9,7 +9,7 @@
 
 pkgbase=berserker
 pkgname=(berserker berserker-x11 berserker-wayland)
-pkgver=0.5.0
+pkgver=0.5.1
 pkgrel=1
 pkgdesc="Desktop shell for Berserk Arch, built on Quickshell (i3/X11 and Wayland)"
 arch=('x86_64')

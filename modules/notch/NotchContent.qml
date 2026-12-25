@@ -20,6 +20,9 @@ Item {
 
     required property ShellScreen screen
     property bool unifiedEffectActive: false
+    // Where the shadow goes: under the bar and dock, which can share an edge
+    // with the notch. Same place and size as this item.
+    property Item shadowLayer: root
 
     // Get this screen's visibility state
     readonly property var screenVisibilities: Visibilities.getForScreen(screen.name)
@@ -234,6 +237,21 @@ Item {
         }
     }
 
+    BoxShadow {
+        readonly property Item rect: notchContainer.surfaceRect
+        readonly property StyledRect surface: notchContainer.surface
+        parent: root.shadowLayer
+        x: notchRegionContainer.x + notchAnimationContainer.x + notchContainer.x + rect.x
+        y: notchRegionContainer.y + notchAnimationContainer.y + notchSlide.y + notchContainer.y + rect.y
+        width: rect.width
+        height: rect.height
+        strength: surface.rectOpacity * notchAnimationContainer.opacity
+        topLeftRadius: surface.topLeftRadius
+        topRightRadius: surface.topRightRadius
+        bottomLeftRadius: surface.bottomLeftRadius
+        bottomRightRadius: surface.bottomRightRadius
+    }
+
     Item {
         id: notchRegionContainer
         
@@ -271,6 +289,7 @@ Item {
 
             // Slide animation (slide up when hidden)
             transform: Translate {
+                id: notchSlide
                 y: {
                     if (root.reveal) return 0;
                     if (root.notchPosition === "top")
@@ -301,8 +320,6 @@ Item {
                 anchors.topMargin: (root.notchPosition === "top" ? (Config.notchTheme === "default" ? 0 : (Config.notchTheme === "island" ? 4 : 0)) : 0) + (root.notchPosition === "top" ? frameOffset : 0)
                 anchors.bottomMargin: (root.notchPosition === "bottom" ? (Config.notchTheme === "default" ? 0 : (Config.notchTheme === "island" ? 4 : 0)) : 0) + (root.notchPosition === "bottom" ? frameOffset : 0)
 
-                // layer.enabled: true
-                // layer.effect: Shadow {}
 
                 defaultViewComponent: defaultViewComponent
                 launcherViewComponent: null
@@ -320,6 +337,15 @@ Item {
                     }
                 }
             }
+        }
+
+        BoxShadow {
+            anchors.fill: notificationPopupContainer
+            z: notificationPopupContainer.z
+            radius: notificationPopupContainer.radius
+            strength: notificationPopupContainer.rectOpacity * notificationPopupContainer.opacity
+            visible: !Config.hackMode && notificationPopupContainer.visible
+            transform: Translate { y: popupSlide.y }
         }
 
         // Popup de notificaciones debajo del notch
@@ -350,6 +376,7 @@ Item {
             }
 
             transform: Translate {
+                id: popupSlide
                 y: {
                     if (root.reveal) return 0;
                     if (root.notchPosition === "top")
@@ -366,8 +393,6 @@ Item {
                 }
             }
 
-            layer.enabled: !Config.hackMode
-            layer.effect: Shadow {}
 
             property bool popupHovered: false
 

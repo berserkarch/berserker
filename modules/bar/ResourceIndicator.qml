@@ -16,14 +16,13 @@ Item {
     // 0-100
     property real value: 0
     // What the ring shows. Whole percents, and no animation between them: each
-    // redraw also redraws the shadow of the whole panel, which is slow without 3D.
+    // redraw also redraws the whole panel, which is slow without 3D.
     readonly property int percent: Math.max(0, Math.min(100, Math.round(value)))
     property string icon: ""
     property string tooltipText: ""
 
     property bool vertical: bar.orientation === "vertical"
     property bool isHovered: false
-    property bool layerEnabled: true
 
     property real radius: 0
     property real startRadius: radius
@@ -57,7 +56,6 @@ Item {
         id: buttonBg
         variant: "bg"
         anchors.fill: parent
-        enableShadow: root.layerEnabled
 
         topLeftRadius: root.startRadius
         topRightRadius: root.vertical ? root.startRadius : root.endRadius

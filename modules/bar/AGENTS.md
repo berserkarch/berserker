@@ -6,7 +6,7 @@ Primary system panel supporting horizontal (top/bottom) and vertical (left/right
 ## STRUCTURE
 - **Core Layout**:
   - `BarContent.qml` (767 lines): Orchestrates widget groups via `RowLayout`/`ColumnLayout`. Manages auto-hide with `reveal` property + `hideDelayTimer`.
-  - `BarBg.qml` / `BarBgShadow.qml`: Background aesthetic layers.
+  - `BarBg.qml`: Background, mask and shadow of the bar.
 - **Widgets**:
   - `clock/`: Time, date, weather integration (`Clock.qml` — 672 lines).
   - `systray/`: SNI-based system tray.

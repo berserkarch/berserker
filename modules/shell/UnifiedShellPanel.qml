@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import qs.modules.bar
@@ -99,8 +98,6 @@ PanelWindow {
     // Proxy properties for Bar/Notch synchronization
     // Note: BarContent and NotchContent already handle their internal sync using Visibilities.
 
-    // Helper properties for shadow logic
-    readonly property bool keepBarShadow: Config.bar.keepBarShadow ?? false
     readonly property bool keepBarBorder: Config.bar.keepBarBorder ?? false
     readonly property bool containBar: Config.bar.containBar && (Config.bar.frameEnabled ?? false)
 
@@ -189,8 +186,14 @@ PanelWindow {
         id: visualContent
         anchors.fill: parent
 
-        layer.enabled: !Config.hackMode
-        layer.effect: Shadow {}
+        // The notch's and dock's shadows. One BoxShadow per surface instead of
+        // one Shadow around all of this: that one blurred a copy of the whole
+        // screen on every change.
+        Item {
+            id: panelShadows
+            anchors.fill: parent
+            z: 0
+        }
 
         ScreenFrameContent {
             id: frameContent
@@ -211,6 +214,7 @@ PanelWindow {
         DockContent {
             id: dockContent
             unifiedEffectActive: unifiedPanel.unifiedEffectActive
+            shadowLayer: panelShadows
             anchors.fill: parent
             screen: unifiedPanel.targetScreen
             z: 3
@@ -220,6 +224,7 @@ PanelWindow {
         NotchContent {
             id: notchContent
             unifiedEffectActive: unifiedPanel.unifiedEffectActive
+            shadowLayer: panelShadows
             anchors.fill: parent
             screen: unifiedPanel.targetScreen
             z: 4

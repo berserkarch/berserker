@@ -18,7 +18,6 @@ Item {
     property bool externalVolumeChange: false
     property bool isExpanded: false
 
-    property bool layerEnabled: true
 
     HoverHandler {
         onHoveredChanged: {
@@ -61,7 +60,6 @@ Item {
     StyledRect {
         variant: "bg"
         anchors.fill: parent
-        enableShadow: root.layerEnabled
 
         Rectangle {
             anchors.fill: parent

@@ -198,9 +198,6 @@ Item {
     // Base outer margin for reservation logic (4px + border when !containBar)
     readonly property int baseOuterMargin: barBg.outerMargin
 
-    // Shadow logic for bar components
-    readonly property bool shadowsEnabled: Config.showBackground && (!actualContainBar || (Config.bar && Config.bar.keepBarShadow !== undefined ? Config.bar.keepBarShadow : false))
-
     // The hitbox for the mask
     property alias barHitbox: barMouseArea
 
@@ -270,9 +267,6 @@ Item {
                 rightMargin: (root.barPosition === "right" || root.orientation === "horizontal") ? (root.frameOffset + root.rightOuterMargin) : 0
             }
 
-
-            // layer.enabled: true
-            // layer.effect: Shadow {}
 
             // Opacity animation
             opacity: root.reveal ? 1 : 0
@@ -374,7 +368,6 @@ Item {
                             id: launcherButton
                             startRadius: root.outerRadius
                             endRadius: root.innerRadius
-                            enableShadow: root.shadowsEnabled
                         }
 
                         Workspaces {
@@ -389,7 +382,6 @@ Item {
                         LayoutSelectorButton {
                             id: layoutSelectorButton
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: (root.pinButtonVisible) ? root.innerRadius : (root.dockAtStart ? root.innerRadius : root.outerRadius)
                         }
@@ -408,7 +400,6 @@ Item {
                                 background: StyledRect {
                                     id: pinButtonBg
                                     variant: root.pinned ? "primary" : "bg"
-                                    enableShadow: root.shadowsEnabled
                                     
                                     // PinButton is typically last in group 1 (unless IntegratedDock follows at start)
                                     property real startRadius: root.innerRadius
@@ -476,7 +467,6 @@ Item {
                                 bar: root
                                 orientation: root.orientation
                                 anchors.verticalCenter: parent.verticalCenter
-                                enableShadow: root.shadowsEnabled
 
                                 // Connect to left/right groups if at start/end
                                 startRadius: root.dockAtStart ? root.innerRadius : root.outerRadius
@@ -511,19 +501,16 @@ Item {
                             id: presetsButton
                             startRadius: root.dockAtEnd ? root.innerRadius : root.outerRadius
                             endRadius: root.innerRadius
-                            enableShadow: root.shadowsEnabled
                         }
 
                         ToolsButton {
                             id: toolsButton
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
-                            enableShadow: root.shadowsEnabled
                         }
 
                         SysTray {
                             bar: root
-                            enableShadow: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                         }
@@ -531,28 +518,24 @@ Item {
                         ControlsButton {
                             id: controlsButton
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                         }
 
                         Bar.UpdatesIndicator {
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                         }
 
                         Bar.NetworkIndicator {
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                         }
 
                         Bar.ResourceIndicator {
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                             icon: Icons.cpu
@@ -562,7 +545,6 @@ Item {
 
                         Bar.ResourceIndicator {
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                             icon: Icons.ram
@@ -573,7 +555,6 @@ Item {
                         Bar.ResourceIndicator {
                             readonly property string disk: SystemResources.validDisks.length > 0 ? SystemResources.validDisks[0] : "/"
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                             icon: Icons.hdd
@@ -584,7 +565,6 @@ Item {
                         Bar.BatteryIndicator {
                             id: batteryIndicator
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                         }
@@ -592,7 +572,6 @@ Item {
                         Clock {
                             id: clockComponent
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                         }
@@ -601,7 +580,6 @@ Item {
                             id: powerButton
                             startRadius: root.innerRadius
                             endRadius: root.outerRadius
-                            enableShadow: root.shadowsEnabled
                         }
                     }
                 }
@@ -619,12 +597,10 @@ Item {
                             startRadius: root.outerRadius
                             endRadius: root.innerRadius
                             vertical: true
-                            enableShadow: root.shadowsEnabled
                         }
 
                         SysTray {
                             bar: root
-                            enableShadow: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                         }
@@ -634,7 +610,6 @@ Item {
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                             vertical: true
-                            enableShadow: root.shadowsEnabled
                         }
 
                         PresetsButton {
@@ -642,7 +617,6 @@ Item {
                             startRadius: root.innerRadius
                             endRadius: root.outerRadius
                             vertical: true
-                            enableShadow: root.shadowsEnabled
                         }
 
                         // Center Group Container
@@ -675,7 +649,6 @@ Item {
                                 LayoutSelectorButton {
                                     id: layoutSelectorButtonVert
                                     bar: root
-                                    layerEnabled: root.shadowsEnabled
                                     Layout.alignment: Qt.AlignHCenter
                                     startRadius: root.outerRadius
                                     endRadius: root.innerRadius
@@ -707,7 +680,6 @@ Item {
                                         background: StyledRect {
                                             id: pinButtonVBg
                                             variant: root.pinned ? "primary" : "bg"
-                                            enableShadow: root.shadowsEnabled
                                         
                                             property real startRadius: root.innerRadius
                                             // In vertical, dock is always appended to this group if enabled
@@ -773,7 +745,6 @@ Item {
                                 visible: integratedDockEnabled
                                 Layout.fillHeight: true
                                 Layout.fillWidth: true
-                                enableShadow: root.shadowsEnabled
                                 
                                 startRadius: root.innerRadius
                                 endRadius: root.outerRadius
@@ -783,28 +754,24 @@ Item {
                         ControlsButton {
                             id: controlsButtonVert
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.outerRadius
                             endRadius: root.innerRadius
                         }
 
                         Bar.UpdatesIndicator {
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                         }
 
                         Bar.NetworkIndicator {
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                         }
 
                         Bar.ResourceIndicator {
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                             icon: Icons.cpu
@@ -814,7 +781,6 @@ Item {
 
                         Bar.ResourceIndicator {
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                             icon: Icons.ram
@@ -825,7 +791,6 @@ Item {
                         Bar.ResourceIndicator {
                             readonly property string disk: SystemResources.validDisks.length > 0 ? SystemResources.validDisks[0] : "/"
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                             icon: Icons.hdd
@@ -836,7 +801,6 @@ Item {
                         Bar.BatteryIndicator {
                             id: batteryIndicatorVert
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                         }
@@ -844,7 +808,6 @@ Item {
                         Clock {
                             id: clockComponentVert
                             bar: root
-                            layerEnabled: root.shadowsEnabled
                             startRadius: root.innerRadius
                             endRadius: root.innerRadius
                         }
@@ -855,7 +818,6 @@ Item {
                             startRadius: root.innerRadius
                             endRadius: root.outerRadius
                             vertical: true
-                            enableShadow: root.shadowsEnabled
                         }
                     }
                 }

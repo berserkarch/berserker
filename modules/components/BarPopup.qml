@@ -175,11 +175,17 @@ PopupWindow {
             return Item.Center;
         }
 
+        BoxShadow {
+            anchors.fill: background
+            radius: background.radius
+            strength: background.rectOpacity
+            maxBlur: root.shadowMargin
+        }
+
         StyledRect {
             id: background
             anchors.fill: parent
             variant: root.variant
-            enableShadow: true
             radius: Styling.radius(8)
 
             Item {
