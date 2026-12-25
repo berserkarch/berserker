@@ -175,6 +175,19 @@ Item {
         sourceComponent: Component { DashboardView { visible: false; screenName: root.screen.name } }
     }
 
+    // The dashboard keeps 60 to 150 MiB once it has been opened. Hack mode
+    // frees them after it has been closed for a while; the next open builds it
+    // again, which takes about 0.3 s.
+    Timer {
+        interval: 120000
+        running: Config.hackMode && !(Config.performance?.dashboardPersistTabs ?? false)
+            && persistentDashboardViewLoader.active && !screenVisibilities.dashboard
+        onTriggered: {
+            if (notchContainer.stackView.currentItem !== persistentDashboardViewLoader.item)
+                persistentDashboardViewLoader.active = false;
+        }
+    }
+
     // Persistent power menu view
     Loader {
         id: persistentPowerMenuViewLoader

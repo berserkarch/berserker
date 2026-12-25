@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 	"time"
@@ -76,5 +78,29 @@ func TestStandaloneSessionDetection(t *testing.T) {
 				t.Errorf("isStandaloneSession = %v, want %v", got, tc.standalone)
 			}
 		})
+	}
+}
+
+func TestRemoveOldPreviews(t *testing.T) {
+	cache := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cache)
+	removeOldPreviews() // nothing there yet
+
+	old := filepath.Join(cache, "berserker", "x11-window-previews")
+	keep := filepath.Join(cache, "berserker", "colors.json")
+	if err := os.MkdirAll(old, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{filepath.Join(old, "shot-1.jpg"), keep} {
+		if err := os.WriteFile(f, nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	removeOldPreviews()
+	if _, err := os.Stat(old); !os.IsNotExist(err) {
+		t.Errorf("old previews are still there: %v", err)
+	}
+	if _, err := os.Stat(keep); err != nil {
+		t.Errorf("another cache file is gone: %v", err)
 	}
 }

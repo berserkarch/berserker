@@ -175,6 +175,9 @@ Singleton {
             X11WindowPreviews.capture(() => root.applyActiveModule(moduleName));
             return;
         }
+        // No grab, but the tiles still need the windows' current positions
+        if (moduleName === "overview")
+            X11Wm.refreshAll();
         applyActiveModule(moduleName);
     }
 

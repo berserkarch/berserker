@@ -105,7 +105,20 @@ func launchStandalone(dir string) {
 		fmt.Fprintf(os.Stderr, "Berserker is already running (PID %d); use 'berserker reload' to restart it.\n", pids[0])
 		os.Exit(0)
 	}
+	removeOldPreviews()
 	os.Exit(superviseQs(dir, lock))
+}
+
+// removeOldPreviews deletes the screen grabs that 0.4.0 and older kept on
+// disk for the overview on X11. They can show anything that was on screen.
+func removeOldPreviews() {
+	cache, err := os.UserCacheDir()
+	if err != nil {
+		return
+	}
+	if err := os.RemoveAll(filepath.Join(cache, "berserker", "x11-window-previews")); err != nil {
+		fmt.Fprintln(os.Stderr, "Warning: old window previews:", err)
+	}
 }
 
 // launchLockPath is the per-user lock serialising standalone launches.

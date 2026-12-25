@@ -81,19 +81,42 @@ Singleton {
 
     readonly property string rootProps: "_NET_CURRENT_DESKTOP _NET_NUMBER_OF_DESKTOPS _NET_DESKTOP_NAMES _NET_DESKTOP_VIEWPORT _NET_ACTIVE_WINDOW _NET_CLIENT_LIST"
 
-    // One process prints the root hints, then each client's hints after an
-    // "@ <id>" marker line.
+    // Prints the hints and place of window $w after an "@ <id>" marker line.
+    readonly property string windowScript: 'case "$w" in 0x*) echo "@ $w"; '
+        + 'xprop -id "$w" -notype _NET_WM_DESKTOP WM_CLASS _NET_WM_NAME WM_NAME _NET_WM_STATE 2>/dev/null; '
+        + 'xwininfo -id "$w" 2>/dev/null | grep -E "Absolute upper-left|^  Width|^  Height|Map State";; esac'
+
+    // Everything: the root hints, then every window.
     readonly property string refreshScript: 'xprop -root -notype ' + root.rootProps + '; '
-        + 'for w in $(xprop -root -notype _NET_CLIENT_LIST | sed "s/.*# //; s/,//g"); do '
-        + 'case "$w" in 0x*) echo "@ $w"; xprop -id "$w" -notype _NET_WM_DESKTOP WM_CLASS _NET_WM_NAME WM_NAME _NET_WM_STATE 2>/dev/null; '
-        + 'xwininfo -id "$w" 2>/dev/null | grep -E "Absolute upper-left|^  Width|^  Height|Map State";; esac; done'
+        + 'for w in $(xprop -root -notype _NET_CLIENT_LIST | sed "s/.*# //; s/,//g"); do ' + root.windowScript + '; done'
+
+    // Only the windows given as arguments.
+    readonly property string windowsScript: 'for w in "$@"; do ' + root.windowScript + '; done'
+
+    // That is three programs per window, so a focus change alone only reads
+    // the window that had focus and the one that gets it. The first one also
+    // covers a window that was just moved to another workspace.
+    property bool readAll: true
+    property string nextActive: ""
+    property var waiting: []
 
     Process {
         id: refreshProc
-        command: ["sh", "-c", root.refreshScript]
+        property bool all: true
+        property string active: ""
+        property var callbacks: []
         stdout: StdioCollector {
             id: refreshOut
-            onStreamFinished: root.applyRefresh(refreshOut.text)
+            onStreamFinished: {
+                if (refreshProc.all)
+                    root.applyRefresh(refreshOut.text);
+                else
+                    root.applyFocus(refreshOut.text, refreshProc.active);
+                const callbacks = refreshProc.callbacks;
+                refreshProc.callbacks = [];
+                for (const callback of callbacks)
+                    callback();
+            }
         }
     }
 
@@ -104,7 +127,34 @@ Singleton {
             refreshAgain.pending = true;
             return;
         }
+        const active = root.nextActive;
+        const known = id => root.windows.some(w => w.id === id);
+        refreshProc.all = root.readAll || (active !== "" && !known(active));
+        if (refreshProc.all) {
+            root.readAll = false;
+            refreshProc.callbacks = root.waiting;
+            root.waiting = [];
+            refreshProc.command = ["sh", "-c", root.refreshScript];
+        } else {
+            const ids = [root.activeWindow, active].filter((id, i, ids) => id !== "" && ids.indexOf(id) === i && known(id));
+            refreshProc.active = active;
+            refreshProc.command = ["sh", "-c", root.windowsScript, "sh"].concat(ids);
+        }
         refreshProc.running = true;
+    }
+
+    // Reads every window again, for callers that need current positions. The
+    // callback runs once they are in.
+    function refreshAll(callback) {
+        if (!root.enabled) {
+            if (callback)
+                callback();
+            return;
+        }
+        if (callback)
+            root.waiting = root.waiting.concat([callback]);
+        root.readAll = true;
+        root.refresh();
     }
 
     // A change during a refresh needs another pass once it finishes.
@@ -129,6 +179,55 @@ Singleton {
         onTriggered: root.refresh()
     }
 
+    // `window id # 0x1a00003` -> "0x1a00003", or "" when no window has focus.
+    function parseActive(value) {
+        const id = root.parseWindowIds(value || "")[0];
+        return id && id !== "0x0" ? root.normalizeId(id) : "";
+    }
+
+    // One window's part of the output, without the "@ " marker.
+    function parseWindow(section) {
+        const nl = section.indexOf("\n");
+        const props = root.parseProps(nl < 0 ? "" : section.slice(nl + 1));
+        const cls = root.parseStrings(props.WM_CLASS || "");
+        const state = props._NET_WM_STATE || "";
+        const desktop = parseInt(props._NET_WM_DESKTOP);
+        const geo = key => {
+            const m = section.match(new RegExp(key + ":\\s*(-?\\d+)"));
+            return m ? parseInt(m[1]) : 0;
+        };
+        return {
+            x: geo("Absolute upper-left X"),
+            y: geo("Absolute upper-left Y"),
+            width: geo("Width"),
+            height: geo("Height"),
+            viewable: section.indexOf("IsViewable") !== -1,
+            id: root.normalizeId(section.slice(0, nl < 0 ? undefined : nl).trim()),
+            desktop: isNaN(desktop) ? -1 : desktop,
+            instance: cls[0] || "",
+            cls: cls[1] || cls[0] || "",
+            title: root.parseStrings(props._NET_WM_NAME || "")[0] ?? root.parseStrings(props.WM_NAME || "")[0] ?? "",
+            fullscreen: state.indexOf("_NET_WM_STATE_FULLSCREEN") !== -1,
+            hidden: state.indexOf("_NET_WM_STATE_HIDDEN") !== -1
+        };
+    }
+
+    // After a focus change: `text` has only the windows it concerns.
+    function applyFocus(text, active) {
+        const read = {};
+        for (const section of text.split(/^@ /m).slice(1)) {
+            // Nothing after the marker: it closed meanwhile, and the client
+            // list change that follows removes it.
+            if (section.indexOf("\n_NET_WM_DESKTOP") === -1)
+                continue;
+            const win = root.parseWindow(section);
+            read[win.id] = win;
+        }
+        root.windows = root.windows.map(w => read[w.id] || w);
+        root.setActiveWindow(active);
+        root.changed();
+    }
+
     function applyRefresh(text) {
         const sections = text.split(/^@ /m);
         const rootProps = root.parseProps(sections[0] || "");
@@ -147,41 +246,10 @@ Singleton {
             });
         }
 
-        const windows = [];
-        for (let s = 1; s < sections.length; s++) {
-            const section = sections[s];
-            const nl = section.indexOf("\n");
-            const id = root.normalizeId(section.slice(0, nl < 0 ? undefined : nl).trim());
-            const props = root.parseProps(nl < 0 ? "" : section.slice(nl + 1));
-            const cls = root.parseStrings(props.WM_CLASS || "");
-            const title = root.parseStrings(props._NET_WM_NAME || "")[0] ?? root.parseStrings(props.WM_NAME || "")[0] ?? "";
-            const state = props._NET_WM_STATE || "";
-            const desktop = parseInt(props._NET_WM_DESKTOP);
-            const geo = key => {
-                const m = section.match(new RegExp(key + ":\\s*(-?\\d+)"));
-                return m ? parseInt(m[1]) : 0;
-            };
-            windows.push({
-                x: geo("Absolute upper-left X"),
-                y: geo("Absolute upper-left Y"),
-                width: geo("Width"),
-                height: geo("Height"),
-                viewable: section.indexOf("IsViewable") !== -1,
-                id: id,
-                desktop: isNaN(desktop) ? -1 : desktop,
-                instance: cls[0] || "",
-                cls: cls[1] || cls[0] || "",
-                title: title,
-                fullscreen: state.indexOf("_NET_WM_STATE_FULLSCREEN") !== -1,
-                hidden: state.indexOf("_NET_WM_STATE_HIDDEN") !== -1
-            });
-        }
-
-        const activeIds = root.parseWindowIds(rootProps._NET_ACTIVE_WINDOW || "");
-        const active = activeIds.length > 0 && activeIds[0] !== "0x0" ? root.normalizeId(activeIds[0]) : "";
+        const active = root.parseActive(rootProps._NET_ACTIVE_WINDOW);
 
         root.desktops = desktops;
-        root.windows = windows;
+        root.windows = sections.slice(1).map(root.parseWindow);
         root.currentDesktop = parseInt(rootProps._NET_CURRENT_DESKTOP);
         if (isNaN(root.currentDesktop))
             root.currentDesktop = -1;
@@ -214,7 +282,14 @@ Singleton {
         command: ["xprop", "-root", "-spy", "-notype"].concat(root.rootProps.split(" "))
         running: root.enabled
         stdout: SplitParser {
-            onRead: _ => refreshDebounce.restart()
+            onRead: line => {
+                const active = root.parseProps(line)._NET_ACTIVE_WINDOW;
+                if (active === undefined)
+                    root.readAll = true;
+                else
+                    root.nextActive = root.parseActive(active);
+                refreshDebounce.restart();
+            }
         }
         onExited: if (root.enabled) respawn.restart()
     }

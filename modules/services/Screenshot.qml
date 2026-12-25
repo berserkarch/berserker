@@ -135,6 +135,11 @@ QtObject {
     // Monitors and windows come from BerserkerctlService (X11Wm /
     // HyprlandWm), in logical coordinates.
     function fetchWindows() {
+        // Runs the callback right away outside X11
+        X11Wm.refreshAll(root._publishWindows);
+    }
+
+    function _publishWindows() {
         const monitors = (BerserkerctlService.monitors.values || []).map(m => ({
             id: m.id,
             name: m.name,

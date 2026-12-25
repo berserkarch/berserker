@@ -36,7 +36,7 @@ Mission Control-style workspace overview. Two layout modes: grid (default) and s
 
 - Window and workspace data come from `X11Wm` (EWMH via `xprop`/`xwininfo`), surfaced through `BerserkerctlService`; actions go through `xdotool`/`i3-msg`.
 - `ScreencopyView`, `ToplevelManager` and Hyprland handles are Wayland-only and must stay behind `!Platform.isX11`.
-- Previews are static: `X11WindowPreviews` grabs the screen with `maim` before the overview opens and after workspace switches, and each tile crops its window from the last grab (`~/.cache/berserker/x11-window-previews/`). Windows not seen since startup show their app icon. The window-preview performance setting turns it off.
+- Previews are static: `X11WindowPreviews` grabs the screen with `maim` right before the overview opens, and each tile crops its window from that grab. It is kept in `$XDG_RUNTIME_DIR/berserker-overview/` and deleted when the overview closes, because it can hold client data: never write it to disk or grab in the background. Windows on other workspaces show their app icon. The window-preview performance setting turns it off.
 - Workspace backgrounds use each monitor's wallpaper from `LocalWallpaper` (`wallpaperFor`).
 
 ## CONVENTIONS

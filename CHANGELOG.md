@@ -3,6 +3,24 @@
 All notable changes to Berserker are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.1] - Unreleased
+
+### Changed
+
+- X11: with many windows open, switching between them takes less work. Berserker
+  reads only the two windows involved instead of all of them.
+- Hack mode frees the dashboard's memory once it has been closed for 2 minutes.
+  The next time, it takes a moment longer to open.
+
+### Fixed
+
+- X11: Berserker no longer takes screenshots in the background for the overview.
+  Once you had opened the overview, every workspace switch saved one in
+  `~/.cache/berserker`. Now it takes one when the overview opens, keeps it in
+  memory only and deletes it when the overview closes. Windows on other
+  workspaces show their app icon instead of an older picture. The old
+  screenshots are deleted when the shell starts.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added
