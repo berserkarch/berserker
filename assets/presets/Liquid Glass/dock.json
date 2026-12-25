@@ -12,7 +12,6 @@
     "availableOnFullscreen": true,
     "showRunningIndicators": true,
     "showPinButton": true,
-    "showOverviewButton": true,
     "ignoredAppRegexes": [
         "quickshell.*",
         "xdg-desktop-portal.*"

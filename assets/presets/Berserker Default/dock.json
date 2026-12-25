@@ -15,7 +15,6 @@
     "position": "bottom",
     "screenList": [
     ],
-    "showOverviewButton": true,
     "showPinButton": true,
     "showRunningIndicators": true,
     "currentWorkspaceOnly": true,

@@ -526,17 +526,6 @@ Item {
                             }
                         }
 
-                        // Window Preview toggle
-                        ToggleRow {
-                            Layout.fillWidth: true
-                            label: I18n.t("performance.window_preview")
-                            description: I18n.t("system.performance.window_preview_desc")
-                            checked: Config.performance.windowPreview
-                            onToggled: checked => {
-                                Config.performance.windowPreview = checked;
-                            }
-                        }
-
                         // Wavy Line toggle
                         ToggleRow {
                             Layout.fillWidth: true

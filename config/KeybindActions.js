@@ -37,7 +37,6 @@ var ACTION_CATALOG = [
     { id: "berserker.tmux", label: "Open Tmux", category: "Berserker", dispatcher: "exec", argument: "berserker run tmux" },
     { id: "berserker.wallpapers", label: "Open Wallpapers", category: "Berserker", dispatcher: "exec", argument: "berserker run wallpapers" },
     { id: "berserker.config", label: "Open Settings", category: "Berserker", dispatcher: "exec", argument: "berserker run config" },
-    { id: "berserker.overview", label: "Open Overview", category: "Berserker", dispatcher: "exec", argument: "berserker run overview" },
     { id: "berserker.bar", label: "Toggle Bar", category: "Berserker", dispatcher: "exec", argument: "berserker toggle bar" },
     { id: "berserker.powermenu", label: "Open Power Menu", category: "Berserker", dispatcher: "exec", argument: "berserker run powermenu" },
     { id: "berserker.tools", label: "Open Tools", category: "Berserker", dispatcher: "exec", argument: "berserker run tools" },

@@ -16,9 +16,8 @@ What's still open after the first live Hyprland run (2026-12-19, Berserker
   lock and lock before suspend.
 - [x] **Tray**: icons show; check that their menus open on click.
 - [x] **Overview drag**: `hl.dsp.window.move({ x, y, window })` puts a
-  floating window at the given spot (passed on one monitor at 0,0). Still
-  to check: a real drag in the overview, and on a second monitor whether
-  the coordinates are global, as `HyprlandWm.pixelMove` assumes.
+  floating window at the given spot (passed on one monitor at 0,0). The
+  overview was removed in 0.5.0.
 - [x] **Multi-monitor and HiDPI**: each bar shows its monitor's workspace;
   sizes and screenshot crops are right on a scaled monitor. Only one
   1080p monitor at scale 1 has been tested.
@@ -47,7 +46,7 @@ What's still open after the first live Hyprland run (2026-12-19, Berserker
 ## Hyprland: keys
 
 - [x] Clipboard (`SUPER+V`): freed by the edition in 0.3.0.
-- [ ] Lock (`SUPER+L`), overview (`SUPER+Tab`) and tools (`SUPER+S`) have
+- [ ] Lock (`SUPER+L`) and tools (`SUPER+S`) have
   no key on the edition, because it already binds them and `ShellKeybinds`
   leaves bound keys alone. Pick other default keys, or have the edition
   free them (see below).
@@ -63,8 +62,7 @@ What's still open after the first live Hyprland run (2026-12-19, Berserker
 - [x] Publish `berserk-config-hyprland` 0.3.0 and `berserker` 0.2.2 to
   `berserkarch-core` (the edition needs `berserker>=0.2.1`). Published
   2026-12-19, with falconia 0.2.2, whose Hyprland choice installs them.
-- [ ] Decide which edition keys to give to Berserker (lock, overview,
-  tools).
+- [ ] Decide which edition keys to give to Berserker (lock, tools).
 - [ ] GPU video drivers (`intel-media-driver`, `libva-mesa-driver`) in the
   edition, for hardware-encoded screen recording.
 

@@ -650,10 +650,6 @@ Item {
                             sectionId: "workspaces"
                         }
                         SectionButton {
-                            text: I18n.t("settings.shell.overview")
-                            sectionId: "overview"
-                        }
-                        SectionButton {
                             text: I18n.t("settings.shell.dock")
                             sectionId: "dock"
                         }
@@ -1225,120 +1221,6 @@ Item {
                     }
 
                     // ═══════════════════════════════════════════════════════════════
-                    // OVERVIEW SECTION
-                    // ═══════════════════════════════════════════════════════════════
-                    ColumnLayout {
-                        visible: root.currentSection === "overview"
-                        Layout.fillWidth: true
-                        spacing: 8
-
-                        Text {
-                            text: I18n.t("settings.shell.overview")
-                            font.family: Config.theme.font
-                            font.pixelSize: Styling.fontSize(-1)
-                            font.weight: Font.Medium
-                            color: Colors.overSurfaceVariant
-                            Layout.bottomMargin: -4
-                        }
-
-                        NumberInputRow {
-                            label: I18n.t("shell.overview.rows")
-                            value: Config.overview.rows ?? 2
-                            minValue: 1
-                            maxValue: 5
-                            onValueEdited: newValue => {
-                                if (newValue !== Config.overview.rows) {
-                                    GlobalStates.markShellChanged();
-                                    Config.overview.rows = newValue;
-                                }
-                            }
-                        }
-
-                        NumberInputRow {
-                            label: I18n.t("shell.overview.columns")
-                            value: Config.overview.columns ?? 5
-                            minValue: 1
-                            maxValue: 10
-                            onValueEdited: newValue => {
-                                if (newValue !== Config.overview.columns) {
-                                    GlobalStates.markShellChanged();
-                                    Config.overview.columns = newValue;
-                                }
-                            }
-                        }
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-
-                            Text {
-                                text: I18n.t("shell.overview.scale")
-                                font.family: Config.theme.font
-                                font.pixelSize: Styling.fontSize(0)
-                                color: Colors.overBackground
-                                Layout.preferredWidth: 100
-                            }
-
-                            StyledSlider {
-                                id: overviewScaleSlider
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 20
-                                progressColor: Styling.srItem("overprimary")
-                                tooltipText: `${(value * 0.2).toFixed(2)}`
-                                scroll: true
-                                stepSize: 0.05  // 0.05 * 0.2 = 0.01 scale steps
-                                snapMode: "always"
-
-                                readonly property real configValue: (Config.overview.scale ?? 0.15) / 0.2
-
-                                onConfigValueChanged: {
-                                    if (Math.abs(value - configValue) > 0.001) {
-                                        value = configValue;
-                                    }
-                                }
-
-                                Component.onCompleted: value = configValue
-
-                                onValueChanged: {
-                                    let newScale = Math.round(value * 0.2 * 100) / 100;  // Round to 2 decimals
-                                    if (Math.abs(newScale - (Config.overview.scale ?? 0.15)) > 0.001) {
-                                        GlobalStates.markShellChanged();
-                                        Config.overview.scale = newScale;
-                                    }
-                                }
-                            }
-
-                            Text {
-                                text: ((Config.overview.scale ?? 0.15)).toFixed(2)
-                                font.family: Config.theme.font
-                                font.pixelSize: Styling.fontSize(0)
-                                color: Colors.overBackground
-                                horizontalAlignment: Text.AlignRight
-                                Layout.preferredWidth: 40
-                            }
-                        }
-
-                        NumberInputRow {
-                            label: I18n.t("shell.overview.workspace_spacing")
-                            value: Config.overview.workspaceSpacing ?? 4
-                            minValue: 0
-                            maxValue: 20
-                            suffix: "px"
-                            onValueEdited: newValue => {
-                                if (newValue !== Config.overview.workspaceSpacing) {
-                                    GlobalStates.markShellChanged();
-                                    Config.overview.workspaceSpacing = newValue;
-                                }
-                            }
-                        }
-                    }
-
-                    Separator {
-                        Layout.fillWidth: true
-                        visible: false
-                    }
-
-                    // ═══════════════════════════════════════════════════════════════
                     // DOCK SECTION
                     // ═══════════════════════════════════════════════════════════════
                     ColumnLayout {
@@ -1571,17 +1453,6 @@ Item {
                             }
                         }
 
-                        ToggleRow {
-                            label: I18n.t("shell.show_overview_button")
-                            visible: (Config.dock.theme ?? "default") !== "integrated"
-                            checked: Config.dock.showOverviewButton ?? true
-                            onToggled: value => {
-                                if (value !== Config.dock.showOverviewButton) {
-                                    GlobalStates.markShellChanged();
-                                    Config.dock.showOverviewButton = value;
-                                }
-                            }
-                        }
 
                         ToggleRow {
                             label: I18n.t("shell.dock.current_workspace_only")

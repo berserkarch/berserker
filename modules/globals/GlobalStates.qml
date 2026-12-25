@@ -179,7 +179,7 @@ Singleton {
 
     function getNotchOpen(screenName) {
         let visibilities = Visibilities.getForScreen(screenName);
-        return visibilities.launcher || visibilities.dashboard || visibilities.overview || visibilities.presets;
+        return visibilities.launcher || visibilities.dashboard || visibilities.presets;
     }
 
     function getActiveLauncher() {
@@ -192,11 +192,6 @@ Singleton {
         return active ? active.dashboard : false;
     }
 
-    function getActiveOverview() {
-        let active = Visibilities.getForActive();
-        return active ? active.overview : false;
-    }
-
     function getActivePresets() {
         let active = Visibilities.getForActive();
         return active ? active.presets : false;
@@ -204,12 +199,11 @@ Singleton {
 
     function getActiveNotchOpen() {
         let active = Visibilities.getForActive();
-        return active ? (active.launcher || active.dashboard || active.overview) : false;
+        return active ? (active.launcher || active.dashboard) : false;
     }
 
     // Legacy properties for backward compatibility - use active screen
     readonly property bool notchOpen: getActiveNotchOpen()
-    readonly property bool overviewOpen: getActiveOverview()
     readonly property bool presetsOpen: getActivePresets()
     readonly property bool launcherOpen: getActiveLauncher()
     readonly property bool dashboardOpen: getActiveDashboard()
@@ -399,8 +393,7 @@ Singleton {
         "bar": ["position", "launcherIcon", "launcherIconTint", "launcherIconFullTint", "launcherIconSize", "enableFirefoxPlayer", "screenList", "frameEnabled", "frameThickness", "pinnedOnStartup", "hoverToReveal", "hoverRegionHeight", "showPinButton", "availableOnFullscreen", "pillStyle", "use12hFormat", "containBar", "keepBarShadow", "keepBarBorder"],
         "notch": ["theme", "position", "hoverRegionHeight", "hoverToReveal", "keepHidden"],
         "workspaces": ["shown", "showAppIcons", "alwaysShowNumbers", "showNumbers", "dynamic"],
-        "overview": ["rows", "columns", "scale", "workspaceSpacing"],
-        "dock": ["enabled", "theme", "position", "height", "iconSize", "spacing", "margin", "hoverRegionHeight", "pinnedOnStartup", "hoverToReveal", "availableOnFullscreen", "showRunningIndicators", "showPinButton", "showOverviewButton", "screenList", "keepHidden"],
+        "dock": ["enabled", "theme", "position", "height", "iconSize", "spacing", "margin", "hoverRegionHeight", "pinnedOnStartup", "hoverToReveal", "availableOnFullscreen", "showRunningIndicators", "showPinButton", "screenList", "keepHidden"],
         "lockscreen": ["position"],
         "desktop": ["enabled", "iconSize", "spacingVertical", "textColor"],
         "system": ["idle", "ocr"]
@@ -486,7 +479,6 @@ Singleton {
             Config.saveBar();
             Config.saveNotch();
             Config.saveWorkspaces();
-            Config.saveOverview();
             Config.saveDock();
             Config.saveLockscreen();
             Config.saveDesktop();

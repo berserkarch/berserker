@@ -68,7 +68,8 @@ Tested in the VM and published. Needs `berserker` 0.2.3.
 - [x] Skel shortcuts freed for Berserker: `Super+D` (was xfwm4 show
       desktop; Berserker's dashboard), `Super+T` (was kitty, also on
       `Super+Return`; Berserker's tmux), `Super+Tab` (was xfwm4 switch
-      window, also on `Alt+Tab`; Berserker's overview). Existing users keep
+      window, also on `Alt+Tab`; Berserker's overview until 0.5.0, now
+      free). Existing users keep
       theirs: Berserker skips those keys there and says so in Settings > Binds.
 - [x] Launcher key (tap of Super): a bare `Super_L` shortcut stops xfwm4's
       `Super+<key>` shortcuts (seen live), so Berserker runs `xcape`

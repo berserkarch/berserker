@@ -53,13 +53,6 @@ QtObject {
             case "dashboard-controls": toggleSettings(); break;
 
             // System
-            case "overview":
-                if (BerserkerctlService.nativeOverviewSupported) {
-                    BerserkerctlService.dispatch("overview toggle");
-                } else {
-                    toggleSimpleModule("overview");
-                }
-                break;
             case "powermenu": toggleSimpleModule("powermenu"); break;
             case "nightlight": NightLightClient.toggle(); break;
             case "caffeine": CaffeineClient.toggle(); break;

@@ -480,62 +480,6 @@ Item {
                         dockPosition: "bottom"
                     }
                 }
-
-                Loader {
-                    active: Config.dock?.showOverviewButton ?? true
-                    visible: active
-                    Layout.alignment: Qt.AlignVCenter
-
-                    sourceComponent: Separator {
-                        vert: true
-                        implicitHeight: (Config.dock?.iconSize ?? 40) * 0.6
-                    }
-                }
-
-                Loader {
-                    active: Config.dock?.showOverviewButton ?? true
-                    visible: active
-                    Layout.alignment: Qt.AlignVCenter
-
-                    sourceComponent: Button {
-                        id: overviewButton
-                        implicitWidth: 32
-                        implicitHeight: 32
-
-                        background: StyledRect {
-                            visible: overviewButton.hovered
-                            variant: "focus"
-                            radius: Styling.radius(-2)
-                            enableShadow: false
-                            enableBorder: false
-                        }
-
-                        contentItem: Text {
-                            text: Icons.overview
-                            font.family: Icons.font
-                            font.pixelSize: 18
-                            color: Colors.overBackground
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-
-                        onClicked: {
-                            if (BerserkerctlService.nativeOverviewSupported) {
-                                BerserkerctlService.dispatch("overview toggle");
-                                return;
-                            }
-                            let visibilities = Visibilities.getForScreen(root.screen.name);
-                            if (visibilities) {
-                                visibilities.overview = !visibilities.overview;
-                            }
-                        }
-
-                        StyledToolTip {
-                            show: overviewButton.hovered
-                            tooltipText: I18n.t("bar.tooltip.overview")
-                        }
-                    }
-                }
             }
 
             // Vertical layout
@@ -616,62 +560,6 @@ Item {
                         appToplevel: modelData
                         Layout.alignment: Qt.AlignHCenter
                         dockPosition: root.position
-                    }
-                }
-
-                Loader {
-                    active: Config.dock?.showOverviewButton ?? true
-                    visible: active
-                    Layout.alignment: Qt.AlignHCenter
-
-                    sourceComponent: Separator {
-                        vert: false
-                        implicitWidth: (Config.dock?.iconSize ?? 40) * 0.6
-                    }
-                }
-
-                Loader {
-                    active: Config.dock?.showOverviewButton ?? true
-                    visible: active
-                    Layout.alignment: Qt.AlignHCenter
-
-                    sourceComponent: Button {
-                        id: overviewButtonV
-                        implicitWidth: 32
-                        implicitHeight: 32
-
-                        background: StyledRect {
-                            visible: overviewButtonV.hovered
-                            variant: "focus"
-                            radius: Styling.radius(-2)
-                            enableShadow: false
-                            enableBorder: false
-                        }
-
-                        contentItem: Text {
-                            text: Icons.overview
-                            font.family: Icons.font
-                            font.pixelSize: 18
-                            color: Colors.overBackground
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-
-                        onClicked: {
-                            if (BerserkerctlService.nativeOverviewSupported) {
-                                BerserkerctlService.dispatch("overview toggle");
-                                return;
-                            }
-                            let visibilities = Visibilities.getForScreen(root.screen.name);
-                            if (visibilities) {
-                                visibilities.overview = !visibilities.overview;
-                            }
-                        }
-
-                        StyledToolTip {
-                            show: overviewButtonV.hovered
-                            tooltipText: I18n.t("bar.tooltip.overview")
-                        }
                     }
                 }
             }

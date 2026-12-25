@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 
-// The wallpaper as a still image inside the shell (lock screen, overview
-// workspaces). The desktop wallpaper itself is drawn by feh or awww; for an
+// The wallpaper as a still image inside the shell (lock screen). The desktop wallpaper itself is drawn by feh or awww; for an
 // animated GIF, callers pass the still frame from
 // wallpaperManager.getLockscreenFramePath().
 Item {

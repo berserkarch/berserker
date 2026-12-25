@@ -33,12 +33,6 @@ Item {
 
         onClicked: {
             if (Visibilities.currentActiveModule === "dashboard") {
-                if (BerserkerctlService.nativeOverviewSupported) {
-                    BerserkerctlService.dispatch("overview toggle");
-                } else {
-                    Visibilities.setActiveModule("overview");
-                }
-            } else if (Visibilities.currentActiveModule === "overview") {
                 GlobalStates.launcherCurrentTab = 0;
                 Visibilities.setActiveModule("launcher");
             } else if (Visibilities.currentActiveModule === "launcher") {

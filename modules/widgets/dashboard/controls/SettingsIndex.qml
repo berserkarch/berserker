@@ -71,7 +71,6 @@ QtObject {
         { label: I18n.t("settings.binds.tmux"), keywords: "terminal shortcut", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.keyboard, isIcon: true },
         { label: I18n.t("settings.binds.wallpapers"), keywords: "background shortcut super comma", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.keyboard, isIcon: true },
         { label: I18n.t("settings.binds.notes"), keywords: "note shortcut super n", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.keyboard, isIcon: true },
-        { label: I18n.t("settings.binds.overview"), keywords: "workspace shortcut super tab", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.keyboard, isIcon: true },
         { label: I18n.t("settings.binds.powermenu"), keywords: "logout shutdown shortcut super backspace", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.power, isIcon: true },
         { label: I18n.t("settings.binds.settings"), keywords: "config preferences shortcut", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.gear, isIcon: true },
         { label: I18n.t("settings.binds.lockscreen"), keywords: "lock security shortcut", section: 6, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.berserker"), icon: Icons.lock, isIcon: true },
@@ -101,7 +100,6 @@ QtObject {
         // System > Performance
         { label: I18n.t("settings.system.battery_low_threshold"), keywords: "battery low alert notification percentage charge", section: 7, subSection: "performance", subLabel: I18n.t("settings.system") + " > " + I18n.t("settings.system.performance"), icon: Icons.batteryLow, isIcon: true },
         { label: I18n.t("settings.system.blur_transition"), keywords: "animation speed performance effect", section: 7, subSection: "performance", subLabel: I18n.t("settings.system") + " > " + I18n.t("settings.system.performance"), icon: Icons.lightning, isIcon: true },
-        { label: I18n.t("settings.system.window_preview"), keywords: "thumbnail overview alt-tab", section: 7, subSection: "performance", subLabel: I18n.t("settings.system") + " > " + I18n.t("settings.system.performance"), icon: Icons.windowsLogo, isIcon: true },
         { label: I18n.t("settings.system.wavy_line"), keywords: "animated wave effect performance", section: 7, subSection: "performance", subLabel: I18n.t("settings.system") + " > " + I18n.t("settings.system.performance"), icon: Icons.lightning, isIcon: true },
         { label: I18n.t("settings.system.pause_wallpapers_fullscreen"), keywords: "wallpaper video animated fullscreen hack mode pause performance", section: 7, subSection: "performance", subLabel: I18n.t("settings.system") + " > " + I18n.t("settings.system.performance"), icon: Icons.lightning, isIcon: true },
 
@@ -167,7 +165,6 @@ QtObject {
         { label: I18n.t("settings.shell.show_pin_button"), keywords: "toggle pin unpin", section: 9, subSection: "bar", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.bar"), icon: Icons.layout, isIcon: true },
         { label: I18n.t("settings.shell.available_on_fullscreen"), keywords: "overlay game video", section: 9, subSection: "bar", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.bar"), icon: Icons.layout, isIcon: true },
         { label: I18n.t("settings.shell.show_running_indicators"), keywords: "dots active apps", section: 9, subSection: "bar", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.bar"), icon: Icons.layout, isIcon: true },
-        { label: I18n.t("settings.shell.show_overview_button"), keywords: "workspace switcher", section: 9, subSection: "bar", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.bar"), icon: Icons.layout, isIcon: true },
         { label: I18n.t("settings.shell.bar_screens"), keywords: "monitor display eDP", section: 9, subSection: "bar", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.bar"), icon: Icons.layout, isIcon: true },
 
         // Berserker > Notch
@@ -181,12 +178,6 @@ QtObject {
         { label: I18n.t("settings.shell.show_numbers"), keywords: "workspace label index", section: 9, subSection: "workspaces", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.workspaces"), icon: Icons.squaresFour, isIcon: true },
         { label: I18n.t("settings.shell.dynamic_workspaces"), keywords: "auto add remove flexible", section: 9, subSection: "workspaces", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.workspaces"), icon: Icons.squaresFour, isIcon: true },
 
-        // Berserker > Overview
-        { label: I18n.t("settings.shell.overview_entry"), keywords: "expose mission control windows", section: 9, subSection: "overview", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.overview"), icon: Icons.squaresFour, isIcon: true },
-        { label: I18n.t("settings.shell.overview_rows"), keywords: "grid layout vertical", section: 9, subSection: "overview", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.overview"), icon: Icons.squaresFour, isIcon: true },
-        { label: I18n.t("settings.shell.overview_columns"), keywords: "grid layout horizontal", section: 9, subSection: "overview", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.overview"), icon: Icons.squaresFour, isIcon: true },
-        { label: I18n.t("settings.shell.overview_scale"), keywords: "zoom size preview", section: 9, subSection: "overview", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.overview"), icon: Icons.squaresFour, isIcon: true },
-        { label: I18n.t("settings.shell.overview_workspace_spacing"), keywords: "gap margin distance", section: 9, subSection: "overview", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.overview"), icon: Icons.squaresFour, isIcon: true },
 
         // Berserker > Dock
         { label: I18n.t("settings.shell.dock_entry"), keywords: "taskbar launcher apps favorites", section: 9, subSection: "dock", subLabel: I18n.t("settings.berserker") + " > " + I18n.t("settings.shell.dock"), icon: Icons.layout, isIcon: true },

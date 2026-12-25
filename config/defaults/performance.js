@@ -2,7 +2,6 @@
 
 var data = {
     "blurTransition": true,
-    "windowPreview": true,
     "wavyLine": true,
     "rotateCoverArt": true,
     "pauseWallpapersOnFullscreen": true,

@@ -9,7 +9,6 @@ import qs.modules.services as Services
 import "defaults/theme.js" as ThemeDefaults
 import "defaults/bar.js" as BarDefaults
 import "defaults/workspaces.js" as WorkspacesDefaults
-import "defaults/overview.js" as OverviewDefaults
 import "defaults/notch.js" as NotchDefaults
 import "defaults/compositor.js" as CompositorDefaults
 import "KeybindActions.js" as KeybindActions
@@ -44,7 +43,6 @@ Singleton {
     property bool themeReady: false
     property bool barReady: false
     property bool workspacesReady: false
-    property bool overviewReady: false
     property bool notchReady: false
     property bool compositorReady: false
     property bool performanceReady: false
@@ -57,7 +55,7 @@ Singleton {
     property bool generalReady: false
     property bool keybindsInitialLoadComplete: false
 
-    property bool initialLoadComplete: themeReady && barReady && workspacesReady && overviewReady && notchReady && compositorReady && performanceReady && weatherReady && desktopReady && lockscreenReady && prefixReady && systemReady && dockReady && generalReady
+    property bool initialLoadComplete: themeReady && barReady && workspacesReady && notchReady && compositorReady && performanceReady && weatherReady && desktopReady && lockscreenReady && prefixReady && systemReady && dockReady && generalReady
 
     // Compatibility aliases
     property alias loader: themeLoader
@@ -76,7 +74,7 @@ Singleton {
     }
 
     function copyPresetConfigs() {
-        const modules = ["theme", "bar", "workspaces", "overview", "notch", "compositor", "performance", "desktop", "lockscreen", "dock", "system"];
+        const modules = ["theme", "bar", "workspaces", "notch", "compositor", "performance", "desktop", "lockscreen", "dock", "system"];
         for (var i = 0; i < modules.length; i++) {
             const fileName = modules[i] + ".json";
             try {
@@ -632,50 +630,6 @@ Singleton {
     }
 
     // ============================================
-    // OVERVIEW MODULE
-    // ============================================
-    FileView {
-        id: overviewLoader
-        path: root.configDir + "/overview.json"
-        atomicWrites: true
-        watchChanges: true
-        onLoaded: {
-            if (!root.overviewReady) {
-                validateModule("overview", overviewLoader, OverviewDefaults.data, () => {
-                    root.overviewReady = true;
-                });
-            }
-        }
-        onLoadFailed: error => {
-            if (error === FileViewError.FileNotFound && !root.overviewReady) {
-                handleMissingConfig("overview", overviewLoader, OverviewDefaults.data, () => {
-                    root.overviewReady = true;
-                });
-            }
-        }
-        onSaved: root.presetModuleChanged()
-        onFileChanged: {
-            root.presetModuleChanged();
-            root.pauseAutoSave = true;
-            reload();
-            root.pauseAutoSave = false;
-        }
-        onPathChanged: reload()
-        onAdapterUpdated: {
-            if (root.overviewReady && !root.pauseAutoSave) {
-                overviewLoader.writeAdapter();
-            }
-        }
-
-        adapter: JsonAdapter {
-            property int rows: 2
-            property int columns: 5
-            property real scale: 0.1
-            property real workspaceSpacing: 4
-        }
-    }
-
-    // ============================================
     // NOTCH MODULE
     // ============================================
     FileView {
@@ -845,7 +799,6 @@ Singleton {
 
         adapter: JsonAdapter {
             property bool blurTransition: true
-            property bool windowPreview: true
             property bool wavyLine: true
             property bool rotateCoverArt: true
             property bool pauseWallpapersOnFullscreen: true
@@ -936,7 +889,6 @@ Singleton {
             property int iconSize: 40
             property int spacingVertical: 16
             property string textColor: "overBackground"
-            property bool blurWallpaperOnOverview: true
         }
     }
 
@@ -1163,7 +1115,6 @@ Singleton {
             property bool availableOnFullscreen: false
             property bool showRunningIndicators: true
             property bool showPinButton: true
-            property bool showOverviewButton: true
             property bool currentWorkspaceOnly: true
             property list<string> ignoredAppRegexes: ["quickshell.*", "xdg-desktop-portal.*"]
             property list<string> screenList: []
@@ -1392,7 +1343,7 @@ Singleton {
             }
 
             // Check system binds
-            const systemKeys = ["overview", "powermenu", "config", "lockscreen", "tools", "screenshot", "screenrecord", "lens", "reload", "quit", "bar"];
+            const systemKeys = ["powermenu", "config", "lockscreen", "tools", "screenshot", "screenrecord", "lens", "reload", "quit", "bar"];
             for (const key of systemKeys) {
                 if (!current.berserker.system[key] && adapter.berserker.system && adapter.berserker.system[key]) {
                     console.log("Adding missing system bind:", key);
@@ -1557,11 +1508,6 @@ Singleton {
                     property string key: "L"
                     property var action: ({ "id": "system.lock", "args": {} })
                 }
-                property JsonObject overview: JsonObject {
-                    property list<string> modifiers: ["SUPER"]
-                    property string key: "TAB"
-                    property var action: ({ "id": "berserker.overview", "args": {} })
-                }
                 property JsonObject powermenu: JsonObject {
                     property list<string> modifiers: ["SUPER"]
                     property string key: "BACKSPACE"
@@ -1618,7 +1564,6 @@ Singleton {
                 "system": {
                     "config": { "modifiers": ["SUPER", "SHIFT"], "key": "C", "action": { "id": "berserker.config", "args": {} } },
                     "lockscreen": { "modifiers": ["SUPER"], "key": "L", "action": { "id": "system.lock", "args": {} } },
-                    "overview": { "modifiers": ["SUPER"], "key": "TAB", "action": { "id": "berserker.overview", "args": {} } },
                     "powermenu": { "modifiers": ["SUPER"], "key": "BACKSPACE", "action": { "id": "berserker.powermenu", "args": {} } },
                     "tools": { "modifiers": ["SUPER"], "key": "S", "action": { "id": "berserker.tools", "args": {} } },
                     "screenshot": { "modifiers": ["SUPER", "SHIFT"], "key": "S", "action": { "id": "berserker.screenshot", "args": {} } },
@@ -3489,7 +3434,6 @@ Singleton {
             theme: ThemeDefaults.data,
             bar: BarDefaults.data,
             workspaces: WorkspacesDefaults.data,
-            overview: OverviewDefaults.data,
             notch: NotchDefaults.data,
             compositor: CompositorDefaults.data,
             performance: PerformanceDefaults.data,
@@ -3619,9 +3563,6 @@ Singleton {
     // Workspace configuration
     property QtObject workspaces: workspacesLoader.adapter
 
-    // Overview configuration
-    property QtObject overview: overviewLoader.adapter
-
     // Notch configuration
     property QtObject notch: notchLoader.adapter
     property string notchTheme: notch.theme
@@ -3698,9 +3639,6 @@ Singleton {
     }
     function saveWorkspaces() {
         workspacesLoader.writeAdapter();
-    }
-    function saveOverview() {
-        overviewLoader.writeAdapter();
     }
     function saveNotch() {
         notchLoader.writeAdapter();

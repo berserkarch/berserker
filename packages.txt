@@ -29,7 +29,7 @@ ttf-nerd-fonts-symbols-mono # extra symbols (Symbols Nerd Font Mono)
 
 # --- X11 (berserker-x11): window manager integration -----------------------
 xorg-xprop                  # read EWMH state: workspaces, windows, titles
-xorg-xwininfo               # window geometry for the overview
+xorg-xwininfo               # window positions, for window screenshots and recordings
 xdotool                     # focus, workspace switching, window actions
 wmctrl                      # closing windows and fullscreen on non-i3 WMs
 xorg-xset                   # caffeine (screen blanking / DPMS) and screen off

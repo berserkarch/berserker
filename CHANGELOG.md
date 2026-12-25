@@ -3,7 +3,16 @@
 All notable changes to Berserker are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.4.1] - Unreleased
+## [0.5.0] - Unreleased
+
+### Removed
+
+- **The workspace overview**, with its dock button, its settings, the Window
+  Preview setting, its shortcut and `berserker run overview`. The window
+  managers already cover it, and on X11 it needed screenshots of your windows.
+  Old config files and presets still load. Super+Tab is free on XFCE; on i3 and
+  Hyprland it still goes to the previous workspace. Clicking your name in the
+  notch goes from the dashboard to the launcher.
 
 ### Changed
 
@@ -12,14 +21,11 @@ All notable changes to Berserker are listed here. The format follows
 - Hack mode frees the dashboard's memory once it has been closed for 2 minutes.
   The next time, it takes a moment longer to open.
 
-### Fixed
+### Security
 
-- X11: Berserker no longer takes screenshots in the background for the overview.
-  Once you had opened the overview, every workspace switch saved one in
-  `~/.cache/berserker`. Now it takes one when the overview opens, keeps it in
-  memory only and deletes it when the overview closes. Windows on other
-  workspaces show their app icon instead of an older picture. The old
-  screenshots are deleted when the shell starts.
+- X11: once you had opened the overview, every workspace switch saved a
+  screenshot in `~/.cache/berserker`. That is gone with the overview, and the
+  screenshots already there are deleted when the shell starts.
 
 ## [0.4.0] - 2026-12-24
 

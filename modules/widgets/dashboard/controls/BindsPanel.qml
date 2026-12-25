@@ -403,7 +403,7 @@ Item {
 
         // System binds
         if (berserker.system) {
-            const systemKeys = ["overview", "powermenu", "config", "lockscreen", "tools", "screenshot", "screenrecord", "lens", "reload", "quit", "bar"];
+            const systemKeys = ["powermenu", "config", "lockscreen", "tools", "screenshot", "screenrecord", "lens", "reload", "quit", "bar"];
             for (const key of systemKeys) {
                 if (berserker.system[key]) {
                     binds.push({

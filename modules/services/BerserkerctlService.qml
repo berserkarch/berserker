@@ -14,11 +14,6 @@ Singleton {
     // Window manager state for the shell: X11Wm on X11, HyprlandWm on
     // Hyprland, both mapped to the same clients / workspaces / monitors.
 
-    // Neither i3 nor Hyprland has an overview of its own: the shell's
-    // overview is used.
-    property bool overviewOpen: false
-    readonly property bool nativeOverviewSupported: false
-
     // "hyprland", or the X11 window manager's name ("i3", ...).
     property string compositorName: ""
 
@@ -115,8 +110,7 @@ Singleton {
             Quickshell.execDetached(["sh", "-c", rawArgs]);
             break;
         default:
-            // Hyprland-only actions (overview, movewindowpixel, ...) have
-            // no generic X11 equivalent.
+            // Hyprland-only actions have no generic X11 equivalent.
             break;
         }
     }
@@ -179,7 +173,6 @@ Singleton {
                 x: m.x,
                 y: m.y,
                 transform: 0,
-                overviewOpen: false,
                 activeWorkspace: ref(visibleWs),
                 visibleWorkspace: ref(visibleWs)
             };

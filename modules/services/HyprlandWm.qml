@@ -9,7 +9,7 @@ import qs.modules.globals
 // Window manager state for Hyprland, read through Quickshell.Hyprland (its
 // IPC sockets). The Hyprland counterpart of X11Wm: snapshot() returns the
 // windows, workspaces and monitors in the shapes BerserkerctlService builds
-// on X11, so the bar, dock and overview work unchanged. Actions go through
+// on X11, so the bar and dock work unchanged. Actions go through
 // Hyprland.dispatch, in the Lua form when Hyprland runs a Lua config.
 Singleton {
     id: root
@@ -140,7 +140,6 @@ Singleton {
             x: mon.x,
             y: mon.y,
             transform: transform,
-            overviewOpen: false,
             activeWorkspace: root.workspaceRef(mon.activeWorkspace),
             visibleWorkspace: root.workspaceRef(mon.activeWorkspace)
         };
@@ -228,9 +227,6 @@ Singleton {
             Quickshell.execDetached(["sh", "-c", args]);
             return;
         }
-        // Hyprland has no overview of its own; the shell's is used.
-        if (action === "overview")
-            return;
         if (!Hyprland.usingLua) {
             Hyprland.dispatch(c);
             return;
@@ -257,24 +253,6 @@ Singleton {
         return target ? ", window = " + root.luaString(target) : "";
     }
 
-    // "exact 50% 30%, address:0x..." to global layout pixels. Percentages
-    // are of the window's monitor, as in the classic dispatcher.
-    function pixelMove(args) {
-        const m = String(args).match(/^exact\s+(-?[\d.]+)(%?)\s+(-?[\d.]+)(%?)/);
-        if (!m)
-            return "";
-        const address = root.windowTarget(args).replace(/^address:/, "");
-        const toplevel = Hyprland.toplevels.values.find(t => root.addressOf(t) === address);
-        const mon = toplevel && toplevel.monitor ? root.monitorState(toplevel.monitor) : null;
-        const axis = (value, percent, origin, size) => {
-            const v = parseFloat(value);
-            return Math.round(percent && mon ? origin + v * size / 100 : v);
-        };
-        const x = axis(m[1], m[2] === "%", mon ? mon.x : 0, mon ? mon.logicalWidth : 0);
-        const y = axis(m[3], m[4] === "%", mon ? mon.y : 0, mon ? mon.logicalHeight : 0);
-        return "hl.dsp.window.move({ x = " + x + ", y = " + y + root.windowField(args) + " })";
-    }
-
     function luaFor(action, args) {
         switch (action) {
         case "workspace":
@@ -292,8 +270,6 @@ Singleton {
             const follow = action === "movetoworkspacesilent" ? ", follow = false" : "";
             return "hl.dsp.window.move({ workspace = " + root.luaString(workspace) + follow + root.windowField(args) + " })";
         }
-        case "movewindowpixel":
-            return root.pixelMove(args);
         case "focusmonitor":
             return "hl.dsp.focus({ monitor = " + root.luaString(args) + " })";
         case "togglespecialworkspace":

@@ -86,8 +86,8 @@ Singleton {
         return root.thumbDir + "/" + Qt.md5(path) + ".jpg";
     }
 
-    // Still frame of the wallpaper, used by the lock screen, the overview's
-    // workspace backgrounds and the players' blurred backdrop. Static images
+    // Still frame of the wallpaper, used by the lock screen and the players'
+    // blurred backdrop. Static images
     // are their own frame; for a GIF (Hyprland only: awww animates it) the
     // cached scan thumbnail stands in.
     function getLockscreenFramePath(path) {

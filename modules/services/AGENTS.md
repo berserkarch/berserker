@@ -28,7 +28,6 @@ Backend singletons bridging Wayland protocols, X11 tools (nmcli, upower, wpctl, 
 | **Standalone: clipboard** | `LocalClipboard.qml` | History; X11 `xclip` + `clipnotify`, Hyprland `wl-paste --watch` + `wl-copy` |
 | **Standalone: notifications** | `LocalNotifications.qml` | Takes over the notification bus from dunst/mako; leaves another Quickshell alone, but waits up to 3 s for a restarting one to let go |
 | **Standalone: screenshots** | `LocalScreenshot.qml` | X11 `maim`, Hyprland `grim`; frozen-frame crops with ImageMagick |
-| **X11: previews** | `X11WindowPreviews.qml` | Overview window grabs |
 | **Standalone: wallpaper** | `LocalWallpaper.qml` | X11 `feh`, XFCE xfdesktop (`xfconf-query -c xfce4-desktop`), Hyprland `awww`; `theme.x11WallpaperDirs`; per-monitor wallpapers (`perScreenWallpapers`: feh's one-file-per-Xinerama-monitor, `awww img -o`); GIFs on Hyprland only; wallpaper colours with `matugen` when no preset is set |
 | **Standalone: recording** | `LocalRecorder.qml` | `gpu-screen-recorder` (`-fallback-cpu-encoding yes` without VA-API); X11 records the focused window where Wayland uses the portal |
 | **Standalone: OCR / QR** | `LocalOcr.qml` | `tesseract` and `zbarimg` on a region grabbed by `LocalScreenshot` |

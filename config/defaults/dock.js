@@ -14,7 +14,6 @@ var data = {
     "availableOnFullscreen": false,
     "showRunningIndicators": true,
     "showPinButton": true,
-    "showOverviewButton": true,
     "currentWorkspaceOnly": true,
     "ignoredAppRegexes": [
         "quickshell.*",

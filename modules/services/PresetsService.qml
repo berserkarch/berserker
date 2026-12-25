@@ -26,8 +26,9 @@ Singleton {
     // The config as the active preset was last applied or saved (see PresetSync.js)
     readonly property string baseDir: Platform.stateHome + "/berserker/preset-base"
 
-    // Files to exclude from presets (never saved, loaded, or shown)
-    readonly property var excludedFiles: ["system.json", "ai.json", "prefix.json", "weather.json"]
+    // Files to exclude from presets (never saved, loaded, or shown). Older
+    // presets still hold ai.json and overview.json.
+    readonly property var excludedFiles: ["system.json", "ai.json", "overview.json", "prefix.json", "weather.json"]
 
     // Signal when presets change
     signal presetsUpdated()

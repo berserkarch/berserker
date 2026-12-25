@@ -8,7 +8,7 @@
 // shipped preset differs from the base: a package update changed it.
 
 // Config files a preset holds
-var MODULES = ["theme", "bar", "workspaces", "overview", "notch", "compositor", "performance", "desktop", "lockscreen", "dock"];
+var MODULES = ["theme", "bar", "workspaces", "notch", "compositor", "performance", "desktop", "lockscreen", "dock"];
 
 var DEFAULT_PRESET = "Berserker Default";
 

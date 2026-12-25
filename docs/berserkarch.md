@@ -111,7 +111,7 @@ arrows (with Shift to move), Ctrl+h, v, f, w, e, a, r, Tab, 1–0 (with Shift),
 Shift+space/f/p/c/r/e/x, plus mic mute. The shell's i3 binds file leaves any
 key i3 already uses out (`modules/services/ShellKeybinds.qml` reads every
 loaded i3 file through `i3-msg -t get_config`), which on this config means
-the overview (Super+Tab), lock (Super+L) and settings (Super+Shift+C) keys.
+the lock (Super+L) and settings (Super+Shift+C) keys.
 
 ### The Hyprland edition (`berserk-config-hyprland`)
 
@@ -193,11 +193,11 @@ reasons.
 - Key conflicts. Berserker leaves out any key Hyprland already binds (read
   from `hyprctl binds -j`), which on this config means clipboard
   (`SUPER+V`, the `cliphist` picker), lock (`SUPER+L`,
-  focus right), overview (`SUPER+Tab`, previous workspace), tools
+  focus right), tools
   (`SUPER+S`, scratchpad), screenshot (`SUPER+Shift+S`, move to scratchpad)
   and the media, volume and brightness keys (bound to `wpctl`,
   `brightnessctl` and `playerctl` directly). Confirmed on a live session:
-  the conflict check works, but it leaves clipboard, lock, overview and
+  the conflict check works, but it leaves clipboard, lock and
   tools with no key. The edition should free some of these keys or give
   them to Berserker (open item in `TODO.md`).
 

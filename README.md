@@ -55,7 +55,6 @@ On both i3 and Hyprland:
 - **OSD** for volume and brightness, media controls
 - **Lock screen**, plus idle handling: dim, lock, screen off and suspend on
   idle, lock before suspend and on lid close; caffeine pauses all of it
-- **Workspace overview** with window previews
 - **Tools menu**: region screenshots, Google Lens search, screen recording,
   OCR, QR codes, colour picker and a webcam mirror
 - **Wallpapers** per monitor, with the colour scheme taken from the
@@ -168,7 +167,6 @@ manager's config.
 | Super+Shift+V | Clipboard history |
 | Super+Period / Super+Comma | Emoji picker / Wallpapers |
 | Super+T / Super+N | tmux sessions / Notes (launcher tabs) |
-| Super+Tab | Workspace overview |
 | Super+L | Lock screen |
 | Super+BackSpace | Power menu |
 | Super+Shift+C | Settings |
@@ -183,8 +181,8 @@ until you give them other ones in Settings > Binds:
 
 | Edition | Keys the edition keeps | Reach these from the bar or dashboard |
 |---------|------------------------|----------------------------------------|
-| i3 | Super+Tab, Super+L, Super+Shift+C | Overview, lock screen, settings |
-| Hyprland | Super+Tab, Super+L, Super+S, Super+Shift+S, media keys | Overview, lock screen, tools, region screenshot |
+| i3 | Super+L, Super+Shift+C | Lock screen, settings |
+| Hyprland | Super+L, Super+S, Super+Shift+S, media keys | Lock screen, tools, region screenshot |
 
 On Hyprland the edition binds the media, volume and brightness keys itself
 (`wpctl`, `brightnessctl`, `playerctl`); volume changes still show
@@ -197,7 +195,7 @@ On i3 and Hyprland, `berserker` takes these commands:
 | Command | Does |
 |---------|------|
 | `berserker` | Start the shell (once per session) |
-| `berserker run <command>` | Open a part of the shell: `launcher`, `dashboard`, `tools`, `screenshot`, `lens`, `clipboard`, `emoji`, `wallpapers`, `tmux`, `notes`, `overview`, `powermenu`, `config`, `brightness-up`, `brightness-down`, ... |
+| `berserker run <command>` | Open a part of the shell: `launcher`, `dashboard`, `tools`, `screenshot`, `lens`, `clipboard`, `emoji`, `wallpapers`, `tmux`, `notes`, `powermenu`, `config`, `brightness-up`, `brightness-down`, ... |
 | `berserker toggle bar` | Show or hide the bar |
 | `berserker lock` | Lock the screen |
 | `berserker reload` / `berserker quit` | Restart / stop the shell |
@@ -257,9 +255,7 @@ The features are the same on both; the tools behind them differ:
 
 On i3, the lock screen has a solid background with no blur, so it's instant
 in VMs; plain `i3lock` instead of `i3lock-color` gives a solid-colour lock.
-The overview shows a screenshot of each window taken when it was last on
-screen; windows not seen yet show their app icon. GIF wallpapers show only
-their first frame with `feh`.
+GIF wallpapers show only their first frame with `feh`.
 
 On Hyprland, Berserker needs neither `hyprlock` nor `hypridle`. Support was
 first run on a real Hyprland 0.57 session on 2026-12-19; the checklist is in

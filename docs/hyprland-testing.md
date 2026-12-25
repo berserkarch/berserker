@@ -68,8 +68,7 @@ the checklist below is enough.
 |---------|-------|----------------------|
 | Startup | One bar, dock and notch; no errors in the log (`qs log -p /usr/share/berserker`) | `Platform.isHyprland`, `backend/cmd/berserker/standalone.go` |
 | Workspaces | Bar shows Hyprland's workspaces, the active one highlighted; clicking switches; scrolling the bar moves relative | `HyprlandWm.qml` (`snapshot`, `dispatch`) |
-| Windows | Dock shows open apps and the focused one; overview lists windows per workspace with previews; closing and moving from the overview works | `HyprlandWm.qml`, `TaskbarApps.qml`, `WindowToplevel.qml` |
-| Overview drag | Dragging a floating window in the overview moves it to that spot | `HyprlandWm.pixelMove`: assumes `hl.dsp.window.move({ x, y })` takes global coordinates |
+| Windows | Dock shows open apps and the focused one | `HyprlandWm.qml`, `TaskbarApps.qml`, `WindowToplevel.qml` |
 | Multi-monitor | Each bar shows its own monitor's workspace; HiDPI sizes look right | `HyprlandWm.monitorState` (logical size from scale and transform) |
 | Notifications | `notify-send test` pops up in Berserker; no dunst running | `LocalNotifications.qml` |
 | Tray | Tray icons show and their menus open | `BerserkerctlSystemTray.qml` (Quickshell `SystemTray`) |
@@ -79,7 +78,7 @@ the checklist below is enough.
 | Screenshots | Region (on the frozen frame), window and full-screen shots; correct size on a scaled monitor; copied to the clipboard | `LocalScreenshot.qml` (`grim`, crop scaling), `Screenshot.qml` |
 | Wallpaper | Picking one in the Wallpapers tab sets it; Fill/Center/Scale work; it comes back after a restart | `LocalWallpaper.qml` (`awww`) |
 | Per-monitor wallpaper | With two monitors, the "this monitor" toggle gives the focused one its own wallpaper; turning it off brings back the shared one; `berserker wallpaper <file> -monitor <name>` works too | `LocalWallpaper.qml` (`awww img -o`) |
-| GIF wallpaper | GIFs in the wallpaper folder are listed (GIF filter); picking one animates it; the lock screen and overview show its still frame | `LocalWallpaper.qml` (`showsGifs`, `awww`) |
+| GIF wallpaper | GIFs in the wallpaper folder are listed (GIF filter); picking one animates it; the lock screen shows its still frame | `LocalWallpaper.qml` (`showsGifs`, `awww`) |
 | Night light | Turning it on tints the screen and changing the temperature applies; off restores | `LocalBackend.qml` (`hyprsunset`) |
 | Lock | Lock from the power menu, `SUPER+L` if bound, idle and before suspend; unlocking with the password works | `shell.qml` (`WlSessionLock`), `LockScreen.qml` |
 | Idle | Lock and screen-off after the configured times; caffeine and media playback prevent them | `IdleMonitor.qml` (Quickshell `IdleMonitor`), `IdleService.qml` |

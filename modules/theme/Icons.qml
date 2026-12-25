@@ -11,9 +11,6 @@ QtObject {
     }
     readonly property string font: phosphorLoader.status === FontLoader.Ready ? phosphorLoader.name : "Phosphor-Bold"
 
-    // Overview button
-    readonly property string overview: ""
-
     // Layouts
     readonly property string layout: ""
     readonly property string dwindle: ""

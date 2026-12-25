@@ -19,7 +19,7 @@ Singleton {
     property string lastFocusedScreen: ""
     property var contextMenu: null
     property bool playerMenuOpen: false
-    readonly property var moduleNames: ["launcher", "dashboard", "overview", "powermenu", "tools", "presets"]
+    readonly property var moduleNames: ["launcher", "dashboard", "powermenu", "tools", "presets"]
 
     // BarPopup registry keyed by groupId. Each entry is a list of
     // currently-open BarPopup instances belonging to that group.
@@ -168,20 +168,6 @@ Singleton {
     }
 
     function setActiveModule(moduleName) {
-        // X11 overview previews are screen grabs: take one while the
-        // windows are still uncovered, then open (~70ms). Skipped when
-        // another module is open, as it would show up in the grab.
-        if (moduleName === "overview" && currentActiveModule === "" && X11WindowPreviews.enabled) {
-            X11WindowPreviews.capture(() => root.applyActiveModule(moduleName));
-            return;
-        }
-        // No grab, but the tiles still need the windows' current positions
-        if (moduleName === "overview")
-            X11Wm.refreshAll();
-        applyActiveModule(moduleName);
-    }
-
-    function applyActiveModule(moduleName) {
         const focusedMonitor = BerserkerctlService.focusedMonitor;
         if (!focusedMonitor)
             return;
@@ -220,7 +206,6 @@ Singleton {
             property string screenName
             property bool launcher: false
             property bool dashboard: false
-            property bool overview: false
             property bool powermenu: false
             property bool tools: false
             property bool presets: false

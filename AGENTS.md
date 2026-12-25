@@ -29,7 +29,7 @@ reuse that name) and what follows for the shell.
   `xdotool`, `nmcli`, `playerctl`, `feh`, `xclip`, `xprintidle`. Berserker is the
   notification server (no dunst) and the locker (no xss-lock).
 - X11 code lives in `modules/services/X11*.qml` (`X11Wm`,
-  `X11WindowPreviews`, `X11Stacking`), the shared `Local*.qml` and
+  `X11Stacking`), the shared `Local*.qml` and
   `ShellKeybinds.qml` services and
   `LocalBackend.qml`, which answers every `BackendService` call by wrapping
   tools. There is no daemon: the Go daemon was removed.
@@ -112,12 +112,11 @@ Berserker is a highly customizable desktop shell built with Quickshell, for X11 
 │   ├── shell/            # UnifiedShellPanel + ReservationWindows + OSD
 │   ├── theme/            # Colors, Icons, Styling singletons + app generators
 │   ├── tools/            # Screenshot, screen recording, mirror, color picker
-│   └── widgets/          # Complex overlays: dashboard, launcher, overview, etc.
+│   └── widgets/          # Complex overlays: dashboard, launcher, etc.
 │       ├── config/       # Standalone settings window
 │       ├── dashboard/    # Main hub: controls, metrics, clipboard, notes
 │       ├── defaultview/  # Notch idle content (compact player, notification indicator)
 │       ├── launcher/     # App search + multi-tab launcher
-│       ├── overview/     # Mission Control workspace overview
 │       ├── powermenu/    # Lock, logout, shutdown actions
 │       ├── presets/      # Theme/layout preset switcher
 │       └── tools/        # Quick utility access (OCR, recording, etc.)
@@ -142,7 +141,6 @@ Berserker is a highly customizable desktop shell built with Quickshell, for X11 
 | **Launcher** | `modules/widgets/launcher/LauncherView.qml` | Unified search: apps, clipboard, emoji |
 | **Bar Layout** | `modules/bar/BarContent.qml` | Auto-hide, horizontal/vertical, widget groups |
 | **Notch** | `modules/notch/Notch.qml` | Dynamic island with StackView navigation |
-| **Overview** | `modules/widgets/overview/` | Mission Control workspace view |
 | **Lockscreen** | `modules/lockscreen/LockScreen.qml` (Wayland), `modules/services/LockscreenService.qml` (X11) | Wayland: PAM + `WlSessionLockSurface`. X11: `x11LockCommand()` builds the `i3lock-color` command from theme colours |
 | **Idle / sleep** | `modules/services/IdleService.qml`, `LocalBackend.qml` | X11: `xprintidle` steps, logind sleep inhibitor and `Lock` signal |
 | **i3 / Hyprland / XFCE binds** | `modules/services/ShellKeybinds.qml`, `config/KeybindActions.js` | Writes `~/.config/berserker/i3-binds.conf` or `hyprland.lua` (`hl.bind`), or on XFCE xfconf `/commands/custom/*` entries marked `berserker-bind`; skips keys the WM already binds |
@@ -216,7 +214,7 @@ make pkg
 - Large files (>1000 lines): `ClipboardTab`, `NotesTab`, `TmuxTab`, `BindsPanel`, `ShellPanel`, `PresetsTab`, `ThemePanel`, `LauncherView`.
 - The `qs.` import prefix is a Quickshell VFS construct, not a physical directory.
 - `screenshotToolMode` in `GlobalStates.qml` is **DEPRECATED**.
-- The AI assistant (sidebar, providers, API key store) was removed on purpose; don't bring it back.
+- The AI assistant (sidebar, providers, API key store) was removed on purpose; don't bring it back. The same goes for the workspace overview (0.5.0): the window managers cover it, and on X11 it needed screenshots of the user's windows.
 - The `berserker` CLI reaches the running shell through Quickshell's IPC (`qs ipc call <target> ...`): targets `berserker` (run/toggle), `lockscreen`, `brightness`, `wallpaper`, `preset`, `notifications`, `suspend`, `pomodoro`. `qs ipc -p <dir>` picks instances by shell ID, so with two shells running (installed + checkout) it can reach the wrong one; use `--pid`.
 - `berserkerctl` and the Go daemon are gone (removed 2026-12-19); some names (`BerserkerctlService`, `BerserkerctlBackend`) remain as plain QML services. Features offer what the wrapped tool supports, per platform: wallpapers are images with `feh` and images plus GIFs with `awww`; there are no video wallpapers and the shell never draws the wallpaper. Desktop icons (`modules/desktop/`) are not loaded in either session; whether to keep them is undecided.
 - **Hyprland edition**: `berserk-config-hyprland` 0.3.0+ depends on `berserker`, starts it from its shared `init.lua` and loads `~/.config/berserker/hyprland.lua` there (skipped when the user's own `hyprland.lua` loads it), with the Berserker Default look as its own. `berserker install`/`remove` (session auto-detected) are only for users' own configs. The edition's source is `berserk-config-hyprland/` in the `berserk-core-src` repo (GitLab `berserkarch/berserk-packages/berserk-core-src`).
